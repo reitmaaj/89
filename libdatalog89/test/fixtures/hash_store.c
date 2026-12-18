@@ -645,13 +645,15 @@ static int scan_linked(const hash_store *store, size_t g,
         }
         index = store->next[index];
     }
-    if (n > 0)
+    if (n == 0)
     {
-        scan->indexes = malloc(n * sizeof(*scan->indexes));
-        if (scan->indexes == NULL)
-        {
-            return 1;
-        }
+        scan->count = 0;
+        return 0;
+    }
+    scan->indexes = malloc(n * sizeof(*scan->indexes));
+    if (scan->indexes == NULL)
+    {
+        return 1;
     }
     k = 0;
     index = group->head;
@@ -698,13 +700,15 @@ static int scan_bound(hash_store *store, size_t g,
             n = n + 1;
         }
     }
-    if (n > 0)
+    if (n == 0)
     {
-        scan->indexes = malloc(n * sizeof(*scan->indexes));
-        if (scan->indexes == NULL)
-        {
-            return 1;
-        }
+        scan->count = 0;
+        return 0;
+    }
+    scan->indexes = malloc(n * sizeof(*scan->indexes));
+    if (scan->indexes == NULL)
+    {
+        return 1;
     }
     k = 0;
     for (i = lo; i < hi; ++i)

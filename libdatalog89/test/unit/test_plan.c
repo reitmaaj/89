@@ -3,6 +3,8 @@
  * These tests pin plan structure through the datalog89_test_* hooks. Semantic
  * suites stay join-order agnostic; this file is the exception by design. */
 
+#include <stdlib.h>
+
 #include <datalog89.h>
 
 #include <test.h>
@@ -105,6 +107,30 @@ static void seed2(datalog89_eval *eval, datalog89_rel relation,
     tuple[0] = a;
     tuple[1] = b;
     T_STATUS(datalog89_eval_add_fact(eval, relation, 2, tuple), DATALOG89_OK);
+}
+
+static void test_empty_plan(void)
+{
+    ref_store *store;
+    datalog89_eval *eval;
+    datalog89_rule rules[2];
+    datalog89_term terms[10];
+    datalog89_atom atoms[6];
+
+    store = ref_store_new();
+    eval = make_eval(store);
+    T_STATUS(datalog89_eval_run(eval), DATALOG89_OK);
+    T_EQ_SIZE(datalog89_test_plan_builds(eval), 1);
+    T_EQ_SIZE(datalog89_test_plan_variant_count(eval), 0);
+    T_EQ_SIZE(datalog89_test_plan_scc_count(eval), 0);
+    T_STATUS(datalog89_eval_run(eval), DATALOG89_OK);
+    T_EQ_SIZE(datalog89_test_plan_builds(eval), 1);
+    add_shape_rules(eval, rules, terms, atoms);
+    T_STATUS(datalog89_eval_run(eval), DATALOG89_OK);
+    T_EQ_SIZE(datalog89_test_plan_builds(eval), 2);
+    T_EQ_SIZE(datalog89_test_plan_variant_count(eval), SHAPE_VARIANTS);
+    datalog89_eval_destroy(eval);
+    ref_store_free(store);
 }
 
 static void test_plan_cache(void)
@@ -603,27 +629,47 @@ static void dump_plan(const datalog89_eval *eval, datalog89_rel *heads,
     size_t i;
     size_t j;
     size_t slot;
+    datalog89_status status;
 
     slot = 0;
     for (i = 0; i < SHAPE_VARIANTS; ++i)
     {
-        T_STATUS(datalog89_test_plan_variant_info(eval, i, &v), DATALOG89_OK);
+        status = datalog89_test_plan_variant_info(eval, i, &v);
+        T_STATUS(status, DATALOG89_OK);
+        if (status != DATALOG89_OK)
+        {
+            exit(EXIT_FAILURE);
+        }
         heads[i] = v.head;
         delta_positions[i] = v.delta_pos;
         recursive_flags[i] = (int)v.recursive;
         for (j = 0; j < v.nsteps; ++j)
         {
-            T_STATUS(datalog89_test_plan_step_info(eval, i, j, &st),
-                     DATALOG89_OK);
+            status = datalog89_test_plan_step_info(eval, i, j, &st);
+            T_STATUS(status, DATALOG89_OK);
+            T_ASSERT(slot < total_steps);
+            if (status != DATALOG89_OK || slot >= total_steps)
+            {
+                exit(EXIT_FAILURE);
+            }
             step_rels[slot] = st.relation;
             step_sources[slot] = (size_t)st.source;
             slot = slot + 1;
         }
     }
     T_EQ_SIZE(slot, total_steps);
+    if (slot != total_steps)
+    {
+        exit(EXIT_FAILURE);
+    }
     for (i = 0; i < 2; ++i)
     {
-        T_STATUS(datalog89_test_plan_scc_info(eval, i, &s), DATALOG89_OK);
+        status = datalog89_test_plan_scc_info(eval, i, &s);
+        T_STATUS(status, DATALOG89_OK);
+        if (status != DATALOG89_OK)
+        {
+            exit(EXIT_FAILURE);
+        }
         scc_first[i] = s.first_variant;
         scc_counts[i] = s.nvariants;
         scc_recursive[i] = (int)s.recursive;
@@ -797,6 +843,7 @@ static void test_long_body(void)
 
 int main(void)
 {
+    test_empty_plan();
     test_plan_cache();
     test_nonrecursive_shape();
     test_recursive_scc();

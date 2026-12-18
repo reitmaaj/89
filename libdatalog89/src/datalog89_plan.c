@@ -1184,11 +1184,19 @@ static int rule_scc_build(const datalog89_eval *eval, const struct rel_tab *tab,
 {
     size_t *map;
     size_t r;
+    size_t relation_index;
 
     if (eval->rule_count == 0)
     {
         *out = NULL;
         return DATALOG89_OK;
+    }
+    /* Every nonempty program must have a collected head and component table.
+     * Check the invariant before indexing: an empty graph can legitimately
+     * return a NULL component table. */
+    if (comp == NULL || tab->count == 0)
+    {
+        return DATALOG89_EPROGRAM;
     }
     map = alloc_count(eval->rule_count, sizeof(*map));
     if (map == NULL)
@@ -1197,7 +1205,13 @@ static int rule_scc_build(const datalog89_eval *eval, const struct rel_tab *tab,
     }
     for (r = 0; r < eval->rule_count; ++r)
     {
-        map[r] = head_scc(tab, comp, &eval->rules[r]);
+        relation_index = rel_tab_find(tab, eval->rules[r].head.relation);
+        if (relation_index >= tab->count)
+        {
+            datalog89_priv_mem_free(map);
+            return DATALOG89_EPROGRAM;
+        }
+        map[r] = comp[relation_index];
     }
     *out = map;
     return DATALOG89_OK;
@@ -1326,6 +1340,11 @@ int datalog89_priv_plan_build(datalog89_eval *eval)
     if (st == DATALOG89_OK)
     {
         st = tarjan_run(&tab, adj, &comp, &comp_rec, &ncomp);
+    }
+    if (st == DATALOG89_OK && eval->rule_count != 0 &&
+        (comp == NULL || comp_rec == NULL || tab.count == 0 || ncomp == 0))
+    {
+        st = DATALOG89_EPROGRAM;
     }
     if (st == DATALOG89_OK)
     {

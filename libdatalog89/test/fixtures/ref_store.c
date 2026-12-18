@@ -208,14 +208,17 @@ static int ref_store_scan_open(void *ctx, datalog89_rel relation, size_t arity,
             n = n + 1;
         }
     }
-    if (n > 0)
+    if (n == 0)
     {
-        scan->indexes = malloc(n * sizeof(*scan->indexes));
-        if (scan->indexes == NULL)
-        {
-            free(scan);
-            return 1;
-        }
+        store->scan_opens = store->scan_opens + 1;
+        *out = scan;
+        return 0;
+    }
+    scan->indexes = malloc(n * sizeof(*scan->indexes));
+    if (scan->indexes == NULL)
+    {
+        free(scan);
+        return 1;
     }
     k = 0;
     for (i = 0; i < store->count; ++i)
