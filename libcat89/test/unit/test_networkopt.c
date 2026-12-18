@@ -20,17 +20,28 @@ static void test_network(void)
     double value;
     int valid;
     cat89_opt_row r;
+    cat89_status status;
 #ifdef CAT89_TEST_HIGHS
     cat89_opt_result result;
 #endif
     T_STATUS(cat89_networkopt_model(3, balance, 4, arc, NULL, &p), CAT89_OK);
     T_EQ_UL(cat89_opt_variable_count(p), 4);
     T_EQ_UL(cat89_opt_row_count(p), 3);
-    T_STATUS(cat89_opt_row_at(p, 1, &r), CAT89_OK);
+    status = cat89_opt_row_at(p, 1, &r);
+    T_STATUS(status, CAT89_OK);
+    if (status != CAT89_OK)
+    {
+        cat89_opt_release(p);
+        return;
+    }
     T_EQ_UL(r.count, 2);
-    T_EQ_UL(r.columns[0], 0);
-    T_EQ_UL(r.columns[1], 1);
-    T_ASSERT(r.values[0] == 1.0 && r.values[1] == -1.0);
+    T_ASSERT(r.columns != NULL && r.values != NULL);
+    if (r.count == 2 && r.columns != NULL && r.values != NULL)
+    {
+        T_EQ_UL(r.columns[0], 0);
+        T_EQ_UL(r.columns[1], 1);
+        T_ASSERT(r.values[0] == 1.0 && r.values[1] == -1.0);
+    }
     T_STATUS(cat89_opt_validate(p, x, 4, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(valid && value == 6.0);
     x[1] = 1.0;

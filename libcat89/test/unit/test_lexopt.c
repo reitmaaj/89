@@ -98,6 +98,7 @@ static void stage_family(cat89_opt_solver solver, void *ctx)
     size_t completed;
     int allowance;
     cat89_opt_result result;
+    cat89_status status;
     cat89_opt_variable old;
     cat89_opt_sense sense;
     double offset;
@@ -113,10 +114,21 @@ static void stage_family(cat89_opt_solver solver, void *ctx)
     for (allowance = 0; allowance <= 3; ++allowance)
     {
         stage[0].degradation = (double)allowance;
-        T_STATUS(cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL,
-            x, 2, optima, 2, &completed, &result), CAT89_OK);
+        status = cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL,
+            x, 2, optima, 2, &completed, &result);
+        T_STATUS(status, CAT89_OK);
+        if (status != CAT89_OK)
+        {
+            cat89_opt_release(p);
+            return;
+        }
         T_ASSERT(result == CAT89_OPT_OPTIMAL);
         T_EQ_UL(completed, 2);
+        if (result != CAT89_OPT_OPTIMAL || completed != 2)
+        {
+            cat89_opt_release(p);
+            return;
+        }
         T_ASSERT(optima[0] > 2.999999 && optima[0] < 3.000001);
         T_ASSERT(optima[1] > (double)allowance-1e-6 &&
             optima[1] < (double)allowance+1e-6);
@@ -127,15 +139,34 @@ static void stage_family(cat89_opt_solver solver, void *ctx)
     }
     stage[0].sense = CAT89_OPT_MINIMIZE;
     stage[0].degradation = 0.0;
-    T_STATUS(cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL,
-        x, 2, optima, 2, &completed, &result), CAT89_OK);
+    status = cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL,
+        x, 2, optima, 2, &completed, &result);
+    T_STATUS(status, CAT89_OK);
+    if (status != CAT89_OK)
+    {
+        cat89_opt_release(p);
+        return;
+    }
     T_ASSERT(result == CAT89_OPT_OPTIMAL && completed == 2);
+    if (result != CAT89_OPT_OPTIMAL || completed != 2)
+    {
+        cat89_opt_release(p);
+        return;
+    }
     T_ASSERT(x[0] > -1e-6 && x[0] < 1e-6);
     T_ASSERT(x[1] > 2.999999 && x[1] < 3.000001);
-    T_STATUS(cat89_opt_objective(p, &sense, &offset), CAT89_OK);
-    T_ASSERT(sense == CAT89_OPT_MAXIMIZE && offset == 42.0);
-    T_STATUS(cat89_opt_variable_at(p, 0, &old), CAT89_OK);
-    T_ASSERT(old.cost == 7.0);
+    status = cat89_opt_objective(p, &sense, &offset);
+    T_STATUS(status, CAT89_OK);
+    if (status == CAT89_OK)
+    {
+        T_ASSERT(sense == CAT89_OPT_MAXIMIZE && offset == 42.0);
+    }
+    status = cat89_opt_variable_at(p, 0, &old);
+    T_STATUS(status, CAT89_OK);
+    if (status == CAT89_OK)
+    {
+        T_ASSERT(old.cost == 7.0);
+    }
     T_EQ_UL(cat89_opt_row_count(p), 1);
     cat89_opt_release(p);
 }
