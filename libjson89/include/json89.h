@@ -3,6 +3,10 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* libjson89: a minimal, strict-C89 JSON parser and builder.
  *
  * Subset: object, array, string (escapes, \uXXXX, UTF-8), integer,
@@ -198,5 +202,9 @@ void json89_array_set(json89_arena *a, json89_len array, json89_len index,
  * arena. */
 void json89_object_set(json89_arena *a, json89_len object, json89_len index,
                        const char *key, json89_len keylen, json89_len value);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

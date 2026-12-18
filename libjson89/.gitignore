@@ -35,6 +35,8 @@
 
 !include/
 !include/*.h
+!include/**/
+!include/**/*.h
 
 !src/
 !src/*.c
@@ -46,6 +48,7 @@
 !test/
 !test/**/
 !test/**/*.c
+!test/**/*.cpp
 !test/**/*.sh
 !test/**/*.json
 
