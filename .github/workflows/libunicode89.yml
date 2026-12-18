@@ -1,21 +1,5 @@
 name: libunicode89
 on:
-  push:
-    paths:
-      - 'libunicode89/**'
-      - 'scripts/ci/**'
-      - '.clang-tidy'
-      - 'CONVENTIONS.md'
-      - '.github/workflows/library-ci.yml'
-      - '.github/workflows/libunicode89.yml'
-  pull_request:
-    paths:
-      - 'libunicode89/**'
-      - 'scripts/ci/**'
-      - '.clang-tidy'
-      - 'CONVENTIONS.md'
-      - '.github/workflows/library-ci.yml'
-      - '.github/workflows/libunicode89.yml'
   workflow_dispatch:
 permissions:
   contents: read

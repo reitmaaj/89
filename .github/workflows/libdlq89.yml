@@ -1,23 +1,5 @@
 name: libdlq89
 on:
-  push:
-    paths:
-      - 'libdlq89/**'
-      - 'libunicode89/**'
-      - 'scripts/ci/**'
-      - '.clang-tidy'
-      - 'CONVENTIONS.md'
-      - '.github/workflows/library-ci.yml'
-      - '.github/workflows/libdlq89.yml'
-  pull_request:
-    paths:
-      - 'libdlq89/**'
-      - 'libunicode89/**'
-      - 'scripts/ci/**'
-      - '.clang-tidy'
-      - 'CONVENTIONS.md'
-      - '.github/workflows/library-ci.yml'
-      - '.github/workflows/libdlq89.yml'
   workflow_dispatch:
 permissions:
   contents: read

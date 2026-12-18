@@ -1,9 +1,6 @@
 name: libcat89 / Graph verification
 on:
-  push:
-    paths: ['libcat89/**', '.github/workflows/libcat89-graph.yml']
-  pull_request:
-    paths: ['libcat89/**', '.github/workflows/libcat89-graph.yml']
+  workflow_call:
   workflow_dispatch:
 defaults:
   run:

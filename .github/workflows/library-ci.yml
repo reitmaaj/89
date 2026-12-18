@@ -17,7 +17,7 @@ jobs:
       matrix:
         compiler: [gcc, clang]
         standard: [c89, c23]
-        mode: [test, sanitize]
+        mode: [debug, release, sanitize]
     steps:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
@@ -75,9 +75,13 @@ jobs:
           path: .ci-results/${{ inputs.library }}/
           if-no-files-found: warn
   msvc:
-    name: Windows / MSVC C11 and C++ latest portability
+    name: Windows / MSVC ${{ matrix.standard }} and C++ latest portability
     runs-on: windows-2022
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [default, c17]
     steps:
       - uses: actions/checkout@v4
       - uses: ilammy/msvc-dev-cmd@v1
@@ -86,7 +90,7 @@ jobs:
       - name: SQLite dependency
         if: inputs.library == 'libdldb89'
         run: vcpkg install sqlite3:x64-windows
-      - run: python scripts/ci/msvc.py "${{ inputs.library }}"
+      - run: python scripts/ci/msvc.py "${{ inputs.library }}" "${{ matrix.standard }}"
   supplementary:
     name: Native convention and deeper tests
     runs-on: ubuntu-24.04
@@ -107,3 +111,97 @@ jobs:
             libdldb89|libdlq89|libpmr89|libmcmc89) echo 'No additional native convention/Valgrind recipe in imported project.' ;;
             *) exit 2 ;;
           esac
+  extended:
+    name: Linux / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [32-bit, coverage, valgrind]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - name: Install GCC and analysis tools
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 libsqlite3-dev valgrind gcovr
+      - name: Install multilib and target SQLite
+        if: matrix.mode == '32-bit'
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y gcc-14-multilib g++-14-multilib
+          if [[ "$LIBRARY" == libdldb89 ]]; then sudo apt-get install -y libsqlite3-dev:i386; fi
+      - name: Build and verify
+        env:
+          LIBRARY: ${{ inputs.library }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          case "$MODE" in
+            32-bit) bash scripts/ci/build.sh "$LIBRARY" gcc c89 release 32 ;;
+            coverage)
+              bash scripts/ci/build.sh "$LIBRARY" gcc c89 coverage
+              gcovr --root "$LIBRARY" --gcov-executable gcov-14 --json-summary ".ci-results/$LIBRARY/coverage-summary.json" "$LIBRARY/build"
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["line_total"] > 0, "missing coverage"' ".ci-results/$LIBRARY/coverage-summary.json"
+              ;;
+            valgrind) bash scripts/ci/build.sh "$LIBRARY" gcc c89 valgrind ;;
+            *) exit 2 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.mode == 'coverage'
+        with:
+          name: ${{ inputs.library }}-coverage
+          path: .ci-results/${{ inputs.library }}/coverage-summary.json
+          if-no-files-found: error
+  formatting:
+    name: Formatting (configured projects)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y clang-format-19
+      - env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          if [[ ! -f "$LIBRARY/.clang-format" ]]; then
+            echo "No checked-in format policy; formatting check not applicable."
+          else
+            git ls-files -z -- "$LIBRARY/*.c" "$LIBRARY/*.h" "$LIBRARY/*.cpp" "$LIBRARY/*.hpp" |
+              xargs -0 -r clang-format-19 --dry-run --Werror
+          fi
+  iwyu:
+    name: Include dependency analysis (C89 configuration)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y clang-19 iwyu libsqlite3-dev
+      - env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          bash scripts/ci/build.sh "$LIBRARY" clang c89 test
+          include-what-you-use --version
+          iwyu_tool -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --error=1
+  gate:
+    name: Library verification complete
+    if: always()
+    runs-on: ubuntu-24.04
+    needs: [portable, gcc-analysis, analysis, msvc, supplementary, extended, formatting, iwyu]
+    env:
+      RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ["RESULTS"])
+          expected = {"portable", "gcc-analysis", "analysis", "msvc", "supplementary", "extended", "formatting", "iwyu"}
+          if set(results) != expected or any(job["result"] != "success" for job in results.values()):
+              raise SystemExit("Library checks incomplete: " + json.dumps(results))
+          PY

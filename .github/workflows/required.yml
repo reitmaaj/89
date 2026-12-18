@@ -1,0 +1,152 @@
+name: Required verification
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+    tags: ['**']
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+    inputs:
+      library:
+        description: Library (or all); dependents are included
+        default: all
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: required-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  select:
+    name: Select affected libraries
+    runs-on: ubuntu-24.04
+    outputs:
+      libraries: ${{ steps.select.outputs.libraries }}
+      cat: ${{ steps.select.outputs.cat }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          LIBRARY: ${{ inputs.library || 'all' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE" ]]; then
+            python3 scripts/ci/select_libraries.py --base "$BASE" >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/ci/select_libraries.py --library "$LIBRARY" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate selection and CI harness
+        run: python3 -m unittest discover -s scripts/ci -p 'test_ci_*.py'
+      - name: Require an explicit container scan when container recipes are introduced
+        run: |
+          if git ls-files | grep -E '(^|/)(Dockerfile|Containerfile)(\.[^/]+)?$'; then
+            echo "Container recipes need an explicit build and container-security workflow integration."
+            exit 1
+          fi
+  libraries:
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.select.outputs.libraries) }}
+    uses: ./.github/workflows/library-ci.yml
+    with:
+      library: ${{ matrix.library }}
+  codeql:
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.select.outputs.libraries) }}
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    uses: ./.github/workflows/codeql-ci.yml
+    with:
+      library: ${{ matrix.library }}
+  artifacts:
+    needs: select
+    uses: ./.github/workflows/artifact-security.yml
+    with:
+      libraries: ${{ needs.select.outputs.libraries }}
+  osv:
+    name: OSV source and dependency scan
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.0
+    with:
+      scan-args: |-
+        --recursive
+        ./
+      fail-on-vuln: true
+      upload-sarif: true
+  osv-sbom:
+    name: OSV candidate SBOM scan
+    needs: artifacts
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.0
+    with:
+      download-artifact: candidate-sboms
+      matrix-property: sbom-
+      results-file-name: sbom-results.sarif
+      scan-args: |-
+        --recursive
+        ./
+      fail-on-vuln: true
+      upload-sarif: true
+  cat-extensions:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-extensions.yml
+  cat-game:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-game.yml
+  cat-graph:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-graph.yml
+  cat-optimization:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-optimization.yml
+  gate:
+    name: Required CI gate
+    if: always()
+    runs-on: ubuntu-24.04
+    needs: [select, libraries, codeql, artifacts, osv, osv-sbom, cat-extensions, cat-game, cat-graph, cat-optimization]
+    env:
+      RESULTS: ${{ toJSON(needs) }}
+      CAT_REQUIRED: ${{ needs.select.outputs.cat }}
+    steps:
+      - name: Reject failed, cancelled or unexpectedly skipped checks
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ["RESULTS"])
+          common = {"select", "libraries", "codeql", "artifacts", "osv", "osv-sbom"}
+          optional = {"cat-extensions", "cat-game", "cat-graph", "cat-optimization"}
+          expected = common | optional
+          if set(results) != expected or os.environ["CAT_REQUIRED"] not in ("true", "false"):
+              raise SystemExit("Incomplete selection or check inventory")
+          errors = []
+          for name, result in results.items():
+              want = "skipped" if name in optional and os.environ["CAT_REQUIRED"] == "false" else "success"
+              if result["result"] != want:
+                  errors.append(f"{name}: {result['result']} (expected {want})")
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print("All expected checks succeeded.")
+          PY

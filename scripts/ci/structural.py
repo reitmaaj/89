@@ -12,11 +12,13 @@ d = ROOT / lib
 prefix = lib[3:] + "_"
 inventory = set((ROOT / "scripts/ci/symbols" / (lib + ".txt")).read_text().split())
 paths = archives(lib)
+if lib == "libcat89":
+    paths = [d / "build/core/libcat89.a"]
 if lib == "libmcmc89":
     paths = [d / "build/libmcmc89-diagnostics.a", d / "build/libmcmc89-stdlib.a", *paths]
 if lib == "libpmr89":
     paths = [d / "build/libpmr89_text.a", *paths]
-own = [p for p in paths if p.parent == d / "build"]
+own = [p for p in paths if p.is_relative_to(d / "build")]
 private_text = "\n".join(p.read_text(errors="replace") for p in (d / "src").rglob("*.h"))
 errors = []
 for artifact in own:
@@ -43,7 +45,16 @@ extra = ["-lsqlite3"] if lib == "libdldb89" else []
 subprocess.run([os.environ["CC"], str(src), "-Wl,--whole-archive", *map(str, own),
                 "-Wl,--no-whole-archive", *map(str, (p for p in paths if p not in own)),
                 "-Wl,--no-undefined", "-Wl,-z,defs", *extra, "-lm", "-o", str(exe)], check=True)
-subprocess.run(["readelf", "-d", str(exe)], check=True)
+dynamic = subprocess.check_output(["readelf", "-d", str(exe)], text=True)
+print(dynamic)
+needed = set(re.findall(r"\(NEEDED\).*?\[([^]]+)\]", dynamic))
+# Direct runtime dependencies of the whole-archive fixture, not every package
+# present on the runner. Sibling libraries are explicitly linked statically.
+allowed = {"libc.so.6", "libm.so.6", "libgcc_s.so.1"}
+if lib == "libdldb89":
+    allowed.add("libsqlite3.so.0")
+if needed - allowed:
+    errors.append("Unexpected dynamic dependencies: " + ", ".join(sorted(needed - allowed)))
 subprocess.run([str(exe)], check=True)
 if errors:
     raise SystemExit("\n".join(errors))

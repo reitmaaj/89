@@ -19,15 +19,23 @@ if not cxx:
         args += ["-Wno-long-long"]
 
 mode = os.environ.get("CI_MODE", "test")
-if mode in ("sanitize", "lto", "fanalyzer"):
+if mode in ("sanitize", "lto", "fanalyzer", "debug", "release", "coverage", "valgrind"):
     args = [a for a in args if a not in ("-O0", "-O1", "-O2", "-O3", "-Os", "-Og")]
-    if mode == "sanitize":
+    if mode in ("debug", "valgrind", "coverage"):
+        args += ["-O0", "-g"]
+        if mode == "coverage":
+            args += ["--coverage"]
+    elif mode == "release":
+        args += ["-O2", "-g"]
+    elif mode == "sanitize":
         args += ["-O1", "-g", "-fno-omit-frame-pointer",
                  "-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
     elif mode == "lto":
         args += ["-O2", "-flto", "-Werror=lto-type-mismatch"]
     elif not cxx:
         args += ["-O0", "-fanalyzer", "-Werror"]
+if os.environ.get("CI_ARCH") == "32":
+    args += ["-m32"]
 # Reconstruct a compile-only entry for each actual source, including sources
 # compiled in a compile-and-link invocation. Retain defines and include paths.
 log = os.environ.get("CI_COMMAND_LOG")

@@ -27,6 +27,8 @@ if lib == "libdldb89":
 else:
     extra = []
 extra += ["-lm"]
+runner = ["valgrind", "--leak-check=full", "--show-leak-kinds=all",
+          "--errors-for-leak-kinds=definite,indirect,possible", "--error-exitcode=1"] if os.environ.get("CI_MODE") == "valgrind" else []
 for suffix, compiler, modes in [
     (".c", os.environ["CC"], [os.environ["CI_STANDARD"]]),
     (".cpp", os.environ["CXX"], ["c++98", "c++23"]),
@@ -45,11 +47,11 @@ for suffix, compiler, modes in [
         exe = work / ("smoke-" + standard)
         subprocess.run([compiler, *flags, *incs, str(src), *map(str, libs), *extra,
                         "-o", str(exe)], check=True)
-        subprocess.run([str(exe)], check=True)
+        subprocess.run([*runner, str(exe)], check=True)
         if suffix == ".cpp":
             for client in sorted((d / "test" / "cpp").glob("*.cpp")):
                 exe = work / (client.stem + "-" + standard)
                 subprocess.run([compiler, *flags, *incs, str(client),
                                 *map(str, archives(lib)), *extra,
                                 "-o", str(exe)], check=True)
-                subprocess.run([str(exe)], check=True)
+                subprocess.run([*runner, str(exe)], check=True)

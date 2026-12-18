@@ -1,9 +1,6 @@
 name: libcat89 / Extension verification
 on:
-  push:
-    paths: ['libcat89/**', '.github/workflows/libcat89-extensions.yml']
-  pull_request:
-    paths: ['libcat89/**', '.github/workflows/libcat89-extensions.yml']
+  workflow_call:
   workflow_dispatch:
 defaults:
   run:

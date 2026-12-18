@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: build.sh LIBRARY gcc|clang c89|c23 test|sanitize|lto|fanalyzer
+# Usage: build.sh LIBRARY gcc|clang c89|c23 test|debug|release|coverage|valgrind|sanitize|lto|fanalyzer [32|64]
 set -euo pipefail
 lib=$1 compiler=$2 standard=$3 mode=$4
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -10,7 +10,9 @@ case "$compiler" in
   *) exit 2;;
 esac
 export CI_REAL_CC=$(command -v "$realcc") CI_REAL_CXX=$(command -v "$realcxx")
-export CI_STANDARD=$standard CI_MODE=$mode
+export CI_STANDARD=$standard CI_MODE=$mode CI_ARCH=${5:-64}
+case "$CI_ARCH" in 32|64) ;; *) exit 2;; esac
+case "$mode" in test|debug|release|coverage|valgrind|sanitize|lto|fanalyzer) ;; *) exit 2;; esac
 "$CI_REAL_CC" --version
 "$CI_REAL_CXX" --version
 # Export an absolute executable for native recipes; intercept hardcoded tools

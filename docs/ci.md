@@ -81,3 +81,66 @@ restriction; leak checking remains enabled in hosted CI. Hosted Clang,
 MSVC, analyzer, adapter and sanitizer results still need confirmation.
 These repairs do not constitute a complete CI acceptance, and the draft
 migration is not ready to merge until applicable gates pass.
+
+## Integration and security verification
+
+The required workflow (`.github/workflows/required.yml`) always executes on
+pull requests, merge queue candidates, main, tags and the daily schedule.
+It selects changed libraries and transitive dependents using the checked-out
+merge candidate and PR base SHA. Shared or unrecognized paths select everything.
+Manual runs may select a library or all libraries. The individual library
+workflows remain available for manual diagnosis; automatic checks are routed
+through the aggregate workflow to avoid duplicate pushes and PR runs.
+Protect main using the stable **Required CI gate** job check; it rejects all
+non-success results except cat89 provider jobs skipped because cat89 was not
+selected. A cancelled or absent aggregate check must not allow merging.
+Repository rulesets, strict up-to-date branch protection and Dependabot alert
+and security-update settings require GitHub administration; a workflow file
+does not enable these settings by itself.
+
+The Linux compiler matrix now explicitly runs debug (-O0), release (-O2)
+and ASan/UBSan builds, the GCC analyzer and LTO modes, and extra GCC/C89
+32-bit, coverage and Valgrind smoke modes. The Valgrind smoke mode instruments
+the generated C and C++ header/link clients and existing C++ clients, not the
+whole native suite; native Valgrind recipes are retained where provided. The
+coverage report records executed lines without imposing an arbitrary ratio.
+MSVC default C mode (long long extension, no strict C89 claim) and C17 use
+strict MSVC warnings and latest C++ mode for header/link smoke tests.
+Configured libraries receive clang-format verification without rewriting source.
+
+Security checks:
+
+- CodeQL C/C++ manual build tracing uses security-extended in C89 and C23
+  per selected library. The SARIF gate fails on any unsuppressed reported
+  finding, malformed/missing reports or unsuccessful analysis. Uploads and
+  alerts require GitHub code scanning availability. Optional provider builds
+  need additional traced CodeQL configurations.
+- OSV-Scanner scans the source tree on PRs, pushes to main/tags and daily.
+  Vendored source detection is heuristic; current source-tree scanning does
+  not automatically identify every C library or external version.
+- Build actual native Linux release candidates; stage their production archives,
+  generate per-library CycloneDX 1.5 SBOMs with artifact hashes, checked-out
+  revision, sibling dependencies and exact installed SQLite distribution version,
+  and scan compiled artifacts with CVE Binary Tool. The SBOM archive is also
+  checked with OSV-Scanner. An archive with no scanner-recognized signatures
+  is not evidence that it contains no vulnerabilities. The candidate SBOM
+  covers the standard Linux configuration, not optional provider SDKs or
+  all compiler/runtime components. It must not be used as a claim about a
+  different release artifact.
+- Trivy image verification is exposed as a reusable/manual workflow for actual
+  built or published image refs. There are no Dockerfiles/Containerfiles in the
+  imported monorepo. The aggregate gate rejects the addition of a container
+  recipe until it is explicitly integrated; no fictitious image is scanned.
+- Dependabot configuration checks GitHub Actions daily once merged to main.
+  C dependencies outside supported ecosystems require the explicit inventory
+  and scanner checks above. Repository-administrator settings remain separate.
+
+All newly added workflows are proposed merge gates, not verified passing
+results. ABI comparisons still require approved baseline artifacts/versions
+for each stable contract; the inherited ABI and external-symbol inventory
+limitations remain. IWYU runs on the actual C89 compilation database; its packaged Clang version
+and unsupported modes must be assessed before extending its coverage. Full-mode
+Valgrind, optional provider analysis and
+release-specific SBOM coverage require further library integration and review.
+A scan reports only what the tool can identify; missing coverage must not be
+presented as proof of absence of vulnerabilities.

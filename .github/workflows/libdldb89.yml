@@ -1,29 +1,5 @@
 name: libdldb89
 on:
-  push:
-    paths:
-      - 'libdldb89/**'
-      - 'libdlx89/**'
-      - 'libdlq89/**'
-      - 'libdatalog89/**'
-      - 'libunicode89/**'
-      - 'scripts/ci/**'
-      - '.clang-tidy'
-      - 'CONVENTIONS.md'
-      - '.github/workflows/library-ci.yml'
-      - '.github/workflows/libdldb89.yml'
-  pull_request:
-    paths:
-      - 'libdldb89/**'
-      - 'libdlx89/**'
-      - 'libdlq89/**'
-      - 'libdatalog89/**'
-      - 'libunicode89/**'
-      - 'scripts/ci/**'
-      - '.clang-tidy'
-      - 'CONVENTIONS.md'
-      - '.github/workflows/library-ci.yml'
-      - '.github/workflows/libdldb89.yml'
   workflow_dispatch:
 permissions:
   contents: read
