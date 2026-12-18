@@ -10,6 +10,8 @@
 #include "unicode89.h"
 #include <unicode89/normalize.h>
 
+#include "conformance_parse.h"
+
 #define MAXLEN 4096
 
 static unsigned char cbuf[5][MAXLEN];
@@ -18,61 +20,52 @@ static unicode89_cp work[16384];
 
 /* Parse one ';'-delimited field of hex scalars into cbuf[col]. Returns 0 on
    success. */
-static int parse_col(const char *field, int col)
+static int parse_col(char *field, int col)
 {
-    const char *p;
-    unsigned char *o;
+    char *cursor;
+    char *token;
+    unsigned char encoded[4];
     unicode89_cp cp;
-    char hex[9];
-    int i;
     int n;
 
     clen[col] = 0;
-    o = cbuf[col];
-    p = field;
-    while (*p != 0)
+    cursor = field;
+    while ((token = conformance_next_word(&cursor)) != NULL)
     {
-        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')
+        if (!conformance_scalar(token, &cp))
         {
-            p = p + 1;
+            return 1;
         }
-        if (*p == 0)
+        n = unicode89_utf8_encode(cp, encoded);
+        if (n <= 0 || (size_t)n > MAXLEN - clen[col])
         {
-            break;
+            return 1;
         }
-        i = 0;
-        while ((*p >= '0' && *p <= '9') || (*p >= 'A' && *p <= 'F')
-               || (*p >= 'a' && *p <= 'f'))
-        {
-            if (i < 8)
-            {
-                hex[i] = *p;
-                i = i + 1;
-            }
-            p = p + 1;
-        }
-        hex[i] = 0;
-        cp = (unicode89_cp)strtoul(hex, NULL, 16);
-        if (cp >= 0x80UL)
-        {
-            if (clen[col] + 4 > MAXLEN)
-            {
-                return 1;
-            }
-            n = unicode89_utf8_encode(cp, o + clen[col]);
-            clen[col] = clen[col] + (size_t)n;
-        }
-        else
-        {
-            if (clen[col] + 1 > MAXLEN)
-            {
-                return 1;
-            }
-            o[clen[col]] = (unsigned char)cp;
-            clen[col] = clen[col] + 1;
-        }
+        memcpy(cbuf[col] + clen[col], encoded, (size_t)n);
+        clen[col] = clen[col] + (size_t)n;
     }
     return 0;
+}
+
+/* NormalizationTest rows have five fields, each followed by a semicolon.
+ * Preserve empty fields and never inspect past the five-element array. */
+static int split_columns(char *line, char **cols)
+{
+    int i;
+    char *end;
+
+    for (i = 0; i < 5; i++)
+    {
+        cols[i] = line;
+        end = strchr(line, ';');
+        if (end == NULL)
+        {
+            return 0;
+        }
+        *end = '\0';
+        line = end + 1;
+    }
+    return line[strspn(line, " \t\r\n")] == '\0';
 }
 
 static int expect_col(int mode, const unsigned char *s, size_t n, int col)
@@ -103,8 +96,6 @@ int main(int argc, char **argv)
     FILE *fh;
     char line[65536];
     char *cols[5];
-    char *save;
-    char *tok;
     char *p;
     long line_no;
     long total;
@@ -130,6 +121,12 @@ int main(int argc, char **argv)
     while (fgets(line, sizeof line, fh) != NULL)
     {
         line_no = line_no + 1;
+        if (strchr(line, '\n') == NULL && !feof(fh))
+        {
+            fprintf(stderr, "line %ld: row too long\n", line_no);
+            fclose(fh);
+            return 2;
+        }
         if (line[0] == '#')
         {
             continue;
@@ -160,14 +157,7 @@ int main(int argc, char **argv)
         {
             continue;
         }
-        ci = 0;
-        cols[0] = strtok_r(line, ";", &save);
-        while (cols[ci] != NULL && ci < 5)
-        {
-            ci = ci + 1;
-            cols[ci] = strtok_r(NULL, ";", &save);
-        }
-        if (ci < 5)
+        if (!split_columns(line, cols))
         {
             fprintf(stderr, "line %ld: expected 5 columns\n", line_no);
             failed = failed + 1;
@@ -184,7 +174,7 @@ int main(int argc, char **argv)
         }
         if (!pass)
         {
-            fprintf(stderr, "line %ld: field too long\n", line_no);
+            fprintf(stderr, "line %ld: invalid or oversized scalar field\n", line_no);
             failed = failed + 1;
             continue;
         }
@@ -277,6 +267,11 @@ int main(int argc, char **argv)
                 fprintf(stderr, "FAIL line %ld\n", line_no);
             }
         }
+    }
+    if (ferror(fh))
+    {
+        fclose(fh);
+        return 2;
     }
     fclose(fh);
     printf("NormalizationTest: %ld rows, %ld failed\n", total, failed);

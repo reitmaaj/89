@@ -12,11 +12,12 @@
 #include "unicode89.h"
 #include <unicode89/grapheme.h>
 
+#include "conformance_parse.h"
+
 #define MAX_TOK 1024
 #define MAX_CP 512
 #define MAX_BYTES 4096
 
-static unicode89_cp cps[MAX_CP];
 static unsigned char data[MAX_BYTES];
 static size_t starts[MAX_CP];
 static int brk[MAX_CP];
@@ -33,11 +34,11 @@ static int is_mul(const char *t)
     return strcmp(t, "\xC3\x97") == 0;
 }
 
-/* Returns 1 on pass, 0 on failure, -1 when the row is not parseable. */
+/* Returns 1 on pass, 0 on mismatch, -1 for malformed data, 2 for blank/comment. */
 static int check_line(const char *line)
 {
     char buf[8192];
-    char *save;
+    char *cursor;
     char *tok;
     size_t ntok;
     size_t ncps;
@@ -48,33 +49,42 @@ static int check_line(const char *line)
     size_t p;
     size_t q;
     size_t k;
-    int end_break;
     int pass;
     unicode89_cp cp;
     int len;
+    unsigned char encoded[4];
 
-    strncpy(buf, line, sizeof buf - 1);
-    buf[sizeof buf - 1] = 0;
+    if (strlen(line) >= sizeof buf)
+    {
+        return -1;
+    }
+    strcpy(buf, line);
     tok = strchr(buf, '#');
     if (tok != NULL)
     {
         *tok = 0;
     }
     ntok = 0;
-    tok = strtok_r(buf, " \t\r\n", &save);
-    while (tok != NULL && ntok < MAX_TOK)
+    cursor = buf;
+    while ((tok = conformance_next_word(&cursor)) != NULL)
     {
+        if (ntok == MAX_TOK)
+        {
+            return -1;
+        }
         toks[ntok] = tok;
         ntok = ntok + 1;
-        tok = strtok_r(NULL, " \t\r\n", &save);
     }
-    if (ntok < 3)
+    if (ntok == 0)
+    {
+        return 2;
+    }
+    if (ntok < 3 || ntok % 2 == 0 || !is_div(toks[ntok - 1]))
     {
         return -1;
     }
     ncps = 0;
     nbytes = 0;
-    end_break = 0;
     for (i = 0; i + 1 < ntok; i = i + 2)
     {
         const char *m;
@@ -90,18 +100,18 @@ static int check_line(const char *line)
         {
             return -1;
         }
-        cp = (unicode89_cp)strtoul(h, NULL, 16);
+        if (!conformance_scalar(h, &cp))
+        {
+            return -1;
+        }
         starts[ncps] = nbytes;
         brk[ncps] = is_div(m);
-        len = unicode89_utf8_encode(cp, data + nbytes);
-        if (len == 0)
+        len = unicode89_utf8_encode(cp, encoded);
+        if (len <= 0 || (size_t)len > MAX_BYTES - nbytes)
         {
             return -1;
         }
-        if (nbytes + (size_t)len > MAX_BYTES)
-        {
-            return -1;
-        }
+        memcpy(data + nbytes, encoded, (size_t)len);
         nbytes = nbytes + (size_t)len;
         ncps = ncps + 1;
     }
@@ -109,7 +119,6 @@ static int check_line(const char *line)
     {
         return -1;
     }
-    end_break = is_div(toks[ntok - 1]);
 
     nb = 0;
     bounds[nb] = 0;
@@ -122,11 +131,8 @@ static int check_line(const char *line)
             nb = nb + 1;
         }
     }
-    if (end_break)
-    {
-        bounds[nb] = nbytes;
-        nb = nb + 1;
-    }
+    bounds[nb] = nbytes;
+    nb = nb + 1;
 
     pass = 1;
     for (i = 0; i < nb; i++)
@@ -252,6 +258,12 @@ int main(int argc, char **argv)
     while (fgets(line, sizeof line, fh) != NULL)
     {
         line_no = line_no + 1;
+        if (strchr(line, '\n') == NULL && !feof(fh))
+        {
+            fprintf(stderr, "line %ld: row too long\n", line_no);
+            fclose(fh);
+            return 2;
+        }
         if (line[0] == '#')
         {
             continue;
@@ -261,13 +273,13 @@ int main(int argc, char **argv)
             continue;
         }
         r = check_line(line);
-        if (r < 0)
+        if (r == 2)
         {
             skipped = skipped + 1;
             continue;
         }
         total = total + 1;
-        if (r == 0)
+        if (r <= 0)
         {
             failed = failed + 1;
             if (failed <= 20)
@@ -275,6 +287,11 @@ int main(int argc, char **argv)
                 fprintf(stderr, "FAIL line %ld\n", line_no);
             }
         }
+    }
+    if (ferror(fh))
+    {
+        fclose(fh);
+        return 2;
     }
     fclose(fh);
     printf("GraphemeBreakTest: %ld rows, %ld failed, %ld skipped\n", total,

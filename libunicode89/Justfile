@@ -93,3 +93,7 @@ api-convention: build
 # CONVENTIONS.md section 14 error-surface check.
 error-convention:
 	sh scripts/check-error-convention.sh --lib .
+
+# Strictly parse test data and reject malformed rows, in addition to the full suites.
+conform-parser-test: conform-norm conform-grapheme
+	sh tools/test_conformance.sh

@@ -29,6 +29,7 @@
 !tools/*.py
 !tools/*.sh
 !tools/*.c
+!tools/*.h
 
 !CMakeLists.txt
 !green.yaml
