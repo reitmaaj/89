@@ -85,6 +85,8 @@ fault: faultlib build
 	./build/test_fault
 	{{CC}} {{STRICT}} -Wno-unused-function {{TESTINC}} {{DEPINC}} -o build/test_fault_alloc test/fault/test_fault_alloc.c {{TESTS}} build/libdlx89.a {{UNICODE89LIB}}
 	./build/test_fault_alloc
+	{{CC}} {{STRICT}} -Wno-unused-function {{TESTINC}} {{DEPINC}} -o build/test_nfc_bounds_fault test/fault/test_nfc_bounds_fault.c {{TESTS}} build/libdlx89.a {{UNICODE89LIB}}
+	./build/test_nfc_bounds_fault
 
 # Test-only CLI shared by the differential and conformance suites.
 checkcli: build

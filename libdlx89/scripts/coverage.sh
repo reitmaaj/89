@@ -55,6 +55,11 @@ done
     "$root/test/fault/test_fault_alloc.c" "$out/libsup.a" "$out/libdlx89.a" \
     "$unicode/build/libunicode89.a"
 "$out/test_fault_alloc" > /dev/null
+# Test the normalization provider's error statuses via a test-only link.
+"$cc" "$@" -Wno-unused-function -o "$out/test_nfc_bounds_fault" \
+    "$root/test/fault/test_nfc_bounds_fault.c" "$out/libsup.a" "$out/libdlx89.a" \
+    "$unicode/build/libunicode89.a"
+"$out/test_nfc_bounds_fault" > /dev/null
 
 # Whole conformance corpus through the CLI.
 "$cc" "$@" -Wno-unused-function -o "$out/check" \
