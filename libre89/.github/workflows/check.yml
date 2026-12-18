@@ -1,0 +1,22 @@
+name: strict builds
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cc: gcc-14, cxx: g++-14, cstd: c89, cxxstd: c++98}
+          - {cc: gcc-14, cxx: g++-14, cstd: c23, cxxstd: c++23}
+          - {cc: clang-18, cxx: clang++-18, cstd: c89, cxxstd: c++98}
+          - {cc: clang-18, cxx: clang++-18, cstd: c2x, cxxstd: c++2c}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 clang-18
+      - run: make test CC=${{ matrix.cc }} CXX=${{ matrix.cxx }} CSTD=${{ matrix.cstd }} CXXSTD=${{ matrix.cxxstd }}
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test CC=clang CXX=clang++ CFLAGS="-O1 -g -fsanitize=address,undefined" CXXFLAGS="-O1 -g -fsanitize=address,undefined"
