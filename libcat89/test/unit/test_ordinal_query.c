@@ -84,12 +84,23 @@ static void test_index(void)
     size_t n = 0;
     size_t total = 0;
     cat89_query_index *index = NULL;
+    cat89_status status;
 
-    T_STATUS(cat89_query_index_new(keys, 5, 2, enabled, NULL, &index),
-             CAT89_OK);
+    status = cat89_query_index_new(keys, 5, 2, enabled, NULL, &index);
+    T_STATUS(status, CAT89_OK);
+    if (status != CAT89_OK)
+    {
+        return;
+    }
     /* Index owns its keys. */
     keys[0] = 9;
-    T_STATUS(cat89_query_probe(index, probes, 5, mask, heads), CAT89_OK);
+    status = cat89_query_probe(index, probes, 5, mask, heads);
+    T_STATUS(status, CAT89_OK);
+    if (status != CAT89_OK)
+    {
+        cat89_query_index_release(index);
+        return;
+    }
     T_EQ_UL(heads[0], 0);
     T_EQ_UL(heads[1], 2);
     T_EQ_UL(heads[2], 0);
@@ -97,8 +108,14 @@ static void test_index(void)
     T_EQ_UL(heads[4], 5);
     while (row != 5)
     {
-        T_STATUS(cat89_query_pairs(index, heads, 5, &row, &next, 1,
-                                   owners, witnesses, &n), CAT89_OK);
+        status = cat89_query_pairs(index, heads, 5, &row, &next, 1,
+                                   owners, witnesses, &n);
+        T_STATUS(status, CAT89_OK);
+        if (status != CAT89_OK)
+        {
+            cat89_query_index_release(index);
+            return;
+        }
         if (n != 0 && total < 5)
         {
             T_EQ_UL(owners[0], expected_owners[total]);

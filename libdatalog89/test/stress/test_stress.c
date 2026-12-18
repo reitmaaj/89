@@ -137,6 +137,7 @@ static void test_long_chain(void)
     size_t i;
     size_t count;
     int valid;
+    int scanned;
     datalog89_const want[2];
 
     n = stress_n();
@@ -150,9 +151,13 @@ static void test_long_chain(void)
         seed2(eval, R_EDGE, (datalog89_const)i, (datalog89_const)(i + 1));
     }
     T_STATUS(datalog89_eval_run(eval), DATALOG89_OK);
-    T_ASSERT(scan_paths(hs, n, &count, &valid) == 1);
-    T_ASSERT(valid == 1);
-    T_EQ_SIZE(count, n * (n + 1) / 2);
+    scanned = scan_paths(hs, n, &count, &valid);
+    T_ASSERT(scanned == 1);
+    if (scanned == 1)
+    {
+        T_ASSERT(valid == 1);
+        T_EQ_SIZE(count, n * (n + 1) / 2);
+    }
     want[0] = 1;
     want[1] = (datalog89_const)(n + 1);
     T_ASSERT(hash_store_has(hs, R_PATH, 2, want) == 1);
