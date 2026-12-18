@@ -10,9 +10,10 @@
 #include <string.h>
 
 #include "repl89_priv.h"
-#include "unicode89.h"
+#include "repl89.h"
 #include <unicode89/grapheme.h>
 #include <unicode89/termwidth.h>
+#include <unicode89/width.h>
 
 /* ---- Sink helpers -------------------------------------------------------- */
 

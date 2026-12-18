@@ -2,11 +2,10 @@
 #define REPL89_PRIV_TTY_H
 
 #include <stddef.h>
-#include <sys/ioctl.h>
 #include <sys/types.h>
-#include <termios.h>
 
 #include "repl89_priv.h"
+#include "repl89.h"
 
 /* Enter raw mode on in_fd, enable bracketed paste on out_fd, and remember
    the previous termios state. Returns REPL89_ETTY when in_fd is not a tty. */

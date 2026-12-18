@@ -151,13 +151,13 @@ static void check_hangul_roundtrip(void)
 {
     unicode89_cp s;
     unsigned char buf[8];
-    int len;
-    int dn;
     int rn;
 
     for (s = 0xAC00; s <= 0xD7A3; s += 17) {
         unicode89_cp idx;
         int expect;
+        int len;
+        int dn;
 
         idx = s - 0xAC00;
         expect = (idx % 28 == 0) ? 6 : 9;
@@ -217,14 +217,15 @@ static void check_utf16_pair_roundtrip(void)
 static void check_width_consistency(void)
 {
     unicode89_cp cp;
-    int w;
 
     for (cp = 0x20; cp < 0xD800; cp += 97) {
+        int w;
+
         w = unicode89_width(cp, UNICODE89_WIDTH_AMBIG_NARROW);
         if (w < 0) {
             unicode89_check_ctx(w == -1, "width -1 only for control", "cp");
         } else {
-            unicode89_check_ctx(w >= 0 && w <= 2, "width in 0..2", "cp");
+            unicode89_check_ctx(w <= 2, "width in 0..2", "cp");
         }
     }
 }

@@ -9,6 +9,8 @@
 #include <string.h>
 
 #include "repl89_priv.h"
+#include "repl89.h"
+#include <sys/types.h>
 #include "repl89_priv_tty.h"
 #include "unicode89.h"
 #include <repl89/edit.h>

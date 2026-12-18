@@ -1,6 +1,8 @@
 /* repl89_history_ext.c - extended history controls. */
 
 #include "repl89_priv.h"
+#include <stddef.h>
+#include "repl89.h"
 
 #include <repl89/history.h>
 

@@ -6,6 +6,7 @@
    NormalizationTest.txt conformance suite (just conform-norm). */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include "unicode89_priv.h"
 #include <unicode89/normalize.h>
 
@@ -66,10 +67,11 @@ static int ccc_probe(const unicode89_priv_crange *t, size_t i, unicode89_cp cp)
 static int get_ccc(unicode89_cp cp)
 {
     size_t i;
-    int code;
 
     for (i = 0; i < unicode89_priv_ccc_count; ++i)
     {
+        int code;
+
         code = ccc_probe(unicode89_priv_ccc_ranges, i, cp);
         if (code < 0)
         {
@@ -260,7 +262,6 @@ static int decompose_one(unicode89_cp cp, int compat, unicode89_cp *scratch,
     size_t n;
     size_t i;
     int h;
-    int hid;
     int got;
 
     h = hangul_decomp(cp, scratch, slots);
@@ -287,8 +288,7 @@ static int decompose_one(unicode89_cp cp, int compat, unicode89_cp *scratch,
     i = decomp_find_index(t, n, cp);
     if (i == n)
     {
-        hid = identity_decomp(cp, scratch, slots);
-        return hid;
+        return identity_decomp(cp, scratch, slots);
     }
     got = decomp_emit(t, i, unicode89_priv_mapping_pool, scratch, slots);
     if (got < 0)
@@ -509,7 +509,6 @@ static int compose_pair(unicode89_cp first, unicode89_cp second,
                         unicode89_cp *result)
 {
     size_t i;
-    int code;
     unicode89_cp hr;
 
     hr = hangul_pair(first, second);
@@ -520,6 +519,8 @@ static int compose_pair(unicode89_cp first, unicode89_cp second,
     }
     for (i = 0; i < unicode89_priv_comp_count; ++i)
     {
+        int code;
+
         code = comp_probe(unicode89_priv_comp_tbl, i, first, second);
         if (code == 1)
         {
@@ -844,7 +845,6 @@ int unicode89_normalize_ex(int mode, const unsigned char *s, size_t n,
     size_t off;
     int compat;
     int compose_on;
-    int st;
     int go;
 
     if (mode < 0)
@@ -868,6 +868,8 @@ int unicode89_normalize_ex(int mode, const unsigned char *s, size_t n,
     i = 0;
     while (i < n)
     {
+        int st;
+
         st = decode_append(s, n, &i, compat, work, work_cap, &m);
         if (st == 1)
         {

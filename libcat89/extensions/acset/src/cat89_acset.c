@@ -378,6 +378,10 @@ cat89_status cat89_acset_category_new(cat89_presentation *p, const int *fixed,
     {
         st = array(s, n, &s->fixed);
     }
+    if (st == CAT89_OK && count != 0 && s->fixed == NULL)
+    {
+        st = CAT89_NOMEM;
+    }
     if (st == CAT89_OK)
     {
         for (i = 0; i < count; ++i)

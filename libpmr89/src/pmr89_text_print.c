@@ -1,4 +1,7 @@
 #include "pmr89_priv.h"
+#include <pmr89.h>
+#include <pmr89/text.h>
+#include <string89.h>
 
 #include <limits.h>
 #include <stdlib.h>

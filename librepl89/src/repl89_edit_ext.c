@@ -1,6 +1,8 @@
 /* repl89_edit_ext.c - extended editing and presentation controls. */
 
 #include "repl89_priv.h"
+#include <stddef.h>
+#include "repl89.h"
 #include "repl89_priv_tty.h"
 
 #include <repl89/edit.h>

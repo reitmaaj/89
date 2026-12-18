@@ -1,6 +1,7 @@
 #ifndef CAT89_REWRITE_OPT_H
 #define CAT89_REWRITE_OPT_H
 
+#include <cat89.h>
 #include <cat89/optimization.h>
 #include <cat89/rewriting.h>
 

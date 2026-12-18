@@ -2,6 +2,7 @@
  */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include "unicode89_priv.h"
 #include <unicode89/width.h>
 
@@ -49,12 +50,13 @@ static int width_type_at(unicode89_cp cp)
 {
     size_t lo;
     size_t hi;
-    size_t mid;
 
     lo = 0;
     hi = unicode89_priv_width_count;
     while (lo < hi)
     {
+        size_t mid;
+
         mid = bs_mid(lo, hi);
         if (wrange_before(unicode89_priv_width_ranges, mid, cp))
         {

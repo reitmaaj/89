@@ -7,6 +7,7 @@
  * reinterpreted. Bracketed-paste markers are reported as their own keys. */
 
 #include "repl89_priv.h"
+#include <stddef.h>
 #include "unicode89.h"
 
 #define KEY_ESC 0x1B

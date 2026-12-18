@@ -1,6 +1,8 @@
 #ifndef CAT89_ADJUNCTION_H
 #define CAT89_ADJUNCTION_H
 
+#include <cat89.h>
+#include <cat89/functor.h>
 #include <cat89/nat.h>
 
 #ifdef __cplusplus

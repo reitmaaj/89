@@ -5,13 +5,13 @@
 #define _DEFAULT_SOURCE 1
 
 #include <errno.h>
-#include <string.h>
 #include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
 
 #include "repl89_priv_tty.h"
-#include "repl89_test.h"
+#include "repl89_test.h" /* IWYU pragma: keep */
+/* Test-build hook definitions require the declarations above. */
 
 static const char PASTE_ON[] = "\x1b[?2004h";
 static const char PASTE_OFF[] = "\x1b[?2004l";

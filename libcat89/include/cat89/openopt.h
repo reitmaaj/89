@@ -1,6 +1,7 @@
 #ifndef CAT89_OPENOPT_H
 #define CAT89_OPENOPT_H
 
+#include <cat89.h>
 #include <cat89/optimization.h>
 
 #ifdef __cplusplus

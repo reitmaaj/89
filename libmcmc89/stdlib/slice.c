@@ -49,7 +49,7 @@ static mcmc89_status probe(const mcmc89_slice_config *c,
     double base, double height, int *inside)
 {
     size_t i;
-    double lp, delta;
+    double lp, delta = 0.0;
     mcmc89_status s;
     if (!mcmc89_finite(offset))
         return MCMC89_NUMERIC;

@@ -23,15 +23,16 @@ static unicode89_cp work[16384];
 static int parse_col(char *field, int col)
 {
     char *cursor;
-    char *token;
+    const char *token;
     unsigned char encoded[4];
     unicode89_cp cp;
-    int n;
 
     clen[col] = 0;
     cursor = field;
     while ((token = conformance_next_word(&cursor)) != NULL)
     {
+        int n;
+
         if (!conformance_scalar(token, &cp))
         {
             return 1;

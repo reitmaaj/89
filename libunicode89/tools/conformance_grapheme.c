@@ -37,10 +37,8 @@ static int is_mul(const char *t)
 static int check_line(const char *line)
 {
     char buf[8192];
-    char *toks[MAX_TOK];
     char *cursor;
     char *tok;
-    size_t ntok;
     size_t ncps;
     size_t nbytes;
     size_t nb;
@@ -51,7 +49,6 @@ static int check_line(const char *line)
     size_t k;
     int pass;
     unicode89_cp cp;
-    int len;
     unsigned char encoded[4];
 
     size_t line_len;
@@ -67,39 +64,35 @@ static int check_line(const char *line)
     {
         *tok = 0;
     }
-    ntok = 0;
     cursor = buf;
-    while ((tok = conformance_next_word(&cursor)) != NULL)
-    {
-        if (ntok == MAX_TOK)
-        {
-            return -1;
-        }
-        toks[ntok] = tok;
-        ntok = ntok + 1;
-    }
-    if (ntok == 0)
+    tok = conformance_next_word(&cursor);
+    if (tok == NULL)
     {
         return 2;
     }
-    if (ntok < 3 || ntok % 2 == 0 || !is_div(toks[ntok - 1]))
-    {
-        return -1;
-    }
     ncps = 0;
     nbytes = 0;
-    for (i = 0; i + 1 < ntok; i = i + 2)
+    while (tok != NULL)
     {
         const char *m;
         const char *h;
+        int len;
 
-        m = toks[i];
-        h = toks[i + 1];
+        m = tok;
+        h = conformance_next_word(&cursor);
+        if (h == NULL)
+        {
+            if (!is_div(m) || ncps == 0)
+            {
+                return -1;
+            }
+            break;
+        }
         if (!is_div(m) && !is_mul(m))
         {
             return -1;
         }
-        if (ncps >= MAX_CP)
+        if (ncps >= MAX_CP || ncps >= (MAX_TOK - 1) / 2)
         {
             return -1;
         }
@@ -117,8 +110,9 @@ static int check_line(const char *line)
         memcpy(data + nbytes, encoded, (size_t)len);
         nbytes = nbytes + (size_t)len;
         ncps = ncps + 1;
+        tok = conformance_next_word(&cursor);
     }
-    if (brk[0] != 1)
+    if (tok == NULL || brk[0] != 1)
     {
         return -1;
     }

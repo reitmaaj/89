@@ -44,6 +44,10 @@ static string89_view view_of(const unsigned char *p, size_t n)
 
     r = string89_view_init(&v, p, n);
     string89_test_check_status(r, STRING89_OK, "invalid: view");
+    if (r != STRING89_OK)
+    {
+        exit(EXIT_FAILURE);
+    }
     return v;
 }
 

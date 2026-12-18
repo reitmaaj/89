@@ -2,7 +2,9 @@
 
 #include <string.h>
 
+#include "string89.h"
 #include "string89_priv.h"
+#include "unicode89.h"
 
 void string89_buf_init(string89_buf *s)
 {

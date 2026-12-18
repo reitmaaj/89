@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sqlite3
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -10,6 +13,7 @@ from cppcheck_gate import unresolved
 from artifact_sbom import closure, digest
 from config import DEPS, CI_DEPS, dependency_order
 from valgrind_native import native_commands
+from verify_advisory_db import verify, REQUIRED_SOURCES, MAX_AGE
 
 class SelectionTest(unittest.TestCase):
     def test_dependency_order(self):
@@ -50,7 +54,45 @@ class SelectionTest(unittest.TestCase):
     def test_deleted_or_unknown_top_level(self):
         self.assertEqual(select(["libnew89/src/example.c"]), sorted(DEPS))
 
+class CaptureTest(unittest.TestCase):
+    def test_capture_preserves_failure_and_transcript(self):
+        with tempfile.TemporaryDirectory() as root:
+            stem = Path(root) / "reports" / "example"
+            result = subprocess.run([
+                sys.executable, str(Path(__file__).with_name("capture.py")),
+                str(stem), sys.executable, "-c",
+                "import sys; print('out'); print('err', file=sys.stderr); sys.exit(7)"
+            ], capture_output=True)
+            self.assertEqual(result.returncode, 7)
+            log = stem.with_suffix(".log").read_text()
+            self.assertIn("out", log)
+            self.assertIn("err", log)
+            self.assertEqual(json.loads(stem.with_suffix(".json").read_text())[
+                "returncode"], 7)
+            self.assertEqual(result.stdout.decode(), log)
+
+
 class SecurityHarnessTest(unittest.TestCase):
+    def test_advisory_database_validation(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "cve.db"
+            with sqlite3.connect(path) as db:
+                db.execute("CREATE TABLE cve_severity (data_source TEXT)")
+                db.execute("CREATE TABLE cve_range (cve_number TEXT)")
+                db.executemany("INSERT INTO cve_severity VALUES (?)",
+                               [(name,) for name in REQUIRED_SOURCES])
+                db.execute("INSERT INTO cve_range VALUES ('CVE-TEST')")
+            stamp = path.stat().st_mtime
+            verify(path, stamp)
+            with self.assertRaises(ValueError):
+                verify(path, stamp + MAX_AGE + 1)
+            with sqlite3.connect(path) as db:
+                db.execute("DELETE FROM cve_severity WHERE data_source = 'NVD'")
+            with self.assertRaises(ValueError):
+                verify(path, path.stat().st_mtime)
+            with self.assertRaises(FileNotFoundError):
+                verify(Path(root) / "absent")
+
     def test_sarif_missing(self):
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaises(ValueError):

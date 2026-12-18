@@ -405,7 +405,8 @@ static int frame_next(datalog89_eval *eval, datalog89_priv_crule *rule,
     *matched = 0;
     step = &plan->steps[variant->first_step + level];
     cols = step->arity == 0 ? NULL : plan->cols + step->col_off;
-    log = rule->tuple_cap == 0 ? NULL : rule->bound_log + level * rule->tuple_cap;
+    log =
+        rule->tuple_cap == 0 ? NULL : rule->bound_log + level * rule->tuple_cap;
     frame_unbind_state(rule, level, frame);
     done = 0;
     while (done == 0)

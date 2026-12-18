@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "repl89_priv.h"
+#include "repl89.h"
 
 void repl89_priv_hist_init(repl89_priv_hist *h, size_t limit)
 {

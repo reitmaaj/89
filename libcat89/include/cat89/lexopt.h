@@ -1,6 +1,7 @@
 #ifndef CAT89_LEXOPT_H
 #define CAT89_LEXOPT_H
 
+#include <cat89.h>
 #include <cat89/optimization.h>
 
 #ifdef __cplusplus

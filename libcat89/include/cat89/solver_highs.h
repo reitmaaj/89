@@ -1,6 +1,7 @@
 #ifndef CAT89_SOLVER_HIGHS_H
 #define CAT89_SOLVER_HIGHS_H
 
+#include <cat89.h>
 #include <cat89/optimization.h>
 
 #ifdef __cplusplus

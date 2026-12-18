@@ -1,6 +1,7 @@
 #ifndef CAT89_GRAPH_BOOST_H
 #define CAT89_GRAPH_BOOST_H
 
+#include <cat89.h>
 #include <cat89/graph.h>
 
 #ifdef __cplusplus

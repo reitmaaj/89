@@ -64,7 +64,15 @@ static void test_append_overflow(void)
     string89_buf_init(&b);
     r = string89_buf_set(&b, &f.alloc, string89_test_cview("a"));
     string89_test_check_status(r, STRING89_OK, "overflow append: setup");
-    huge.data = b.data;
+    string89_test_check(b.len == 1, "overflow append: nonempty destination");
+    if (r != STRING89_OK || b.len != 1)
+    {
+        string89_buf_free(&b, &f.alloc);
+        return;
+    }
+    /* Deliberately synthetic length: arithmetic must reject before any read.
+     * The source does not alias the destination. */
+    huge.data = (const unsigned char *)"x";
     huge.len = STRING89_NPOS;
     calls = f.calls;
     r = string89_buf_append(&b, &f.alloc, huge);

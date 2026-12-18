@@ -178,3 +178,43 @@ original tree. The libre89 snapshot contains no separate LICENSE file.
   functions from re89_private_* to re89_priv_* and emit declarations before
   exported generated-code definitions (required by -Wmissing-prototypes).
   Public headers and signatures remain unchanged.
+
+## Standalone CI repair: diagnostics and verification
+
+Follow-up to run 50403481339 (f4e020d): retain every existing gate and
+all twelve library directories. No package/dependency management changes,
+ABI redesign, public-name renames, or Green C enforcement.
+
+- Repair checked output lifetimes, optimized test harness failure paths,
+  clause-list size arithmetic and corrupt/empty SQLite rule handling.
+  The grapheme conformance reader consumes marker/scalar pairs directly.
+- Preserve established Cat89 extension namespaces with explicit checker
+  mappings rather than renaming public declarations. Declare the actual
+  public-header prerequisites and apply the two CI-generated formatter
+  patches. Review subsequent formatter results for changed files.
+- Narrow Unicode variable scope, eliminate redundant test diagnostic
+  formatting buffers and declare direct includes where indicated by the
+  downloaded IWYU report. Preserve intentional independent-header tests
+  and test-hook prototypes. IWYU suggestions for generated data and glibc
+  internal headers require separate review; never include private libc
+  implementation headers merely to satisfy IWYU.
+- Record full compiler/analyzer/IWYU transcripts and original return codes
+  separately from gate results. No analyzer result is converted to success.
+- CVE Binary Tool 3.4 validates its database before returning the documented
+  no-scan-input status 24 (upstream tag v3.4, cli.py). Require this precise
+  result, a readable SQLite database no more than 24h old, a successful
+  quick integrity check, required nonempty advisory feeds and affected
+  version ranges. Cache the verified data before candidate scanning even
+  if findings later fail the scan. Verify freshness again before using
+  the scanner's no-update mode. The full remote refresh remains untested.
+
+Local GCC 14 evidence: Cat89 and MCMC89 C89/C23 normal native suites;
+Unicode89 C89/C23 GCC analyzer builds with 457598 unit checks, 20034
+normalization rows, 766 grapheme rows and all 15 table comparisons;
+String89 and PMR89 GCC C89/C23 LTO suites and artifact inspections.
+Some sibling archives were reused during local runs; the remote matrix
+must build the exact candidate from clean checkouts. The SQLite headers
+and Clang/MSVC/Cppcheck/CTU/IWYU executables were unavailable locally.
+The SQLite corrupt-rule regression and the remaining broader analyzer,
+security and include-dependency findings require CI verification. Do
+not merge the draft while any required check fails.

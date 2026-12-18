@@ -2,6 +2,7 @@
  * encoding. */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include <unicode89/width.h>
 
 #define UNICODE89_MAX (0x10FFFFUL)

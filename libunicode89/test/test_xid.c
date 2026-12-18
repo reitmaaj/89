@@ -16,12 +16,15 @@ static void check_ranges(void)
         unicode89_identifier_pattern_whitespace,
         unicode89_identifier_join_control
     };
-    size_t i, j, count;
-    unicode89_cp lo = 0, hi = 0, prev, cp;
-    unicode89_identifier_property property;
-    int yes;
+    size_t i, j;
+    unicode89_cp lo = 0, hi = 0, cp;
     for (i = 0; i < sizeof(predicates)/sizeof(predicates[0]); ++i)
     {
+        size_t count;
+        unicode89_cp prev;
+        unicode89_identifier_property property;
+        int yes;
+
         property = (unicode89_identifier_property)i;
         count = unicode89_identifier_range_count(property);
         unicode89_check(count != 0, "identifier ranges nonempty");

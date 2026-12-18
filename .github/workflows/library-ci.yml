@@ -24,7 +24,13 @@ jobs:
       - name: Install compilers and public dependencies
         run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 clang-19 libsqlite3-dev
       - name: Native tests, strict headers and C++98/C++23 link and execution
-        run: bash scripts/ci/build.sh "${{ inputs.library }}" "${{ matrix.compiler }}" "${{ matrix.standard }}" "${{ matrix.mode }}"
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" "${{ matrix.compiler }}" "${{ matrix.standard }}" "${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
   gcc-analysis:
     name: GCC / ${{ matrix.standard }} / ${{ matrix.mode }}
     runs-on: ubuntu-24.04
@@ -38,7 +44,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
       - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 libsqlite3-dev binutils
-      - run: bash scripts/ci/build.sh "${{ inputs.library }}" gcc "${{ matrix.standard }}" "${{ matrix.mode }}"
+      - run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" gcc "${{ matrix.standard }}" "${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-gcc-${{ matrix.standard }}-${{ matrix.mode }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
   analysis:
     name: ${{ matrix.analyzer }} / ${{ matrix.standard }}
     runs-on: ubuntu-24.04
@@ -64,10 +76,10 @@ jobs:
           done
           echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
       - name: Build and collect real compilation commands
-        run: bash scripts/ci/build.sh "${{ inputs.library }}" clang "${{ matrix.standard }}" test
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" clang "${{ matrix.standard }}" test
       - name: Run independent static analysis even if compilation failed
         if: always()
-        run: bash scripts/ci/analyze.sh "${{ inputs.library }}" "${{ matrix.analyzer }}"
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis" bash scripts/ci/analyze.sh "${{ inputs.library }}" "${{ matrix.analyzer }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -90,7 +102,13 @@ jobs:
       - name: SQLite dependency
         if: inputs.library == 'libdldb89'
         run: vcpkg install sqlite3:x64-windows
-      - run: python scripts/ci/msvc.py "${{ inputs.library }}" "${{ matrix.standard }}"
+      - run: python scripts/ci/capture.py ".ci-results/${{ inputs.library }}/msvc" python scripts/ci/msvc.py "${{ inputs.library }}" "${{ matrix.standard }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-msvc-${{ matrix.standard }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
   supplementary:
     name: Native convention and deeper tests
     runs-on: ubuntu-24.04
@@ -203,10 +221,16 @@ jobs:
       - env:
           LIBRARY: ${{ inputs.library }}
         run: |
-          bash scripts/ci/build.sh "$LIBRARY" clang c89 test
+          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/build" bash scripts/ci/build.sh "$LIBRARY" clang c89 test
           include-what-you-use --version
           driver=$(command -v iwyu_tool || command -v iwyu_tool.py)
-          "$driver" -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --error=1
+          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/iwyu" "$driver" -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --error=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "${{ inputs.library }}-iwyu-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
   gate:
     name: Library verification complete
     if: always()

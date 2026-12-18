@@ -146,10 +146,10 @@ cat89_status cat89_monoidal_check_obj(const cat89_monoidal *m,
                                       const cat89_obj *a, const cat89_obj *b,
                                       const cat89_obj *c, int *out)
 {
-    const cat89_obj *left;
-    const cat89_obj *right;
-    const cat89_obj *ab;
-    const cat89_obj *bc;
+    const cat89_obj *left = NULL;
+    const cat89_obj *right = NULL;
+    const cat89_obj *ab = NULL;
+    const cat89_obj *bc = NULL;
     cat89_category *category;
     cat89_status st;
 
@@ -159,8 +159,8 @@ cat89_status cat89_monoidal_check_obj(const cat89_monoidal *m,
     }
     *out = 0;
     category = cat89_monoidal_category(m);
-    if (m == NULL || !cat89_owns_obj(category, a) || !cat89_owns_obj(category, b) ||
-        !cat89_owns_obj(category, c))
+    if (m == NULL || !cat89_owns_obj(category, a) ||
+        !cat89_owns_obj(category, b) || !cat89_owns_obj(category, c))
     {
         return CAT89_INVALID;
     }
@@ -207,6 +207,10 @@ static cat89_status unit_mor(const cat89_monoidal *m, const cat89_eq *eq,
     cat89_mor *right = NULL;
     cat89_status st;
 
+    if (m == NULL)
+    {
+        return CAT89_INVALID;
+    }
     st = cat89_identity(c, m->unit, &id);
     if (st == CAT89_OK)
     {
@@ -247,8 +251,8 @@ cat89_status cat89_monoidal_check_mor(const cat89_monoidal *m,
         return CAT89_INVALID;
     }
     *out = 0;
-    if (m == NULL || c == NULL || cat89_eq_category(eq) != c || !cat89_owns_mor(c, f) ||
-        !cat89_owns_mor(c, g) || !cat89_owns_mor(c, h))
+    if (m == NULL || c == NULL || cat89_eq_category(eq) != c ||
+        !cat89_owns_mor(c, f) || !cat89_owns_mor(c, g) || !cat89_owns_mor(c, h))
     {
         return CAT89_INVALID;
     }
@@ -325,8 +329,8 @@ static cat89_status checked_iso(const cat89_monoidal *m,
                                 cat89_iso *iso, cat89_iso **out)
 {
     cat89_category *c = cat89_monoidal_category(m);
-    const cat89_obj *a;
-    const cat89_obj *b;
+    const cat89_obj *a = NULL;
+    const cat89_obj *b = NULL;
 
     if (st == CAT89_OK && (iso == NULL || cat89_iso_category(iso) != c))
     {
@@ -370,10 +374,10 @@ cat89_status cat89_monoidal_associate(const cat89_monoidal *m,
                                       const cat89_obj *a, const cat89_obj *b,
                                       const cat89_obj *c, cat89_iso **out)
 {
-    const cat89_obj *ab;
-    const cat89_obj *bc;
-    const cat89_obj *left;
-    const cat89_obj *right;
+    const cat89_obj *ab = NULL;
+    const cat89_obj *bc = NULL;
+    const cat89_obj *left = NULL;
+    const cat89_obj *right = NULL;
     cat89_iso *iso = NULL;
     cat89_status st;
 
@@ -410,7 +414,7 @@ cat89_status cat89_monoidal_associate(const cat89_monoidal *m,
 static cat89_status unitor(const cat89_monoidal *m, const cat89_obj *a,
                            int left, cat89_iso **out)
 {
-    const cat89_obj *source;
+    const cat89_obj *source = NULL;
     cat89_iso *iso = NULL;
     cat89_status st;
 

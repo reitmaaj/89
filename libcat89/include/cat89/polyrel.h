@@ -1,6 +1,7 @@
 #ifndef CAT89_POLYREL_H
 #define CAT89_POLYREL_H
 
+#include <cat89.h>
 #include <cat89/openopt.h>
 
 #ifdef __cplusplus

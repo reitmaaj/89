@@ -3,6 +3,8 @@
  * only permitted controls). No tty or rendering state lives here. */
 
 #include "repl89_priv.h"
+#include <stddef.h>
+#include "repl89.h"
 #include "unicode89.h"
 #include <unicode89/grapheme.h>
 #include <unicode89/properties.h>

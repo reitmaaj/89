@@ -1,6 +1,4 @@
 #include <limits.h>
-#include <stdio.h>
-#include <string.h>
 #include "test.h"
 #include "unicode89.h"
 #include <unicode89/grapheme.h>
@@ -10,7 +8,6 @@
 static void check_clusters(const unsigned char *s, size_t n, size_t want,
                            const char *what)
 {
-    char ctx[96];
     size_t fwd[64];
     size_t bwd[64];
     size_t nf;
@@ -19,7 +16,6 @@ static void check_clusters(const unsigned char *s, size_t n, size_t want,
     size_t i;
     int ok;
 
-    sprintf(ctx, "%s", what);
     nf = 0;
     p = 0;
     ok = 1;
@@ -33,8 +29,8 @@ static void check_clusters(const unsigned char *s, size_t n, size_t want,
         nf++;
         p = q;
     }
-    unicode89_check_ctx(ok == 1 && p == n, "forward traversal reaches end", ctx);
-    unicode89_check_ctx(nf == want, "cluster count", ctx);
+    unicode89_check_ctx(ok == 1 && p == n, "forward traversal reaches end", what);
+    unicode89_check_ctx(nf == want, "cluster count", what);
 
     nb = 0;
     p = n;
@@ -49,8 +45,8 @@ static void check_clusters(const unsigned char *s, size_t n, size_t want,
         nb++;
         p = q;
     }
-    unicode89_check_ctx(ok == 1 && p == 0, "backward traversal reaches start", ctx);
-    unicode89_check_ctx(nb == want, "cluster count backward", ctx);
+    unicode89_check_ctx(ok == 1 && p == 0, "backward traversal reaches start", what);
+    unicode89_check_ctx(nb == want, "cluster count backward", what);
 
     ok = 1;
     if (nf != nb) {
@@ -61,7 +57,7 @@ static void check_clusters(const unsigned char *s, size_t n, size_t want,
             ok = 0;
         }
     }
-    unicode89_check_ctx(ok == 1, "forward/backward boundaries agree", ctx);
+    unicode89_check_ctx(ok == 1, "forward/backward boundaries agree", what);
 
     p = 0;
     ok = 1;
@@ -72,7 +68,7 @@ static void check_clusters(const unsigned char *s, size_t n, size_t want,
         }
         p = fwd[i];
     }
-    unicode89_check_ctx(ok == 1, "prev(next(p)) == p", ctx);
+    unicode89_check_ctx(ok == 1, "prev(next(p)) == p", what);
 
     p = 0;
     ok = 1;
@@ -96,7 +92,7 @@ static void check_clusters(const unsigned char *s, size_t n, size_t want,
         }
         p++;
     }
-    unicode89_check_ctx(ok == 1, "boundary predicate agrees", ctx);
+    unicode89_check_ctx(ok == 1, "boundary predicate agrees", what);
 }
 
 static unsigned long rnd_next(unsigned long x)
@@ -170,7 +166,7 @@ static int random_case_ok(unsigned long *seed)
         i++;
         p = q;
     }
-    if (p != 0 || i != k) {
+    if (i != k) {
         return 0;
     }
     for (i = 0; i <= k; i++) {

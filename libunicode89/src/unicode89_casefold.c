@@ -5,6 +5,7 @@
    same decision via thin workers. */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include "unicode89_priv.h"
 #include <unicode89/casefold.h>
 
@@ -28,10 +29,11 @@ static size_t fold_index(const unicode89_priv_mapping *t, size_t n,
                          unicode89_cp cp)
 {
     size_t i;
-    int st;
 
     for (i = 0; i < n; ++i)
     {
+        int st;
+
         st = map_probe(t, i, cp);
         if (st == 1)
         {
@@ -150,12 +152,13 @@ static int fold_length(const unicode89_priv_mapping *t, size_t tn,
 {
     size_t i;
     size_t total;
-    int st;
 
     i = 0;
     total = 0;
     while (i < n)
     {
+        int st;
+
         st = fold_len_step(t, tn, s, n, &i, &total);
         if (st != 0)
         {
@@ -257,7 +260,6 @@ int unicode89_casefold(int mode, const unsigned char *s, size_t n,
     size_t total;
     size_t i;
     size_t off;
-    int st;
     int bad;
     int vm;
 
@@ -310,6 +312,8 @@ int unicode89_casefold(int mode, const unsigned char *s, size_t n,
     i = 0;
     while (i < n)
     {
+        int st;
+
         st = fold_wr_step(t, tn, s, n, &i, dst, &off);
         if (st != 0)
         {

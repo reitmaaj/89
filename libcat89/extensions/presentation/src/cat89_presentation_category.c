@@ -188,14 +188,14 @@ static cat89_status make(struct backend *b, const struct object *source,
             dispose(b, m);
             return CAT89_NOMEM;
         }
-    }
-    if (n != 0)
-    {
-        memcpy(m->word, left, n * sizeof(size_t));
-    }
-    if (k != 0)
-    {
-        memcpy(m->word + n, right, k * sizeof(size_t));
+        if (n != 0)
+        {
+            memcpy(m->word, left, n * sizeof(size_t));
+        }
+        if (k != 0)
+        {
+            memcpy(m->word + n, right, k * sizeof(size_t));
+        }
     }
     m->refs = 1;
     m->source = source;

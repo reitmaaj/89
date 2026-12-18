@@ -1,5 +1,7 @@
 #include <pmr89/text.h>
 
+#include <pmr89.h>
+
 int main()
 {
     pmr89_text_symbols *symbols = 0;

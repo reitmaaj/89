@@ -3,6 +3,7 @@
 
 #include <cat89.h>
 #include <cat89/colimit.h>
+#include <cat89/diagram.h>
 #include <cat89/limit.h>
 
 #ifdef __cplusplus

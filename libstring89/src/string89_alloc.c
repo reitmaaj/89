@@ -3,6 +3,7 @@
 
 #include <stdlib.h>
 
+#include "string89.h"
 #include "string89_priv.h"
 
 void *string89_priv_malloc(const string89_alloc *alloc, size_t size)
@@ -43,14 +44,11 @@ void string89_priv_free(const string89_alloc *alloc, void *ptr)
 
 int string89_priv_add(size_t a, size_t b, size_t *out)
 {
-    size_t s;
-
-    s = a + b;
-    if (s < a)
+    if (b > STRING89_NPOS - a)
     {
         return STRING89_ERANGE;
     }
-    *out = s;
+    *out = a + b;
     return STRING89_OK;
 }
 

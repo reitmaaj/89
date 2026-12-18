@@ -17,9 +17,16 @@ static void test_scalar_boundaries(void)
     {
         w = unicode89_utf8_encode(cps[i], buf);
         string89_test_check(w > 0, "corpus: encode");
+        if (w <= 0)
+        {
+            continue;
+        }
         r = string89_view_init(&v, buf, (size_t)w);
         string89_test_check_status(r, STRING89_OK, "corpus: boundary accepted");
-        string89_test_valid_view(v, "corpus: boundary valid");
+        if (r == STRING89_OK)
+        {
+            string89_test_valid_view(v, "corpus: boundary valid");
+        }
     }
 }
 

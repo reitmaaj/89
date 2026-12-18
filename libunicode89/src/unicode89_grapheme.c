@@ -8,6 +8,7 @@
  */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include "unicode89_priv.h"
 #include <unicode89/grapheme.h>
 
@@ -85,12 +86,13 @@ static unsigned short prop_lookup(const unicode89_priv_prop_range *t, size_t n,
 {
     size_t lo;
     size_t hi;
-    size_t mid;
 
     lo = 0;
     hi = n;
     while (lo < hi)
     {
+        size_t mid;
+
         mid = bs_mid(lo, hi);
         if (prop_before(t, mid, cp))
         {
@@ -154,12 +156,13 @@ static int range_member(const unicode89_priv_range *t, size_t n,
 {
     size_t lo;
     size_t hi;
-    size_t mid;
 
     lo = 0;
     hi = n;
     while (lo < hi)
     {
+        size_t mid;
+
         mid = bs_mid(lo, hi);
         if (rrange_before(t, mid, cp))
         {
@@ -627,7 +630,6 @@ static size_t incb_jump(const unsigned char *s, size_t n, size_t start)
     unicode89_status st;
     unsigned short cls;
     int linker;
-    int r;
 
     st = unicode89_utf8_decode(s, n, start, &cp, &q);
     if (st != UNICODE89_OK)
@@ -643,6 +645,8 @@ static size_t incb_jump(const unsigned char *s, size_t n, size_t start)
     linker = 0;
     while (i > 0)
     {
+        int r;
+
         r = incb_step(s, n, &i, &cp, &q, &linker);
         if (r == 0)
         {

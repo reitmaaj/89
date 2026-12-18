@@ -3,7 +3,8 @@
 #include <stdlib.h>
 
 #include "repl89_priv.h"
-#include "repl89_test.h"
+#include "repl89_test.h" /* IWYU pragma: keep */
+/* Test-build hook definitions require the declarations above. */
 
 static void *default_alloc(size_t n)
 {

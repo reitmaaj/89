@@ -51,6 +51,51 @@ static size_t count_rows(dldb89 *db, const char *source)
     return count;
 }
 
+static int count_write(void *ctx, const unsigned char *bytes, size_t len)
+{
+    size_t *calls;
+
+    (void)bytes;
+    (void)len;
+    calls = (size_t *)ctx;
+    *calls += 1;
+    return 0;
+}
+
+static void reject_empty_rule(const char *path)
+{
+    sqlite3 *raw = NULL;
+    dldb89 *db = NULL;
+    dlx89_sink sink;
+    size_t calls = 0;
+    int rc;
+
+    rc = sqlite3_open(path, &raw);
+    if (rc == SQLITE_OK)
+    {
+        rc = sqlite3_exec(raw,
+                          "INSERT INTO dldb_rule(head_relation,dlx)"
+                          " SELECT id,X'' FROM dldb_relation LIMIT 1",
+                          NULL, NULL, NULL);
+    }
+    sqlite3_close(raw);
+    if (rc != SQLITE_OK)
+    {
+        fail("insert corrupt rule");
+    }
+    if (dldb89_open(&db, path, NULL) != DLDB89_OK)
+    {
+        fail("open corrupt rule fixture");
+    }
+    sink.write = count_write;
+    sink.ctx = &calls;
+    if (dldb89_dump(db, &sink) != DLDB89_ECORRUPT || calls != 0)
+    {
+        fail("empty rule must reject dump before writing");
+    }
+    dldb89_close(db);
+}
+
 int main(void)
 {
     char directory[] = "/tmp/dldb89_reject.XXXXXX";
@@ -164,6 +209,7 @@ int main(void)
         fail("failed replace changed data");
     }
     dldb89_close(db);
+    reject_empty_rule(path);
 
     /* Opening a non-database fails cleanly. */
     db = NULL;

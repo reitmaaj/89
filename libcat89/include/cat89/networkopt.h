@@ -1,6 +1,7 @@
 #ifndef CAT89_NETWORKOPT_H
 #define CAT89_NETWORKOPT_H
 
+#include <cat89.h>
 #include <cat89/optimization.h>
 
 #ifdef __cplusplus

@@ -1,9 +1,10 @@
 /* pmri - interactive parameterized multiset rewriting, not a game policy. */
+#include <pmr89.h>
 #include <pmr89/text.h>
 #include <repl89.h>
 #include <repl89/history.h>
+#include <string89.h>
 
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

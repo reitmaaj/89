@@ -81,6 +81,7 @@ check_named_header()
     prefix=$2
     h=$3
     family=$4
+    aliases=$5
     base=$(basename "$h")
     name=${base%.h}
 
@@ -120,6 +121,13 @@ check_named_header()
         allow="${prefix}_extension_"
     else
         allow="${prefix}_${name}_"
+        for alias in $(printf '%s\n' "$aliases" | tr ',' '\n' |
+            sed -n "s/^${name}>//p"); do
+            case "$alias" in
+                *=) allow="$allow|${prefix}_${alias%=}$" ;;
+                *) allow="$allow|${prefix}_${alias}_" ;;
+            esac
+        done
     fi
     ids=$(grep -oE "\\b${prefix}_[A-Za-z0-9_]+" "$h" | sort -u || true)
     bad=$(printf '%s\n' "$ids" | grep -ivE "^(${allow}|${prefix}_${name}$)" || true)
@@ -152,6 +160,7 @@ check_headers()
     extra=$4
     layout=$5
     family=$6
+    aliases=$7
     inc="$ROOT/$dir/include"
     core="$inc/$prefix.h"
     extf="$inc/${prefix}_ext.h"
@@ -231,7 +240,7 @@ check_headers()
     if [ -d "$hier" ]; then
         for h in "$hier"/*.h; do
             [ -e "$h" ] || continue
-            check_named_header "$dir" "$prefix" "$h" "$family"
+            check_named_header "$dir" "$prefix" "$h" "$family" "$aliases"
         done
     fi
 
@@ -375,7 +384,7 @@ check_symbols()
 }
 
 matched=0
-while read -r dir prefix ext priv legacy bundled extra layout family; do
+while read -r dir prefix ext priv legacy bundled extra layout family aliases; do
     case "$dir" in
         ''|\#*) continue ;;
     esac
@@ -387,7 +396,7 @@ while read -r dir prefix ext priv legacy bundled extra layout family; do
         report "$dir: configured library directory missing"
         continue
     fi
-    check_headers "$dir" "$prefix" "$ext" "$extra" "$layout" "$family"
+    check_headers "$dir" "$prefix" "$ext" "$extra" "$layout" "$family" "$aliases"
     check_priv "$dir" "$prefix" "$priv"
     check_test "$dir" "$prefix"
     check_legacy "$dir" "$legacy"

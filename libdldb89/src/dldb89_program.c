@@ -106,7 +106,15 @@ static int clause_add(struct clause_list *list, const unsigned char *bytes,
     {
         size_t ncap;
 
+        if (list->cap > (size_t)-1 / 2)
+        {
+            return 1;
+        }
         ncap = list->cap == 0 ? 16 : list->cap * 2;
+        if (ncap > (size_t)-1 / sizeof(*grown))
+        {
+            return 1;
+        }
         grown = (struct rbuf *)realloc(list->items, ncap * sizeof(*grown));
         if (grown == NULL)
         {
@@ -116,15 +124,11 @@ static int clause_add(struct clause_list *list, const unsigned char *bytes,
         list->cap = ncap;
     }
     rbuf_init(&list->items[list->count]);
-    if (rbuf_reserve(&list->items[list->count], len) != 0)
+    if (rbuf_write(&list->items[list->count], bytes, len) != 0)
     {
+        rbuf_free(&list->items[list->count]);
         return 1;
     }
-    if (len != 0)
-    {
-        memcpy(list->items[list->count].data, bytes, len);
-    }
-    list->items[list->count].len = len;
     list->count = list->count + 1;
     return 0;
 }
@@ -793,6 +797,18 @@ static dldb89_status collect_rules(dldb89 *db, struct clause_list *list)
         }
         blob = sqlite3_column_blob(stmt, 0);
         n = sqlite3_column_bytes(stmt, 0);
+        if (blob == NULL || n <= 0)
+        {
+            rc = sqlite3_errcode(db->sql);
+            sqlite3_finalize(stmt);
+            if (rc == SQLITE_NOMEM)
+            {
+                return dldb89_priv_fail(db, DLDB89_ENOMEM, rc,
+                                      "read canonical rule");
+            }
+            return dldb89_priv_fail(db, DLDB89_ECORRUPT, 0,
+                                  "empty canonical rule");
+        }
         if (clause_add(list, (const unsigned char *)blob, (size_t)n) != 0)
         {
             sqlite3_finalize(stmt);

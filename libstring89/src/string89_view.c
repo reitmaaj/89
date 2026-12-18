@@ -2,7 +2,9 @@
 
 #include <string.h>
 
+#include "string89.h"
 #include "string89_priv.h"
+#include "unicode89.h"
 
 static const unsigned char *slice_at(const unsigned char *base, size_t offset)
 {

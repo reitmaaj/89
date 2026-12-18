@@ -1,4 +1,6 @@
+#include <pmr89.h>
 #include <pmr89/text.h>
+#include <string89.h>
 
 #include <errno.h>
 #include <stdio.h>
@@ -117,7 +119,7 @@ int main(int argc, char **argv)
     unsigned char *source;
     size_t size;
     pmr89_text_symbols *symbols;
-    pmr89_text_document *doc;
+    pmr89_text_document *doc = NULL;
     pmr89_text_diagnostic d;
     pmr89_state *state;
     const pmr89_rule *rules;

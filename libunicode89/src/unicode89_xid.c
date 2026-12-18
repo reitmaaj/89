@@ -1,16 +1,17 @@
 /* unicode89_xid.c - UAX #31 XID_Start / XID_Continue predicates. */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include "unicode89_priv.h"
 #include <unicode89/identifier.h>
 
 /* Binary search over sorted, disjoint inclusive ranges. */
 static int in_ranges(const unicode89_priv_range *t, size_t n, unicode89_cp cp)
 {
-    size_t lo = 0, hi = n, mid;
+    size_t lo = 0, hi = n;
     while (lo < hi)
     {
-        mid = lo+(hi-lo)/2;
+        size_t mid = lo+(hi-lo)/2;
         if (cp < t[mid].lo)
             hi = mid;
         else if (cp > t[mid].hi)

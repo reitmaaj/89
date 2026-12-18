@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <string.h>
 #include "test.h"
 #include "unicode89.h"
@@ -41,19 +40,17 @@ static void decode_case(const unsigned char *s, size_t n, size_t pos,
                         unicode89_status want, unicode89_cp want_cp, size_t want_next,
                         const char *what)
 {
-    char ctx[96];
     unicode89_cp cp;
     size_t next;
     unicode89_status st;
 
-    sprintf(ctx, "decode: %s", what);
     cp = 0;
     next = 0;
     st = unicode89_utf8_decode(s, n, pos, &cp, &next);
-    unicode89_check_ctx(st == want, "decode status", ctx);
+    unicode89_check_ctx(st == want, "decode status", what);
     if (st == UNICODE89_OK) {
-        unicode89_check_ctx(cp == want_cp, "decode scalar", ctx);
-        unicode89_check_ctx(next == want_next, "decode next", ctx);
+        unicode89_check_ctx(cp == want_cp, "decode scalar", what);
+        unicode89_check_ctx(next == want_next, "decode next", what);
     }
 }
 
@@ -61,34 +58,28 @@ static void prev_case(const unsigned char *s, size_t n, size_t pos,
                       unicode89_status want, unicode89_cp want_cp, size_t want_prev,
                       const char *what)
 {
-    char ctx[96];
     unicode89_cp cp;
     size_t prev;
     unicode89_status st;
 
-    sprintf(ctx, "prev: %s", what);
     cp = 0;
     prev = 0;
     st = unicode89_utf8_prev(s, n, pos, &cp, &prev);
-    unicode89_check_ctx(st == want, "prev status", ctx);
+    unicode89_check_ctx(st == want, "prev status", what);
     if (st == UNICODE89_OK) {
-        unicode89_check_ctx(cp == want_cp, "prev scalar", ctx);
-        unicode89_check_ctx(prev == want_prev, "prev offset", ctx);
+        unicode89_check_ctx(cp == want_cp, "prev scalar", what);
+        unicode89_check_ctx(prev == want_prev, "prev offset", what);
     }
 }
 
 static void reject(const unsigned char *s, size_t n, const char *what)
 {
-    char ctx[80];
-    sprintf(ctx, "reject: %s", what);
-    unicode89_check_ctx(unicode89_utf8_valid(s, n) == 0, "invalid utf8 must be rejected", ctx);
+    unicode89_check_ctx(unicode89_utf8_valid(s, n) == 0, "invalid utf8 must be rejected", what);
 }
 
 static void accept(const unsigned char *s, size_t n, const char *what)
 {
-    char ctx[80];
-    sprintf(ctx, "accept: %s", what);
-    unicode89_check_ctx(unicode89_utf8_valid(s, n) == 1, "valid utf8 must be accepted", ctx);
+    unicode89_check_ctx(unicode89_utf8_valid(s, n) == 1, "valid utf8 must be accepted", what);
 }
 
 void test_utf8(void)

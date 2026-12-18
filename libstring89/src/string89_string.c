@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "string89.h"
 #include "string89_priv.h"
 
 static int set_empty(string89 *out)

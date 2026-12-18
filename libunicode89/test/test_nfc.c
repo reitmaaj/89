@@ -89,7 +89,7 @@ void test_nfc(void)
 
     /* O. embedded NUL preserved */
     {
-        unsigned char s[] = { 0x41, 0x00, 0xC3, 0xA9 };
+        const unsigned char s[] = { 0x41, 0x00, 0xC3, 0xA9 };
         unicode89_check(norm(0, s, 4) == 4, "NFC size with NUL");
         unicode89_check(out[0] == 0x41 && out[1] == 0x00, "NUL preserved position");
     }

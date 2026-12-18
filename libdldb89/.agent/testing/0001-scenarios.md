@@ -39,3 +39,6 @@ GIVEN a loaded database
 WHEN an invalid DLX program is loaded
 THEN `DLDB89_EPROGRAM` is returned, the generation is unchanged, and prior data
 still queries.
+
+- A database containing an empty canonical rule BLOB must reject program dump
+  with ECORRUPT before invoking the sink, even if valid facts precede the rule.

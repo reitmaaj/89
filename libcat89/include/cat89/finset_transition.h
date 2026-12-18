@@ -1,6 +1,7 @@
 #ifndef CAT89_FINSET_TRANSITION_H
 #define CAT89_FINSET_TRANSITION_H
 
+#include <cat89.h>
 #include <cat89/finset.h>
 
 #ifdef __cplusplus

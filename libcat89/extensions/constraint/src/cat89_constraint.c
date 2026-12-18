@@ -147,6 +147,7 @@ static cat89_status copy_array(const cat89_allocator *a, const size_t *src,
                                size_t count, const size_t **out)
 {
     size_t bytes;
+    size_t i;
     size_t *copy;
     cat89_status st;
 
@@ -169,7 +170,10 @@ static cat89_status copy_array(const cat89_allocator *a, const size_t *src,
     {
         return CAT89_NOMEM;
     }
-    memcpy(copy, src, bytes);
+    for (i = 0; i < count; ++i)
+    {
+        copy[i] = src[i];
+    }
     *out = copy;
     return CAT89_OK;
 }

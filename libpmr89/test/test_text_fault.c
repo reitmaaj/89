@@ -1,6 +1,8 @@
 /* GNU/ELF linker allocation-fault injection. Not required for the portable
  * C89 test target; run with just text-fault on Linux. */
+#include <pmr89.h>
 #include <pmr89/text.h>
+#include <string89.h>
 
 #include <assert.h>
 #include <stdlib.h>

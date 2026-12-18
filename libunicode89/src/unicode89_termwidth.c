@@ -1,9 +1,11 @@
 /* unicode89_termwidth.c - terminal grapheme-cluster display width policy. */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include <unicode89/identifier.h>
 #include <unicode89/properties.h>
 #include <unicode89/termwidth.h>
+#include <unicode89/width.h>
 
 #define TW_ZWJ 1
 #define TW_VS16 2
@@ -214,7 +216,6 @@ int unicode89_termwidth_cluster(const unsigned char *s, size_t n, size_t start,
 {
     tw_state st;
     size_t pos;
-    unicode89_status r;
     int out;
 
     if (start > end)
@@ -229,6 +230,8 @@ int unicode89_termwidth_cluster(const unsigned char *s, size_t n, size_t start,
     pos = start;
     while (pos < end)
     {
+        unicode89_status r;
+
         r = tw_step(&st, s, n, pos, &pos);
         if (r != UNICODE89_OK)
         {

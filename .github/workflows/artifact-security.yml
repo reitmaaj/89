@@ -55,25 +55,35 @@ jobs:
         id: advisory-cache
         with:
           path: ~/.cache/cve-bin-tool/
-          key: cve-bin-tool-3.4-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
-          restore-keys: cve-bin-tool-3.4-${{ runner.os }}-
-      - name: Scan actual candidate artifacts
-        id: candidate-scan
-        if: always()
+          key: cve-bin-tool-3.4-verified-v1-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
+          restore-keys: cve-bin-tool-3.4-verified-v1-${{ runner.os }}-
+      - name: Refresh and validate advisory database independently of candidate findings
+        id: advisory-refresh
+        if: always() && !cancelled()
         run: |
-          set -o pipefail
           cve-bin-tool --version
-          test -d security-results
-          # Nonzero status (finding or scanner failure) fails the gate.
-          # Keep the scanner's daily freshness check enabled even if an old
-          # cache was restored. The official JSON mirror avoids NVD API limits.
-          cve-bin-tool --update daily --nvd json-mirror security-results -f json -o "$RUNNER_TEMP/cve-report.json"
-      - name: Save successfully refreshed advisory database
-        if: steps.candidate-scan.outcome == 'success' && steps.advisory-cache.outputs.cache-hit != 'true'
+          # With no scan input, pinned 3.4 validates the populated database
+          # before returning InsufficientArgs (24). No other status is accepted.
+          # Revalidate this behavior on tool upgrades.
+          status=0
+          cve-bin-tool --update daily --nvd json-mirror || status=$?
+          test "$status" -eq 24
+          python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db"
+      - name: Save successfully refreshed advisory database before scanning
+        if: always() && !cancelled() && steps.advisory-refresh.outcome == 'success' && steps.advisory-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/cve-bin-tool/
-          key: cve-bin-tool-3.4-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
+          key: cve-bin-tool-3.4-verified-v1-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
+      - name: Scan actual candidate artifacts
+        id: candidate-scan
+        if: always() && !cancelled() && steps.advisory-refresh.outcome == 'success'
+        run: |
+          set -o pipefail
+          test -d security-results
+          python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db"
+          # Nonzero status (finding or scanner failure) fails the gate.
+          cve-bin-tool --update never security-results -f json -o "$RUNNER_TEMP/cve-report.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

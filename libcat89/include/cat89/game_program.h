@@ -95,7 +95,7 @@ extern "C"
                                   size_t count, size_t *revision);
 
     /* Zero-sum normalized feature evaluation; can be passed directly as
-     * cat89_game_search_evaluator with program as the context. */
+     * a game search evaluator callback with program as the context. */
     cat89_status cat89_game_program_evaluate(void *program,
                                              const cat89_game_state *state,
                                              double *values, size_t count);

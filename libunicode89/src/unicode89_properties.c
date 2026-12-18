@@ -2,6 +2,7 @@
    Pattern_Syntax, Pattern_White_Space, Join_Control. */
 
 #include "../include/unicode89.h"
+#include <stddef.h>
 #include "unicode89_priv.h"
 #include <unicode89/identifier.h>
 #include <unicode89/properties.h>
@@ -48,12 +49,13 @@ static int member(const unicode89_priv_range *t, size_t n, unicode89_cp cp)
 {
     size_t lo;
     size_t hi;
-    size_t mid;
 
     lo = 0;
     hi = n;
     while (lo < hi)
     {
+        size_t mid;
+
         mid = bs_mid(lo, hi);
         if (range_before(t, mid, cp))
         {
@@ -149,12 +151,13 @@ static unsigned short prop_value(const unicode89_priv_prop_range *t, size_t n,
 {
     size_t lo;
     size_t hi;
-    size_t mid;
 
     lo = 0;
     hi = n;
     while (lo < hi)
     {
+        size_t mid;
+
         mid = bs_mid(lo, hi);
         if (prange_before(t, mid, cp))
         {

@@ -1,6 +1,7 @@
 #ifndef CAT89_SYMMETRIC_H
 #define CAT89_SYMMETRIC_H
 
+#include <cat89.h>
 #include <cat89/monoidal.h>
 
 #ifdef __cplusplus
