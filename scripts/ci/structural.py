@@ -12,8 +12,6 @@ d = ROOT / lib
 prefix = lib[3:] + "_"
 inventory = set((ROOT / "scripts/ci/symbols" / (lib + ".txt")).read_text().split())
 paths = archives(lib)
-if lib == "libcat89":
-    paths = [d / "build/core/libcat89.a"]
 if lib == "libmcmc89":
     paths = [d / "build/libmcmc89-diagnostics.a", d / "build/libmcmc89-stdlib.a", *paths]
 if lib == "libpmr89":

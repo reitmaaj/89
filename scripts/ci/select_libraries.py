@@ -20,7 +20,13 @@ def select(paths):
             return sorted(affected)
         affected = new
 
+def validate_inventory(names):
+    found = {name for name in names if name.startswith("lib") and name.endswith("89")}
+    if found != set(DEPS):
+        raise ValueError(f"library inventory mismatch: unconfigured={sorted(found - set(DEPS))}; missing={sorted(set(DEPS) - found)}")
+
 def main():
+    validate_inventory(p.name for p in ROOT.iterdir() if p.is_dir())
     parser = argparse.ArgumentParser()
     parser.add_argument("--base")
     parser.add_argument("--library", default="all")

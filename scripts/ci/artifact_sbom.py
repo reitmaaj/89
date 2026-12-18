@@ -21,7 +21,7 @@ def artifacts(lib):
     build = ROOT / lib / "build"
     # Explicit production archives, never test/fault/benchmark archives.
     if lib == "libcat89":
-        found = [build / "core/libcat89.a"]
+        found = [build / "libcat89.a", build / "core/libcat89.a"]
     elif lib == "libmcmc89":
         found = [build / "libmcmc89.a", build / "libmcmc89-stdlib.a",
                  build / "libmcmc89-diagnostics.a"]

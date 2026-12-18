@@ -15,10 +15,6 @@ headers = sorted(str(p.relative_to(d / "include")).replace(os.sep, "/")
 assert headers
 incs = ["-I" + str(p) for p in includes(lib)]
 libs = archives(lib)
-if lib == "libcat89":
-    core = d / "build" / "core" / "libcat89.a"
-    if core.exists():
-        libs = [core]
 if lib == "libpmr89":
     # The core smoke does not depend on the optional text archive.
     libs = libs[:1]

@@ -86,7 +86,8 @@ migration is not ready to merge until applicable gates pass.
 
 The required workflow (`.github/workflows/required.yml`) always executes on
 pull requests, merge queue candidates, main, tags and the daily schedule.
-It selects changed libraries and transitive dependents using the checked-out
+It verifies that every lib*89 directory is registered in the CI manifest and
+selects changed libraries and transitive dependents using the checked-out
 merge candidate and PR base SHA. Shared or unrecognized paths select everything.
 Manual runs may select a library or all libraries. The individual library
 workflows remain available for manual diagnosis; automatic checks are routed
@@ -100,9 +101,11 @@ does not enable these settings by itself.
 
 The Linux compiler matrix now explicitly runs debug (-O0), release (-O2)
 and ASan/UBSan builds, the GCC analyzer and LTO modes, and extra GCC/C89
-32-bit, coverage and Valgrind smoke modes. The Valgrind smoke mode instruments
-the generated C and C++ header/link clients and existing C++ clients, not the
-whole native suite; native Valgrind recipes are retained where provided. The
+32-bit, coverage and Valgrind smoke modes. Valgrind mode instruments
+the generated C and C++ header/link clients, existing C++ clients and explicitly
+selected native unit, smoke and fault tests for each library. Native Valgrind
+recipes are retained where provided; not every integration, stress or differential
+invocation is replayed under Memcheck. The
 coverage report records executed lines without imposing an arbitrary ratio.
 MSVC default C mode (long long extension, no strict C89 claim) and C17 use
 strict MSVC warnings and latest C++ mode for header/link smoke tests.
@@ -139,7 +142,7 @@ All newly added workflows are proposed merge gates, not verified passing
 results. ABI comparisons still require approved baseline artifacts/versions
 for each stable contract; the inherited ABI and external-symbol inventory
 limitations remain. IWYU runs on the actual C89 compilation database; its packaged Clang version
-and unsupported modes must be assessed before extending its coverage. Full-mode
+and unsupported modes must be assessed before extending its coverage. Full-suite
 Valgrind, optional provider analysis and
 release-specific SBOM coverage require further library integration and review.
 A scan reports only what the tool can identify; missing coverage must not be

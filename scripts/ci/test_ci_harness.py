@@ -2,13 +2,22 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from select_libraries import select
+from select_libraries import select, validate_inventory
 from check_sarif import check
 from artifact_sbom import closure, digest
 from config import DEPS
+from valgrind_native import native_commands
 
 class SelectionTest(unittest.TestCase):
+    def test_inventory(self):
+        validate_inventory([*DEPS, "scripts"])
+        with self.assertRaises(ValueError):
+            validate_inventory([*DEPS, "libnew89"])
+        with self.assertRaises(ValueError):
+            validate_inventory([])
+
     def test_isolated(self):
         self.assertEqual(select(["libcat89/src/foo.c"]), ["libcat89"])
 
@@ -45,6 +54,14 @@ class SecurityHarnessTest(unittest.TestCase):
 
     def test_dependency_closure(self):
         self.assertEqual(closure("libjson89"), ["libjson89", "libstring89", "libunicode89"])
+
+    def test_valgrind_unit_discovery(self):
+        with tempfile.TemporaryDirectory() as root:
+            unit = Path(root) / "libjson89/test/unit"
+            unit.mkdir(parents=True)
+            (unit / "test_owned.c").touch()
+            with patch("valgrind_native.ROOT", Path(root)):
+                self.assertEqual(native_commands("libjson89"), [("./build/test_owned",)])
 
     def test_digest(self):
         with tempfile.TemporaryDirectory() as root:

@@ -188,7 +188,8 @@ jobs:
         run: |
           bash scripts/ci/build.sh "$LIBRARY" clang c89 test
           include-what-you-use --version
-          iwyu_tool -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --error=1
+          driver=$(command -v iwyu_tool || command -v iwyu_tool.py)
+          "$driver" -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --error=1
   gate:
     name: Library verification complete
     if: always()

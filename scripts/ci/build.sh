@@ -32,7 +32,7 @@ export CI_COMMAND_LOG="$root/.ci-results/$lib/commands.jsonl"
 cd "$lib"
 set +e
 case "$lib" in
-  libcat89) just test test-core bench-check ;;
+  libcat89) just build test test-core bench-check ;;
   libdatalog89) just test ;;
   libdldb89) just test ;;
   libdlq89) just test ;;
@@ -66,3 +66,6 @@ if [[ "$mode" == lto && "$native_status" == 0 && "$header_status" == 0 ]]; then
 fi
 
 if (( native_status != 0 || header_status != 0 )); then exit 1; fi
+if [[ "$mode" == valgrind ]]; then
+    python3 "$root/scripts/ci/valgrind_native.py" "$lib"
+fi
