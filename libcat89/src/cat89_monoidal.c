@@ -159,7 +159,7 @@ cat89_status cat89_monoidal_check_obj(const cat89_monoidal *m,
     }
     *out = 0;
     category = cat89_monoidal_category(m);
-    if (!cat89_owns_obj(category, a) || !cat89_owns_obj(category, b) ||
+    if (m == NULL || !cat89_owns_obj(category, a) || !cat89_owns_obj(category, b) ||
         !cat89_owns_obj(category, c))
     {
         return CAT89_INVALID;
@@ -247,7 +247,7 @@ cat89_status cat89_monoidal_check_mor(const cat89_monoidal *m,
         return CAT89_INVALID;
     }
     *out = 0;
-    if (c == NULL || cat89_eq_category(eq) != c || !cat89_owns_mor(c, f) ||
+    if (m == NULL || c == NULL || cat89_eq_category(eq) != c || !cat89_owns_mor(c, f) ||
         !cat89_owns_mor(c, g) || !cat89_owns_mor(c, h))
     {
         return CAT89_INVALID;

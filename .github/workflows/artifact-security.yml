@@ -45,14 +45,35 @@ jobs:
           "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
           "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
           echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
+      - name: Date for the advisory database cache
+        if: always()
+        id: advisory-date
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore advisory database cache
+        if: always()
+        uses: actions/cache/restore@v4
+        id: advisory-cache
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: cve-bin-tool-3.4-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
+          restore-keys: cve-bin-tool-3.4-${{ runner.os }}-
       - name: Scan actual candidate artifacts
+        id: candidate-scan
         if: always()
         run: |
           set -o pipefail
           cve-bin-tool --version
           test -d security-results
           # Nonzero status (finding or scanner failure) fails the gate.
-          cve-bin-tool security-results -f json -o "$RUNNER_TEMP/cve-report.json"
+          # Keep the scanner's daily freshness check enabled even if an old
+          # cache was restored. The official JSON mirror avoids NVD API limits.
+          cve-bin-tool --update daily --nvd json-mirror security-results -f json -o "$RUNNER_TEMP/cve-report.json"
+      - name: Save successfully refreshed advisory database
+        if: steps.candidate-scan.outcome == 'success' && steps.advisory-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: cve-bin-tool-3.4-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

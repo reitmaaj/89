@@ -177,7 +177,7 @@ int main(void)
 {
     re89_program *p;
     re89_context *c[4];
-    unsigned char word[4];
+    unsigned char word[4] = {0, 0, 0, 0};
     size_t i;
     p = compile(source, COUNT);
     c[0] = re89_context_new(p, RE89_NFA, 0);

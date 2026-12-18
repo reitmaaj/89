@@ -17,7 +17,7 @@ re89_lexer *re89_lexer_new(const re89_program *p, const unsigned char *input,
     l = (re89_lexer *)calloc(1, sizeof(*l));
     if (!l) return NULL;
     l->dfa = re89_context_new(p, RE89_DFA, budget);
-    if (!l->dfa || length + 1 > NONE / l->dfa->used) {
+    if (!l->dfa || !l->dfa->used || length + 1 > NONE / l->dfa->used) {
         re89_lexer_free(l); return NULL;
     }
     l->input = input; l->n = length;

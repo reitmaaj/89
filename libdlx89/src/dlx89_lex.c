@@ -1045,6 +1045,10 @@ dlx89_status dlx89_lexer_next(dlx89_lexer *lexer, dlx89_lexer_token *out,
 {
     dlx89_status st;
 
+    if (lexer == NULL || out == NULL)
+    {
+        return DLX89_EINVAL;
+    }
     if (lexer->has_failed != 0)
     {
         copy_fail_error(lexer, error);

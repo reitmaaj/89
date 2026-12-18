@@ -63,7 +63,7 @@ extern "C"
     /* Produce the next token. At end of input writes an EOF token and returns
      * DLX89_OK. At the first lexical error writes error when non-NULL and
      * returns the failure status; after that the lexer keeps returning the
-     * same status. */
+     * same status. Returns DLX89_EINVAL for a NULL lexer or out. */
     dlx89_status dlx89_lexer_next(dlx89_lexer *lexer, dlx89_lexer_token *out,
                                   dlx89_error *error);
 

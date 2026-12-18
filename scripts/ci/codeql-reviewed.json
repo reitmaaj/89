@@ -47,5 +47,19 @@
     "line_hash": "454e60ac18d7ee3e:1",
     "column": "17",
     "reason": "The test executable reads the named differential-test input with the invoking user's filesystem permissions."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libre89/tools/re89c.c",
+    "line_hash": "93c3b002214c0035:1",
+    "column": "16",
+    "reason": "The local compiler writes the C file at the explicit -o path using the invoking user permissions; new files are owner-only."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libre89/tools/re89c.c",
+    "line_hash": "c5e78c331a675909:1",
+    "column": "16",
+    "reason": "The local compiler writes the optional generated header at the explicit --header path using the invoking user permissions; new files are owner-only."
   }
 ]

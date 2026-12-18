@@ -31,13 +31,16 @@ void test_buf(void)
     rp_check(b.data == NULL, "buf starts empty");
     rp_check(repl89_priv_buf_insert(&b, 0, "abc", 3) == REPL89_OK, "insert abc");
     rp_check(b.len == 3, "len 3");
-    rp_check(memcmp(b.data, "abc", 3) == 0, "content abc");
+    rp_check(b.data != NULL && b.len == 3 &&
+                 memcmp(b.data, "abc", 3) == 0, "content abc");
     rp_check(repl89_priv_buf_insert(&b, 1, "XY", 2) == REPL89_OK, "insert mid");
     rp_check(b.len == 5, "len 5");
-    rp_check(memcmp(b.data, "aXYbc", 5) == 0, "content aXYbc");
+    rp_check(b.data != NULL && b.len == 5 &&
+                 memcmp(b.data, "aXYbc", 5) == 0, "content aXYbc");
     rp_check(repl89_priv_buf_delete(&b, 1, 2) == REPL89_OK, "delete mid");
     rp_check(b.len == 3, "len 3 after delete");
-    rp_check(memcmp(b.data, "abc", 3) == 0, "content abc again");
+    rp_check(b.data != NULL && b.len == 3 &&
+                 memcmp(b.data, "abc", 3) == 0, "content abc again");
 
     memset(big, 'x', sizeof big);
     repl89_test_mem_set_hooks(fail_alloc, fail_grow, fail_release);
@@ -45,7 +48,8 @@ void test_buf(void)
              "reserve failure reported");
     repl89_test_mem_reset_hooks();
     rp_check(b.len == 3, "len unchanged after ENOMEM");
-    rp_check(memcmp(b.data, "abc", 3) == 0, "content unchanged after ENOMEM");
+    rp_check(b.data != NULL && b.len == 3 &&
+                 memcmp(b.data, "abc", 3) == 0, "content unchanged after ENOMEM");
 
     repl89_priv_buf_clear(&b);
     rp_check(b.len == 0, "clear empties");

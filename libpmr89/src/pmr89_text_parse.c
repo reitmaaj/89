@@ -390,7 +390,7 @@ static pmr89_status term(parser *p, int rhs, pmr89_term *out)
 {
     string89 name;
     pmr89_status st;
-    size_t index;
+    size_t index = 0;
     size_t old;
     size_t start;
     unsigned char c;
@@ -456,8 +456,8 @@ static pmr89_status atom(parser *p, int rhs, pmr89_atom *out)
     pmr89_term value = 0;
     size_t count;
     size_t capacity;
-    size_t index;
-    void *mem;
+    size_t index = 0;
+    void *mem = NULL;
 
     terms = NULL;
     count = 0;
@@ -504,7 +504,7 @@ static pmr89_status atom(parser *p, int rhs, pmr89_atom *out)
 static pmr89_status multiset(parser *p, int rhs, atoms *side)
 {
     pmr89_status st;
-    void *mem;
+    void *mem = NULL;
 
     do
     {
@@ -527,7 +527,7 @@ static pmr89_status statement(parser *p, pmr89_text_document *doc, atoms *facts)
     atoms rhs = {NULL, 0, 0};
     pmr89_status st;
     int is_rule;
-    void *mem;
+    void *mem = NULL;
     pmr89_rule *rule;
     size_t start;
 

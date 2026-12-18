@@ -87,7 +87,9 @@ static void text_is(const repl89 *r, const char *want, const char *what)
     sprintf(ctx, "%s", what);
     t = repl89_edit_text_get(r);
     wl = strlen(want);
-    rp_check_ctx(t.len == wl && memcmp(t.data, want, wl) == 0, "text", ctx);
+    rp_check_ctx(t.len == wl &&
+                     (wl == 0 || (t.data != NULL && memcmp(t.data, want, wl) == 0)),
+                 "text", ctx);
 }
 
 static void test_state(void)

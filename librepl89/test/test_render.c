@@ -302,7 +302,7 @@ static void layout_case(const repl89_priv_edit *e, const char *prompt,
     sprintf(ctx, "%s", what);
     repl89_priv_layout_vertical(e, prompt, cont, cols, tab, dir, want, &vm);
     rp_check_ctx(vm.in_range == want_in_range, "vm in range", ctx);
-    if (want_in_range)
+    if (want_in_range && vm.in_range)
     {
         rp_check_ctx(vm.target == want_target, "vm target", ctx);
         rp_check_ctx(vm.target_col == want_col, "vm target col", ctx);

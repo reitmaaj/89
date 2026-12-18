@@ -17,8 +17,7 @@ case "$analyzer" in
     # Cppcheck models standard library headers itself. The actual compiler
     # already validates all includes; retain missing project-header diagnostics
     # and every substantive Cppcheck finding.
-    cppcheck --project="$db" --enable=all --inconclusive --platform=unix64 \
-      --suppress=missingIncludeSystem --error-exitcode=1
+    python3 "$root/scripts/ci/cppcheck_gate.py" "$db"
     ;;
   ctu)
     CodeChecker version

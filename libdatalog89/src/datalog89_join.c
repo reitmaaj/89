@@ -27,6 +27,10 @@ GREEN_PURE
 static const datalog89_const *delta_tuple_at(const datalog89_priv_delta *delta,
                                              size_t arity, size_t index)
 {
+    if (arity == 0)
+    {
+        return delta->tuples;
+    }
     return delta->tuples + index * arity;
 }
 
@@ -268,7 +272,10 @@ static int frame_start(datalog89_eval *eval, datalog89_priv_crule *rule,
         frame->in_delta = 1;
         return DATALOG89_OK;
     }
-    fill_values(rule, &plan->cols[step->col_off], step->arity);
+    if (step->arity != 0)
+    {
+        fill_values(rule, &plan->cols[step->col_off], step->arity);
+    }
     st = open_scan(eval, step, rule, &frame->scan);
     return st;
 }
@@ -280,7 +287,11 @@ static void frame_unbind_state(datalog89_priv_crule *rule, size_t level,
     {
         return;
     }
-    unbind(rule, rule->bound_log + level * rule->tuple_cap, frame->bound_count);
+    if (frame->bound_count != 0)
+    {
+        unbind(rule, rule->bound_log + level * rule->tuple_cap,
+               frame->bound_count);
+    }
     frame->has_tuple = 0;
 }
 
@@ -393,8 +404,8 @@ static int frame_next(datalog89_eval *eval, datalog89_priv_crule *rule,
 
     *matched = 0;
     step = &plan->steps[variant->first_step + level];
-    cols = &plan->cols[step->col_off];
-    log = rule->bound_log + level * rule->tuple_cap;
+    cols = step->arity == 0 ? NULL : plan->cols + step->col_off;
+    log = rule->tuple_cap == 0 ? NULL : rule->bound_log + level * rule->tuple_cap;
     frame_unbind_state(rule, level, frame);
     done = 0;
     while (done == 0)

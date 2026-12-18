@@ -17,13 +17,13 @@ static dldb89_status clear_one_table(dldb89 *db, sqlite3_int64 id, size_t arity)
     {
         return DLDB89_OK;
     }
-    st = dldb89_relation_table(db, id, 1, name, sizeof(name));
+    st = dldb89_priv_relation_table(db, id, 1, name, sizeof(name));
     if (st != DLDB89_OK)
     {
         return st;
     }
     sqlite3_snprintf((int)sizeof(sql), sql, "DELETE FROM %s;", name);
-    return dldb89_exec(db, sql);
+    return dldb89_priv_exec(db, sql);
 }
 
 static dldb89_status clear_materialized(dldb89 *db)
@@ -39,7 +39,7 @@ static dldb89_status clear_materialized(dldb89 *db)
                             &stmt, NULL);
     if (rc != SQLITE_OK)
     {
-        return dldb89_sql_fail(db, rc, "clear relations");
+        return dldb89_priv_sql_fail(db, rc, "clear relations");
     }
     for (;;)
     {
@@ -51,7 +51,7 @@ static dldb89_status clear_materialized(dldb89 *db)
         if (rc != SQLITE_ROW)
         {
             sqlite3_finalize(stmt);
-            return dldb89_sql_fail(db, rc, "clear relations step");
+            return dldb89_priv_sql_fail(db, rc, "clear relations step");
         }
         id = sqlite3_column_int64(stmt, 0);
         arity = (size_t)sqlite3_column_int(stmt, 1);
@@ -63,7 +63,7 @@ static dldb89_status clear_materialized(dldb89 *db)
         }
     }
     sqlite3_finalize(stmt);
-    return dldb89_exec(db, "DELETE FROM dldb_nullary WHERE which=1;");
+    return dldb89_priv_exec(db, "DELETE FROM dldb_nullary WHERE which=1;");
 }
 
 /* ---- Store operations ---------------------------------------------------- */
@@ -83,7 +83,7 @@ static int store_insert(void *ctx, datalog89_rel relation, size_t arity,
     s = sqlite3_str_new(db->sql);
     if (s == NULL)
     {
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return 1;
     }
     if (arity == 0)
@@ -111,7 +111,7 @@ static int store_insert(void *ctx, datalog89_rel relation, size_t arity,
     sql = sqlite3_str_finish(s);
     if (sql == NULL)
     {
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return 1;
     }
     stmt = NULL;
@@ -119,7 +119,7 @@ static int store_insert(void *ctx, datalog89_rel relation, size_t arity,
     sqlite3_free(sql);
     if (rc != SQLITE_OK)
     {
-        dldb89_sql_fail(db, rc, "insert prepare");
+        dldb89_priv_sql_fail(db, rc, "insert prepare");
         return 1;
     }
     if (arity == 0)
@@ -137,7 +137,7 @@ static int store_insert(void *ctx, datalog89_rel relation, size_t arity,
     if (rc != SQLITE_DONE)
     {
         sqlite3_finalize(stmt);
-        dldb89_sql_fail(db, rc, "insert step");
+        dldb89_priv_sql_fail(db, rc, "insert step");
         return 1;
     }
     *inserted = sqlite3_changes(db->sql) > 0;
@@ -170,7 +170,7 @@ static int store_scan_open(void *ctx, datalog89_rel relation, size_t arity,
     scan = (struct dldb89_store_scan *)malloc(sizeof(*scan));
     if (scan == NULL)
     {
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return 1;
     }
     scan->stmt = NULL;
@@ -180,7 +180,7 @@ static int store_scan_open(void *ctx, datalog89_rel relation, size_t arity,
     if (s == NULL)
     {
         free(scan);
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return 1;
     }
     if (arity == 0)
@@ -213,7 +213,7 @@ static int store_scan_open(void *ctx, datalog89_rel relation, size_t arity,
     if (sql == NULL)
     {
         free(scan);
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return 1;
     }
     rc = sqlite3_prepare_v2(db->sql, sql, -1, &scan->stmt, NULL);
@@ -221,7 +221,7 @@ static int store_scan_open(void *ctx, datalog89_rel relation, size_t arity,
     if (rc != SQLITE_OK)
     {
         free(scan);
-        dldb89_sql_fail(db, rc, "scan prepare");
+        dldb89_priv_sql_fail(db, rc, "scan prepare");
         return 1;
     }
     if (arity > 0)
@@ -279,7 +279,7 @@ static int store_scan_next(void *ctx, datalog89_scan *handle,
     {
         return 0;
     }
-    dldb89_sql_fail(db, rc, "scan step");
+    dldb89_priv_sql_fail(db, rc, "scan step");
     return 1;
 }
 
@@ -319,7 +319,7 @@ static dldb89_status seed_nullary(dldb89 *db, datalog89_eval *eval,
                             -1, &stmt, NULL);
     if (rc != SQLITE_OK)
     {
-        return dldb89_sql_fail(db, rc, "nullary edb");
+        return dldb89_priv_sql_fail(db, rc, "nullary edb");
     }
     sqlite3_bind_int64(stmt, 1, id);
     rc = sqlite3_step(stmt);
@@ -329,7 +329,7 @@ static dldb89_status seed_nullary(dldb89 *db, datalog89_eval *eval,
         st = datalog89_eval_add_fact(eval, (datalog89_rel)id, 0, NULL);
         if (st != DATALOG89_OK)
         {
-            return dldb89_fail(db, DLDB89_EDATABASE, (int)st, "seed fact");
+            return dldb89_priv_fail(db, DLDB89_EDATABASE, (int)st, "seed fact");
         }
     }
     return DLDB89_OK;
@@ -353,13 +353,13 @@ static dldb89_status seed_relation(dldb89 *db, datalog89_eval *eval,
     row = (datalog89_const *)malloc(arity * sizeof(*row));
     if (row == NULL)
     {
-        return dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        return dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
     }
     s = sqlite3_str_new(db->sql);
     if (s == NULL)
     {
         free(row);
-        return dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        return dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
     }
     sqlite3_str_appendf(s, "SELECT ");
     for (i = 0; i < arity; ++i)
@@ -371,7 +371,7 @@ static dldb89_status seed_relation(dldb89 *db, datalog89_eval *eval,
     if (sql == NULL)
     {
         free(row);
-        return dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        return dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
     }
     stmt = NULL;
     rc = sqlite3_prepare_v2(db->sql, sql, -1, &stmt, NULL);
@@ -379,7 +379,7 @@ static dldb89_status seed_relation(dldb89 *db, datalog89_eval *eval,
     if (rc != SQLITE_OK)
     {
         free(row);
-        return dldb89_sql_fail(db, rc, "seed prepare");
+        return dldb89_priv_sql_fail(db, rc, "seed prepare");
     }
     st = DLDB89_OK;
     for (;;)
@@ -391,7 +391,7 @@ static dldb89_status seed_relation(dldb89 *db, datalog89_eval *eval,
         }
         if (rc != SQLITE_ROW)
         {
-            st = dldb89_sql_fail(db, rc, "seed step");
+            st = dldb89_priv_sql_fail(db, rc, "seed step");
             break;
         }
         for (i = 0; i < arity; ++i)
@@ -401,7 +401,7 @@ static dldb89_status seed_relation(dldb89 *db, datalog89_eval *eval,
         if (datalog89_eval_add_fact(eval, (datalog89_rel)id, arity, row) !=
             DATALOG89_OK)
         {
-            st = dldb89_fail(db, DLDB89_EDATABASE, 0, "seed fact rejected");
+            st = dldb89_priv_fail(db, DLDB89_EDATABASE, 0, "seed fact rejected");
             break;
         }
     }
@@ -423,7 +423,7 @@ static dldb89_status seed_edb(dldb89 *db, datalog89_eval *eval)
                             &stmt, NULL);
     if (rc != SQLITE_OK)
     {
-        return dldb89_sql_fail(db, rc, "seed relations");
+        return dldb89_priv_sql_fail(db, rc, "seed relations");
     }
     st = DLDB89_OK;
     for (;;)
@@ -435,7 +435,7 @@ static dldb89_status seed_edb(dldb89 *db, datalog89_eval *eval)
         }
         if (rc != SQLITE_ROW)
         {
-            st = dldb89_sql_fail(db, rc, "seed relations step");
+            st = dldb89_priv_sql_fail(db, rc, "seed relations step");
             break;
         }
         id = sqlite3_column_int64(stmt, 0);
@@ -491,7 +491,7 @@ static dldb89_status intern_dlx_term(dldb89 *db, const dlx89_term *term,
     if (term->kind == DLX89_TERM_STRING)
     {
         out->kind = DATALOG89_TERM_CONST;
-        st = dldb89_value_intern(db, 1, term->name.data, term->name.len, &id);
+        st = dldb89_priv_value_intern(db, 1, term->name.data, term->name.len, &id);
         out->u.constant = (datalog89_const)id;
         return st;
     }
@@ -499,7 +499,7 @@ static dldb89_status intern_dlx_term(dldb89 *db, const dlx89_term *term,
     buf = (unsigned char *)malloc(n == 0 ? 1 : n);
     if (buf == NULL)
     {
-        return dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        return dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
     }
     kind = 2;
     if (term->integer.negative != 0)
@@ -511,7 +511,7 @@ static dldb89_status intern_dlx_term(dldb89 *db, const dlx89_term *term,
     {
         memcpy(buf, term->integer.digits, term->integer.len);
     }
-    st = dldb89_value_intern(db, kind, buf, n, &id);
+    st = dldb89_priv_value_intern(db, kind, buf, n, &id);
     free(buf);
     out->kind = DATALOG89_TERM_CONST;
     out->u.constant = (datalog89_const)id;
@@ -527,11 +527,11 @@ static dldb89_status translate_atom(dldb89 *db, const dlx89_atom *atom,
     size_t i;
     dldb89_status st;
 
-    st = dldb89_relation_lookup(db, atom->predicate.data, atom->predicate.len,
+    st = dldb89_priv_relation_lookup(db, atom->predicate.data, atom->predicate.len,
                                 atom->arity, &id);
     if (st != DLDB89_OK)
     {
-        return dldb89_fail(db, DLDB89_ECORRUPT, 0,
+        return dldb89_priv_fail(db, DLDB89_ECORRUPT, 0,
                            "rule relation missing from catalog");
     }
     out->relation = (datalog89_rel)id;
@@ -544,7 +544,7 @@ static dldb89_status translate_atom(dldb89 *db, const dlx89_atom *atom,
     terms = (datalog89_term *)malloc(atom->arity * sizeof(*terms));
     if (terms == NULL)
     {
-        return dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        return dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
     }
     for (i = 0; i < atom->arity; ++i)
     {
@@ -596,7 +596,7 @@ static dldb89_status translate_rule(dldb89 *db, datalog89_eval *eval,
                                 sizeof(*map));
     if (map == NULL)
     {
-        return dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        return dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
     }
     map_count = 0;
     memset(&rule, 0, sizeof(rule));
@@ -614,7 +614,7 @@ static dldb89_status translate_rule(dldb89 *db, datalog89_eval *eval,
         {
             free_atom_terms(&rule.head);
             free(map);
-            return dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+            return dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         }
         memset(body, 0, clause->body_count * sizeof(*body));
     }
@@ -634,7 +634,7 @@ static dldb89_status translate_rule(dldb89 *db, datalog89_eval *eval,
         dst = datalog89_eval_add_rule(eval, &rule);
         if (dst != DATALOG89_OK)
         {
-            st = dldb89_fail(db, DLDB89_EPROGRAM, (int)dst,
+            st = dldb89_priv_fail(db, DLDB89_EPROGRAM, (int)dst,
                              "evaluator rejected rule");
         }
     }
@@ -667,7 +667,7 @@ static dldb89_status load_rules(dldb89 *db, datalog89_eval *eval)
                             -1, &stmt, NULL);
     if (rc != SQLITE_OK)
     {
-        return dldb89_sql_fail(db, rc, "load rules");
+        return dldb89_priv_sql_fail(db, rc, "load rules");
     }
     buf = NULL;
     len = 0;
@@ -686,25 +686,36 @@ static dldb89_status load_rules(dldb89 *db, datalog89_eval *eval)
         }
         if (rc != SQLITE_ROW)
         {
-            st = dldb89_sql_fail(db, rc, "load rules step");
+            st = dldb89_priv_sql_fail(db, rc, "load rules step");
             break;
         }
         blob = sqlite3_column_blob(stmt, 0);
         n = sqlite3_column_bytes(stmt, 0);
-        if (len + (size_t)n + 1 > cap)
+        if (n < 0 || (n > 0 && blob == NULL) ||
+            (size_t)n >= (size_t)-1 - len)
+        {
+            st = dldb89_priv_fail(db, DLDB89_ECORRUPT, 0, "invalid stored rule");
+            break;
+        }
+        if (buf == NULL || len + (size_t)n + 1 > cap)
         {
             size_t ncap;
             unsigned char *grown;
 
-            ncap = cap == 0 ? 256 : cap * 2;
+            ncap = cap == 0 ? 256 : cap;
             while (ncap < len + (size_t)n + 1)
             {
+                if (ncap > (size_t)-1 / 2)
+                {
+                    ncap = len + (size_t)n + 1;
+                    break;
+                }
                 ncap = ncap * 2;
             }
             grown = (unsigned char *)realloc(buf, ncap);
             if (grown == NULL)
             {
-                st = dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+                st = dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
                 break;
             }
             buf = grown;
@@ -729,7 +740,7 @@ static dldb89_status load_rules(dldb89 *db, datalog89_eval *eval)
     free(buf);
     if (pst != DLX89_OK)
     {
-        return dldb89_fail(db, DLDB89_ECORRUPT, (int)pst,
+        return dldb89_priv_fail(db, DLDB89_ECORRUPT, (int)pst,
                            "stored rule is not valid DLX");
     }
     st = DLDB89_OK;
@@ -747,7 +758,7 @@ static dldb89_status load_rules(dldb89 *db, datalog89_eval *eval)
 
 /* ---- Rebuild ------------------------------------------------------------- */
 
-dldb89_status dldb89_rebuild(dldb89 *db)
+dldb89_status dldb89_priv_rebuild(dldb89 *db)
 {
     datalog89_eval_config config;
     datalog89_eval *eval;
@@ -766,7 +777,7 @@ dldb89_status dldb89_rebuild(dldb89 *db)
     dst = datalog89_eval_create(&config, &eval);
     if (dst != DATALOG89_OK)
     {
-        return dldb89_fail(db, DLDB89_EINTERNAL, (int)dst,
+        return dldb89_priv_fail(db, DLDB89_EINTERNAL, (int)dst,
                            "evaluator create failed");
     }
     st = seed_edb(db, eval);
@@ -779,7 +790,7 @@ dldb89_status dldb89_rebuild(dldb89 *db)
         dst = datalog89_eval_run(eval);
         if (dst != DATALOG89_OK)
         {
-            st = dldb89_fail(db, DLDB89_EDATABASE, (int)dst,
+            st = dldb89_priv_fail(db, DLDB89_EDATABASE, (int)dst,
                              "evaluation failed");
         }
     }

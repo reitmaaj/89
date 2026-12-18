@@ -1,5 +1,6 @@
 /* test_fault_alloc.c - exhaustive injected-allocation failure sweeps. */
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "string89_test.h"
@@ -11,6 +12,10 @@ static string89_view vbytes(const unsigned char *b, size_t n)
 
     r = string89_view_init(&v, b, n);
     string89_test_check_status(r, STRING89_OK, "fault: view accepted");
+    if (r != STRING89_OK)
+    {
+        abort();
+    }
     return v;
 }
 
@@ -38,6 +43,10 @@ static void test_from_view_failures(void)
         string89_init(&s);
         r = string89_view_init(&v, (const unsigned char *)"payload", 7);
         string89_test_check_status(r, STRING89_OK, "fault from_view: view");
+        if (r != STRING89_OK)
+        {
+            return;
+        }
         string89_test_fault_fail_next(&f, k);
         r = string89_from_view(&s, &f.alloc, v);
         if (r == STRING89_OK)

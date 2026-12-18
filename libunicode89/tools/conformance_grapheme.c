@@ -21,7 +21,6 @@
 static unsigned char data[MAX_BYTES];
 static size_t starts[MAX_CP];
 static int brk[MAX_CP];
-static char *toks[MAX_TOK];
 static size_t bounds[MAX_CP + 2];
 
 static int is_div(const char *t)
@@ -38,6 +37,7 @@ static int is_mul(const char *t)
 static int check_line(const char *line)
 {
     char buf[8192];
+    char *toks[MAX_TOK];
     char *cursor;
     char *tok;
     size_t ntok;

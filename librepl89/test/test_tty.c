@@ -44,9 +44,31 @@ static void test_enter_leave(void)
     {
         return;
     }
-    rp_check(tcgetattr(slave, &before) == 0, "tcgetattr before");
-    rp_check(repl89_priv_tty_enter(&t, slave, slave) == REPL89_OK, "enter raw");
-    rp_check(tcgetattr(slave, &during) == 0, "tcgetattr during");
+    r = tcgetattr(slave, &before);
+    rp_check(r == 0, "tcgetattr before");
+    if (r != 0)
+    {
+        close(master);
+        close(slave);
+        return;
+    }
+    r = repl89_priv_tty_enter(&t, slave, slave);
+    rp_check(r == REPL89_OK, "enter raw");
+    if (r != REPL89_OK)
+    {
+        close(master);
+        close(slave);
+        return;
+    }
+    r = tcgetattr(slave, &during);
+    rp_check(r == 0, "tcgetattr during");
+    if (r != 0)
+    {
+        repl89_priv_tty_leave(&t);
+        close(master);
+        close(slave);
+        return;
+    }
     rp_check((during.c_lflag & ICANON) == 0, "icanon disabled");
     rp_check((during.c_lflag & ECHO) == 0, "echo disabled");
     rp_check((during.c_lflag & ISIG) == 0, "isig disabled");
@@ -70,9 +92,19 @@ static void test_enter_leave(void)
     }
     rp_check(n == 14 && memcmp(buf, "\x1b[?2004l\x1b[?25h", 14) == 0,
              "paste disable and cursor show emitted");
-    rp_check(tcgetattr(slave, &after) == 0, "tcgetattr after");
-    rp_check(memcmp(&before, &after, sizeof before) == 0,
-             "termios restored exactly");
+    r = tcgetattr(slave, &after);
+    rp_check(r == 0, "tcgetattr after");
+    if (r == 0)
+    {
+        rp_check(before.c_iflag == after.c_iflag &&
+                     before.c_oflag == after.c_oflag &&
+                     before.c_cflag == after.c_cflag &&
+                     before.c_lflag == after.c_lflag &&
+                     cfgetispeed(&before) == cfgetispeed(&after) &&
+                     cfgetospeed(&before) == cfgetospeed(&after) &&
+                     memcmp(before.c_cc, after.c_cc, sizeof before.c_cc) == 0,
+                 "termios settings restored");
+    }
     close(master);
     close(slave);
 }
@@ -144,10 +176,16 @@ static void test_rejections(void)
 {
     repl89_priv_tty t;
     int fds[2];
+    int r;
 
     rp_check(repl89_priv_tty_enter(&t, -1, -1) == REPL89_ETTY,
              "bad fd rejected");
-    rp_check(pipe(fds) == 0, "pipe");
+    r = pipe(fds);
+    rp_check(r == 0, "pipe");
+    if (r != 0)
+    {
+        return;
+    }
     rp_check(repl89_priv_tty_enter(&t, fds[0], fds[1]) == REPL89_ETTY,
              "pipe rejected");
     rp_check(repl89_priv_tty_leave(&t) == REPL89_OK, "leave without enter");

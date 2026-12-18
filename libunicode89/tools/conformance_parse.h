@@ -35,7 +35,7 @@ static int conformance_scalar(const char *token, unicode89_cp *out)
     unicode89_cp digit;
     const char *p;
 
-    if (*token == '\0')
+    if (token == NULL || out == NULL || *token == '\0')
     {
         return 0;
     }

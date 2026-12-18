@@ -256,7 +256,7 @@ static void unicode_range(struct parser *s, struct fragment f,
 {
     static const unsigned long starts[] = {0, 0x80, 0x800, 0xe000, 0x10000};
     static const unsigned long ends[] = {0x7f, 0x7ff, 0xd7ff, 0xffff, 0x10ffff};
-    unsigned char a[4], b[4];
+    unsigned char a[4] = {0, 0, 0, 0}, b[4] = {0, 0, 0, 0};
     unsigned long l, h;
     int i, n;
     for (i = 0; i < 5; ++i) {
@@ -264,7 +264,10 @@ static void unicode_range(struct parser *s, struct fragment f,
         h = hi < ends[i] ? hi : ends[i];
         if (l > h) continue;
         n = encode(l, a);
-        (void)encode(h, b);
+        if (n <= 0 || n > 4 || encode(h, b) != n) {
+            s->error = "invalid UTF-8 scalar range";
+            return;
+        }
         box_range(s, f.a, f.b, a, b, n);
     }
 }
@@ -485,6 +488,11 @@ static struct fragment lower(struct parser *s, size_t root)
         case EX_EMPTY: break;
         case EX_EPSILON: eps(s, t.a, t.b); break;
         case EX_SET:
+            if (e.b && (!s->pool.v || e.a > s->pool.n ||
+                        e.b > s->pool.n - e.a)) {
+                s->error = "invalid character range pool";
+                break;
+            }
             g.a = t.a; g.b = t.b;
             for (i = 0; i < e.b && !s->error; ++i)
                 unicode_range(s, g, s->pool.v[e.a + i].lo,

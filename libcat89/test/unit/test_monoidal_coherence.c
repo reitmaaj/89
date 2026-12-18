@@ -63,6 +63,11 @@ int main(void)
     T_STATUS(cat89_monoidal_check_pentagon(general, eq, a, z, d, a, &valid),
              CAT89_OK);
     T_ASSERT(valid);
+    T_STATUS(cat89_monoidal_check_obj(NULL, a, b, d, &valid), CAT89_INVALID);
+    T_ASSERT(!valid);
+    T_STATUS(cat89_monoidal_check_mor(NULL, eq, NULL, NULL, NULL, &valid),
+             CAT89_INVALID);
+    T_ASSERT(!valid);
     T_STATUS(cat89_monoidal_check_obj(general, a, b, d, &valid),
              CAT89_NOT_SUPPORTED);
     T_ASSERT(!valid);

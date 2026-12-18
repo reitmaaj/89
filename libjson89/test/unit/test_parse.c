@@ -257,6 +257,8 @@ static void test_float(void)
     json89_len root;
     json89_kind k;
     double v;
+    /* Force the expected value to double precision, including on x87. */
+    volatile double big_expected = 1.23e67;
     json89_arena_init(&a);
     root = parse("1.5", &a);
     if (root == JSON89_BAD)
@@ -321,7 +323,7 @@ static void test_float(void)
         return;
     }
     v = json89_double_value(&a, root);
-    if (v != 1.23e67)
+    if (v != big_expected)
     {
         fail("big exp float value");
     }

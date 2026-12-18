@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from select_libraries import select, validate_inventory
 from check_sarif import check
+from cppcheck_gate import unresolved
 from artifact_sbom import closure, digest
 from config import DEPS
 from valgrind_native import native_commands
@@ -82,6 +83,24 @@ class SecurityHarnessTest(unittest.TestCase):
             finding["ruleId"] = "cpp/world-writable-file-creation"
             write_report()
             self.assertEqual(check(root, reviews), 1)
+
+
+    def test_cppcheck_public_exports_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inventory = {"libsample89": {"sample89_export"}}
+            def finding(name, path, rule="unusedFunction"):
+                return (f'<error id="{rule}" severity="style" '
+                        f"msg=\"The function '{name}' is never used.\">"
+                        f'<location file="{path}" line="1"/></error>')
+            public = finding("sample89_export", "libsample89/src/api.c")
+            private = finding("sample89_priv_unused", "libsample89/src/api.c")
+            test = finding("sample89_export", "libsample89/test/example.c")
+            other = finding("sample89_export", "libsample89/src/api.c", "nullPointer")
+            report = '<results version="2"><errors>' + public + private + test + other + '</errors></results>'
+            self.assertEqual(len(unresolved(report, root, inventory)), 3)
+            with self.assertRaises(ValueError):
+                unresolved("<results/>", root, inventory)
 
     def test_dependency_closure(self):
         self.assertEqual(closure("libjson89"), ["libjson89", "libstring89", "libunicode89"])

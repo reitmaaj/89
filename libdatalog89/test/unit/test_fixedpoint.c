@@ -229,6 +229,9 @@ static void test_nullary_recursion(void)
     T_STATUS(datalog89_eval_run(eval), DATALOG89_OK);
     expect_count(store, R_P, 0, 1);
     expect_count(store, R_Q, 0, 1);
+    T_STATUS(datalog89_eval_run(eval), DATALOG89_OK);
+    expect_count(store, R_P, 0, 1);
+    expect_count(store, R_Q, 0, 1);
     datalog89_eval_destroy(eval);
     ref_store_free(store);
 }

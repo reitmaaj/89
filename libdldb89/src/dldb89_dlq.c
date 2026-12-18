@@ -26,17 +26,17 @@ static int q_snapshot_open(void *ctx, dlq89_snapshot **out)
     *out = NULL;
     if (db->in_write != 0)
     {
-        dldb89_fail(db, DLDB89_EBUSY, 0, "write in progress");
+        dldb89_priv_fail(db, DLDB89_EBUSY, 0, "write in progress");
         return DLQ89_DB_ERROR;
     }
     snap = (struct dldb89_snapshot *)malloc(sizeof(*snap));
     if (snap == NULL)
     {
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return DLQ89_DB_ERROR;
     }
     snap->db = db;
-    if (dldb89_exec(db, "BEGIN DEFERRED;") != DLDB89_OK)
+    if (dldb89_priv_exec(db, "BEGIN DEFERRED;") != DLDB89_OK)
     {
         free(snap);
         return DLQ89_DB_ERROR;
@@ -50,7 +50,7 @@ static void q_snapshot_close(void *ctx, dlq89_snapshot *handle)
     dldb89 *db;
 
     db = (dldb89 *)ctx;
-    dldb89_exec(db, "COMMIT;");
+    dldb89_priv_exec(db, "COMMIT;");
     free(handle);
 }
 
@@ -71,7 +71,7 @@ static int q_relation(void *ctx, dlq89_snapshot *snapshot,
                             -1, &stmt, NULL);
     if (rc != SQLITE_OK)
     {
-        dldb89_sql_fail(db, rc, "dlq relation");
+        dldb89_priv_sql_fail(db, rc, "dlq relation");
         return DLQ89_DB_ERROR;
     }
     if (name_size == 0)
@@ -95,7 +95,7 @@ static int q_relation(void *ctx, dlq89_snapshot *snapshot,
     {
         return DLQ89_DB_NOT_FOUND;
     }
-    dldb89_sql_fail(db, rc, "dlq relation step");
+    dldb89_priv_sql_fail(db, rc, "dlq relation step");
     return DLQ89_DB_ERROR;
 }
 
@@ -118,7 +118,7 @@ static int q_scan_open(void *ctx, dlq89_snapshot *snapshot,
     scan = (struct dldb89_qscan *)malloc(sizeof(*scan));
     if (scan == NULL)
     {
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return DLQ89_DB_ERROR;
     }
     scan->stmt = NULL;
@@ -128,7 +128,7 @@ static int q_scan_open(void *ctx, dlq89_snapshot *snapshot,
     if (s == NULL)
     {
         free(scan);
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return DLQ89_DB_ERROR;
     }
     if (arity == 0)
@@ -169,7 +169,7 @@ static int q_scan_open(void *ctx, dlq89_snapshot *snapshot,
     if (sql == NULL)
     {
         free(scan);
-        dldb89_fail(db, DLDB89_ENOMEM, 0, "out of memory");
+        dldb89_priv_fail(db, DLDB89_ENOMEM, 0, "out of memory");
         return DLQ89_DB_ERROR;
     }
     rc = sqlite3_prepare_v2(db->sql, sql, -1, &scan->stmt, NULL);
@@ -177,7 +177,7 @@ static int q_scan_open(void *ctx, dlq89_snapshot *snapshot,
     if (rc != SQLITE_OK)
     {
         free(scan);
-        dldb89_sql_fail(db, rc, "dlq scan prepare");
+        dldb89_priv_sql_fail(db, rc, "dlq scan prepare");
         return DLQ89_DB_ERROR;
     }
     if (arity > 0)
@@ -248,7 +248,7 @@ static int q_scan_next(void *ctx, dlq89_scan *handle, dlq89_value *tuple,
     {
         return DLQ89_DB_OK;
     }
-    dldb89_sql_fail(db, rc, "dlq scan step");
+    dldb89_priv_sql_fail(db, rc, "dlq scan step");
     return DLQ89_DB_ERROR;
 }
 
@@ -273,7 +273,7 @@ static const dlq89_db_ops QUERY_OPS = {q_snapshot_open, q_snapshot_close,
                                        q_relation,      q_scan_open,
                                        q_scan_next,     q_scan_close};
 
-const dlq89_db_ops *dldb89_query_ops(void)
+const dlq89_db_ops *dldb89_priv_query_ops(void)
 {
     return &QUERY_OPS;
 }

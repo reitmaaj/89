@@ -20,6 +20,8 @@ static void test_open_arguments(void)
 
     lx = NULL;
     T_STATUS(dlx89_lexer_open(&lx, "p", 1, NULL, &e), DLX89_OK);
+    T_STATUS(dlx89_lexer_next(NULL, NULL, &e), DLX89_EINVAL);
+    T_STATUS(dlx89_lexer_next(lx, NULL, &e), DLX89_EINVAL);
     dlx89_lexer_close(lx);
     dlx89_lexer_close(NULL);
 }
@@ -43,7 +45,7 @@ static void test_utf8_error(void)
 static void test_failed_lexer(void)
 {
     dlx89_lexer *lx;
-    dlx89_lexer_token tok;
+    dlx89_lexer_token tok = {0};
     dlx89_error e;
     dlx89_status st;
 
@@ -67,7 +69,7 @@ static void test_failed_lexer(void)
 static void test_text_kinds(void)
 {
     dlx89_lexer *lx;
-    dlx89_lexer_token tok;
+    dlx89_lexer_token tok = {0};
     dlx89_error e;
     size_t len;
 

@@ -7,6 +7,8 @@
 # - Google-specific integer typedefs and LLVM repository header guard naming
 #   conflict with portable C and the existing lib*89 public names.
 # - Shrinking enums or forcing struct alignment can change public C ABI.
+# - C++11 aliases and trailing return types cannot appear in headers or
+#   interop fixtures required to compile as both C89 and C++98.
 Checks: >
   *,
   -altera-struct-pack-align,
@@ -17,7 +19,9 @@ Checks: >
   -llvmlibc-callee-namespace,
   -google-runtime-int,
   -llvm-header-guard,
-  -performance-enum-size
+  -performance-enum-size,
+  -modernize-use-using,
+  -modernize-use-trailing-return-type
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*'
 SystemHeaders: false

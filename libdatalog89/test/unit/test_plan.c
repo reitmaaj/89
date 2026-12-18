@@ -190,8 +190,8 @@ static void test_nonrecursive_shape(void)
     datalog89_rule rules[2];
     datalog89_term terms[14];
     datalog89_atom atoms[6];
-    datalog89_test_variant_info v;
-    datalog89_test_scc_info s;
+    datalog89_test_variant_info v = {0};
+    datalog89_test_scc_info s = {0};
     datalog89_const pair[2];
 
     store = ref_store_new();
@@ -248,8 +248,8 @@ static void test_recursive_scc(void)
     datalog89_rule rules[2];
     datalog89_term terms[10];
     datalog89_atom atoms[5];
-    datalog89_test_variant_info v;
-    datalog89_test_scc_info s;
+    datalog89_test_variant_info v = {0};
+    datalog89_test_scc_info s = {0};
     datalog89_const pair[2];
 
     store = ref_store_new();
@@ -298,8 +298,8 @@ static void test_mutual_scc(void)
     datalog89_rule rules[2];
     datalog89_term terms[4];
     datalog89_atom atoms[4];
-    datalog89_test_variant_info v;
-    datalog89_test_scc_info s;
+    datalog89_test_variant_info v = {0};
+    datalog89_test_scc_info s = {0};
     datalog89_const a[1];
 
     store = ref_store_new();
@@ -353,8 +353,8 @@ static void test_scc_chain(void)
     datalog89_rule rules[3];
     datalog89_term terms[6];
     datalog89_atom atoms[6];
-    datalog89_test_scc_info s;
-    datalog89_test_variant_info v;
+    datalog89_test_scc_info s = {0};
+    datalog89_test_variant_info v = {0};
     datalog89_const a[1];
 
     store = ref_store_new();
@@ -444,7 +444,7 @@ static void test_delta_first(void)
     datalog89_rule rule;
     datalog89_term terms[6];
     datalog89_atom atoms[3];
-    datalog89_test_variant_info v;
+    datalog89_test_variant_info v = {0};
     datalog89_const pair[2];
     size_t i;
 
@@ -544,7 +544,7 @@ static void test_const_tiebreak(void)
     datalog89_rule rules[2];
     datalog89_term terms[6];
     datalog89_atom atoms[6];
-    datalog89_test_variant_info v;
+    datalog89_test_variant_info v = {0};
     datalog89_const a[1];
 
     store = ref_store_new();
@@ -590,9 +590,9 @@ static void test_hook_validation(void)
     datalog89_rule rules[2];
     datalog89_term terms[14];
     datalog89_atom atoms[6];
-    datalog89_test_variant_info v;
+    datalog89_test_variant_info v = {0};
     datalog89_test_step_info st;
-    datalog89_test_scc_info s;
+    datalog89_test_scc_info s = {0};
 
     store = ref_store_new();
     eval = make_eval(store);
@@ -623,9 +623,9 @@ static void dump_plan(const datalog89_eval *eval, datalog89_rel *heads,
                       size_t *scc_first, size_t *scc_counts, int *scc_recursive,
                       size_t total_steps)
 {
-    datalog89_test_variant_info v;
+    datalog89_test_variant_info v = {0};
     datalog89_test_step_info st;
-    datalog89_test_scc_info s;
+    datalog89_test_scc_info s = {0};
     size_t i;
     size_t j;
     size_t slot;
@@ -772,7 +772,7 @@ static void test_zero_body_rule(void)
     datalog89_rule rule;
     datalog89_term terms[2];
     datalog89_atom head;
-    datalog89_test_variant_info v;
+    datalog89_test_variant_info v = {0};
     datalog89_const pair[2];
 
     store = ref_store_new();

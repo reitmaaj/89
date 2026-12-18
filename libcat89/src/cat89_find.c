@@ -36,7 +36,7 @@ static void collect_objects_abort(cat89_enum *en, cat89_obj_iter *it,
 }
 
 static cat89_status collect_objects(cat89_enum *en, const cat89_obj ***out,
-                                    unsigned long *out_n)
+                                    size_t *out_n)
 {
     const cat89_allocator *alloc;
     cat89_obj_iter *it;
@@ -223,9 +223,9 @@ static cat89_status one_hom_ok(cat89_category *cat, cat89_enum *en,
 
 static cat89_status is_terminal(cat89_category *cat, cat89_enum *en,
                                 const cat89_obj *cand, const cat89_obj **objs,
-                                unsigned long no, int *out_ok)
+                                size_t no, int *out_ok)
 {
-    unsigned long i;
+    size_t i;
     int one;
     int ok;
     cat89_status st;
@@ -250,9 +250,9 @@ static cat89_status is_terminal(cat89_category *cat, cat89_enum *en,
 
 static cat89_status is_initial(cat89_category *cat, cat89_enum *en,
                                const cat89_obj *cand, const cat89_obj **objs,
-                               unsigned long no, int *out_ok)
+                               size_t no, int *out_ok)
 {
-    unsigned long i;
+    size_t i;
     int one;
     int ok;
     cat89_status st;
@@ -276,10 +276,10 @@ static cat89_status is_initial(cat89_category *cat, cat89_enum *en,
 }
 
 static cat89_status terminal_scan(cat89_category *cat, cat89_enum *en,
-                                  const cat89_obj **objs, unsigned long no,
-                                  unsigned long *out_idx)
+                                  const cat89_obj **objs, size_t no,
+                                  size_t *out_idx)
 {
-    unsigned long i;
+    size_t i;
     int ok;
     cat89_status st;
 
@@ -301,10 +301,10 @@ static cat89_status terminal_scan(cat89_category *cat, cat89_enum *en,
 }
 
 static cat89_status initial_scan(cat89_category *cat, cat89_enum *en,
-                                 const cat89_obj **objs, unsigned long no,
-                                 unsigned long *out_idx)
+                                 const cat89_obj **objs, size_t no,
+                                 size_t *out_idx)
 {
-    unsigned long i;
+    size_t i;
     int ok;
     cat89_status st;
 
@@ -331,8 +331,8 @@ cat89_status cat89_find_terminal(cat89_category *category,
 {
     const cat89_obj **objs;
     const cat89_obj *res;
-    unsigned long no;
-    unsigned long idx;
+    size_t no;
+    size_t idx;
     cat89_status st;
 
     if (out_terminal == NULL)
@@ -383,8 +383,8 @@ cat89_status cat89_find_initial(cat89_category *category,
 {
     const cat89_obj **objs;
     const cat89_obj *res;
-    unsigned long no;
-    unsigned long idx;
+    size_t no;
+    size_t idx;
     cat89_status st;
 
     if (out_initial == NULL)

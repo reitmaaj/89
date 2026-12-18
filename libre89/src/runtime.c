@@ -80,7 +80,7 @@ static size_t intern(re89_context *c, const unsigned char *set)
     size_t i, k, slot;
     const re89_program *p;
     p = c->p;
-    if (!c->cap || c->fallback) return NONE;
+    if (!c->cap || !c->slots || c->fallback) return NONE;
     slot = subset_hash(set, p->n) % c->slots;
     while (c->index[slot]) {
         i = c->index[slot] - 1;
@@ -101,15 +101,20 @@ static const unsigned char *active(const re89_context *c)
     return c->current == NONE ? c->scratch : c->sets + c->current * c->p->n;
 }
 
-void re89_reset(re89_context *c)
+static void reset_subset(re89_context *c)
 {
-    if (c->strategy == RE89_DFA && c->used) { c->current = 0; return; }
     c->rebuilds = 0;
     c->fallback = 0;
     memset(c->scratch, 0, c->p->n);
     if (c->p->nodes[c->p->start].productive) c->scratch[c->p->start] = 1;
     closure(c, c->scratch);
     c->current = intern(c, c->scratch);
+}
+
+void re89_reset(re89_context *c)
+{
+    if (c->strategy == RE89_DFA) { c->current = 0; return; }
+    reset_subset(c);
 }
 
 static int eager(re89_context *c)
@@ -196,7 +201,8 @@ re89_context *re89_context_new(const re89_program *p, re89_strategy strategy,
     if (!budget) budget = p->dlimit;
     if (budget > p->dlimit) budget = p->dlimit;
     if (strategy == RE89_NFA) budget = 0;
-    if (budget > NONE / p->n || budget > NONE / p->classes ||
+    if (!p->n || !p->classes || !p->count ||
+        budget > NONE / p->n || budget > NONE / p->classes ||
         budget > NONE / p->count || budget > (NONE - 1) / 2) return NULL;
     c = (re89_context *)calloc(1, sizeof(*c));
     if (!c) return NULL;
@@ -212,9 +218,9 @@ re89_context *re89_context_new(const re89_program *p, re89_strategy strategy,
     c->queue = (size_t *)re89_priv_array(p->n, sizeof(size_t));
     if (!c->sets || !c->scratch || !c->temp || !c->labels || !c->live ||
         !c->trans || !c->queue || !c->index) { re89_context_free(c); return NULL; }
-    re89_reset(c);
+    reset_subset(c);
     if (strategy == RE89_DFA) {
-        if (!eager(c) || !minimize(c)) { re89_context_free(c); return NULL; }
+        if (!c->used || !eager(c) || !minimize(c)) { re89_context_free(c); return NULL; }
         /* A total minimized DFA needs only transitions and labels. */
         free(c->sets); c->sets = NULL;
         free(c->index); c->index = NULL;
@@ -238,6 +244,10 @@ void re89_step(re89_context *c, unsigned char byte)
     unsigned char *swap;
     old = c->current;
     k = c->p->cls[byte];
+    if (c->strategy == RE89_DFA) {
+        c->current = c->trans[old * c->p->classes + k];
+        return;
+    }
     if (old != NONE) {
         dst = c->trans[old * c->p->classes + k];
         if (dst != NONE) { c->current = dst; return; }

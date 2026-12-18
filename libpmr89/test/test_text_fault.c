@@ -6,8 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-static size_t fault;
-static size_t allocation;
+/* Linker wrapping is invisible to the optimizer, including under LTO. */
+static volatile size_t fault;
+static volatile size_t allocation;
 
 void *__real_malloc(size_t size);
 void *__real_realloc(void *ptr, size_t size);

@@ -170,8 +170,10 @@ static pmr89_status merge(const pmr89_state *a, const pmr89_state *b,
     bf = pmr89_state_facts(b, &nb);
     if (na > SIZE_MAXIMUM - nb || na + nb > SIZE_MAXIMUM / sizeof(*facts))
         return PMR89_EOVERFLOW;
-    facts = na + nb == 0 ? NULL : malloc((na + nb) * sizeof(*facts));
-    if (na + nb != 0 && facts == NULL)
+    if (na + nb == 0)
+        return pmr89_state_new(NULL, 0, out);
+    facts = malloc((na + nb) * sizeof(*facts));
+    if (facts == NULL)
         return PMR89_ENOMEM;
     if (na != 0)
         memcpy(facts, af, na * sizeof(*facts));

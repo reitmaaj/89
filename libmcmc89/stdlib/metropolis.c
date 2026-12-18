@@ -38,7 +38,7 @@ mcmc89_status mcmc89_mh_step(const void *config, void *instance,
     const mcmc89_mh_config *c = config;
     const void *current;
     void *candidate;
-    double correction, delta, probability;
+    double correction, delta = 0.0, probability;
     int accepted;
     mcmc89_status s;
     if (!c || !c->proposal.propose || !report)

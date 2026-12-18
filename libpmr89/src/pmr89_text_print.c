@@ -269,7 +269,9 @@ static pmr89_status state(printing *p, const pmr89_state *s)
         {
             len = lines[i].text.len;
             lines[i].count = facts[i].count;
-            if (lines[i].count > (PMR89_PRIV_SIZE_MAX - total) / len)
+            if (len == 0)
+                st = PMR89_EINTERNAL;
+            else if (lines[i].count > (PMR89_PRIV_SIZE_MAX - total) / len)
                 st = PMR89_EOVERFLOW;
             else
                 total += len * lines[i].count;
