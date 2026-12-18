@@ -3,6 +3,10 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef unsigned long datalog89_const;
 typedef unsigned long datalog89_rel;
 typedef unsigned long datalog89_var;
@@ -102,5 +106,9 @@ datalog89_status datalog89_eval_add_fact(datalog89_eval *eval,
                                          const datalog89_const *tuple);
 
 datalog89_status datalog89_eval_run(datalog89_eval *eval);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
