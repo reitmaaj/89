@@ -47,3 +47,37 @@ unicode89's normalization conformance test failed strict C89 compilation
 (e.g. strtok_r). dldb89 requires SQLite development headers, unavailable
 in the local test environment. These are findings to repair, not reasons
 to weaken the gates. Additional CI findings are expected.
+
+## Phase two: standalone repairs
+
+The migration branch retains the same ten public library directories and
+dependency topology. No private source, dependency fetching, or new package
+management enters this phase.
+
+- Cat89 and Datalog89 headers now provide C linkage for C++ clients. Real
+  allocator/store callbacks and a Cat89 extension client are exercised in
+  C++98 and C++23, against the C archive.
+- JSON89 restores the absent `json89/value.h` owned-value interface from the
+  implementation and documentation, with tests for allocation and C++
+  linkage. The original missing header cannot establish historical enum
+  numeric values; the recovered declaration uses the documented type order
+  null, boolean, number, string, array, object (0 through 5).
+- Unicode89 replaces the non-C89 conformance tokenizer, rejects incomplete
+  or invalid rows and bounds field and code-point parsing. The local
+  conformance run checks 20,034 normalization and 766 grapheme rows.
+- String89's existing C++ layout test now compiles in C++98 as well as C++23.
+- Datalog89 checks nonempty-plan component invariants and regression-tests an
+  empty program, cached plan and subsequent rebuild. Empty fixture scans
+  return without writing to a null index array. Tests stop before reading
+  invalid plan introspection outputs. Cat89 optimization tests likewise
+  check failed result retrieval before reading output objects.
+
+Local GCC 14 strict C89 and C23 native suites and C++98/C++23 smoke
+checks completed for the nine libraries not requiring unavailable SQLite
+development headers. The final Datalog89 C89 test and GCC fanalyzer runs
+also pass 30,000 differential cases and the new empty-plan regression.
+Local sanitizer execution encounters a LeakSanitizer/ptrace environment
+restriction; leak checking remains enabled in hosted CI. Hosted Clang,
+MSVC, analyzer, adapter and sanitizer results still need confirmation.
+These repairs do not constitute a complete CI acceptance, and the draft
+migration is not ready to merge until applicable gates pass.
