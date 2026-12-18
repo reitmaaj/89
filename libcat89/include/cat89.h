@@ -3,6 +3,10 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* cat89_allocator.h - injectable allocation for libcat89. */
 
 typedef struct cat89_allocator
@@ -267,5 +271,9 @@ cat89_category *cat89_enum_category(const cat89_enum *enumeration);
 cat89_status cat89_enum_retain(cat89_enum *enumeration);
 
 void cat89_enum_release(cat89_enum *enumeration);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_H */

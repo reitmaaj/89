@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_split_mono cat89_split_mono;
 typedef struct cat89_split_epi cat89_split_epi;
 
@@ -67,5 +71,9 @@ cat89_status cat89_split_epi_compose(const cat89_split_epi *g,
                                      const cat89_split_epi *f,
                                      const cat89_allocator *allocator,
                                      cat89_split_epi **out_split);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_SPLIT_H */

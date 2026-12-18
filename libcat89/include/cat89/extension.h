@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Controlled construction points for independent backends.
  *
  * A backend uses a private, unique token with static storage duration.
@@ -60,5 +64,9 @@ cat89_status cat89_extension_vec_push(cat89_extension_vec *vec,
 void *cat89_extension_vec_at(const cat89_extension_vec *vec, size_t i);
 void cat89_extension_vec_free(cat89_extension_vec *vec,
                               const cat89_allocator *allocator);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

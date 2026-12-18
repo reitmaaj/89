@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* A finite nominal type is an index in the cardinality vector, not its
  * cardinality. A typed column has one value per input row. A table is a
  * total finite function on the row-major product of its argument types.
@@ -71,5 +75,9 @@ cat89_status cat89_finset_expr_eval(
 cat89_status cat89_finset_expr_reduce(
     const size_t *values, size_t length, size_t rows, size_t width,
     int universal, size_t *out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

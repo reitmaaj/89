@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Isomorphism classes of finite-set cospans A -> X <- B.
  * Represented by a partition of the concatenated boundary A+B, plus
  * the number of apex elements not hit by either boundary map.
@@ -19,5 +23,9 @@ cat89_status cat89_fincospan_mor_new(cat89_category *category,
 cat89_status cat89_fincospan_legs(cat89_category *category,
     const cat89_mor *mor, const cat89_obj **apex,
     cat89_mor **left, cat89_mor **right);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -10,6 +10,10 @@
 #include <cat89.h>
 #include <cat89/cone.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_limit cat89_limit;
 
 typedef struct cat89_limit_ops
@@ -38,5 +42,9 @@ cat89_category *cat89_limit_category(const cat89_limit *limit);
 cat89_status cat89_limit_retain(cat89_limit *limit);
 
 void cat89_limit_release(cat89_limit *limit);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_LIMIT_H */

@@ -10,6 +10,10 @@
 #include <cat89.h>
 #include <cat89/functor.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_nat cat89_nat;
 
 typedef struct cat89_nat_ops
@@ -66,5 +70,9 @@ cat89_status cat89_nat_whisker_left(cat89_functor *h, cat89_nat *alpha,
 cat89_status cat89_nat_whisker_right(cat89_nat *alpha, cat89_functor *k,
                                      const cat89_allocator *allocator,
                                      cat89_nat **out_nat);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_NAT_H */

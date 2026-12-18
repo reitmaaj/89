@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 cat89_status cat89_coslice_category_new(cat89_category *category, cat89_eq *eq,
                                         const cat89_obj *source,
                                         const cat89_allocator *allocator,
@@ -34,5 +38,9 @@ const cat89_mor *cat89_coslice_obj_mor(const cat89_category *coslice,
 
 const cat89_mor *cat89_coslice_mor_mor(const cat89_category *coslice,
                                        const cat89_mor *mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_COSLICE_H */

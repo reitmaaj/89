@@ -5,6 +5,10 @@
 #include <cat89/functor.h>
 #include <cat89/iso.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Monoidal structure; the original constructor creates a strict structure. tensor is a functor C x C -> C, where
  * its source is a libcat89 product category. Strict unit and associativity
  * are contracts; equality is only required by the explicit checkers. */
@@ -78,5 +82,9 @@ cat89_status cat89_monoidal_check_mor(const cat89_monoidal *monoidal,
                                      const cat89_eq *eq, cat89_mor *f,
                                      cat89_mor *g, cat89_mor *h,
                                      int *out_valid);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_MONOIDAL_H */

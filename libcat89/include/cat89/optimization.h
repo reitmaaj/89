@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Sparse linear and convex quadratic optimization, independent of finite-domain constraints.
  * Bounds carry explicit presence flags; absent bounds are unbounded.
  * Rows contain strictly increasing column indices with nonzero finite
@@ -123,5 +127,9 @@ typedef cat89_status (*cat89_opt_solver)(void *ctx,
 cat89_status cat89_opt_solve(const cat89_opt_problem *problem,
     cat89_opt_solver solver, void *ctx, const cat89_opt_options *options,
     double *x, size_t count, cat89_opt_result *result, double *objective);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

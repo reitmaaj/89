@@ -3,6 +3,10 @@
 
 #include <cat89/optimization.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Minimum-cost directed flow. One variable per arc, in input order.
  * Each node requires incoming minus outgoing = balance[node].
  * Negative balance supplies flow; positive balance demands it.
@@ -35,5 +39,9 @@ typedef struct cat89_networkopt_choice
 cat89_status cat89_networkopt_assignment(size_t left, size_t right,
     size_t edges, const cat89_networkopt_choice *choice,
     const cat89_allocator *allocator, cat89_opt_problem **out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

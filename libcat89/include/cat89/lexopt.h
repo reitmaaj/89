@@ -3,6 +3,10 @@
 
 #include <cat89/optimization.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* One sparse linear objective, ordered by explicit caller priority.
  * A degradation >= 0 permits that much absolute worsening from this
  * stage's attained optimum when solving subsequent stages.
@@ -38,5 +42,9 @@ cat89_status cat89_lexopt_solve(const cat89_opt_problem *constraints,
     const cat89_allocator *allocator, double *x, size_t count,
     double *optima, size_t optima_count, size_t *completed,
     cat89_opt_result *result);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

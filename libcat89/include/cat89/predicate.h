@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Representable Boolean doctrine. A predicate on X is an ordinary
  * morphism X -> truth. Boolean laws, quantification adjunctions and
  * compatibility with pullbacks are provider contracts. */
@@ -67,5 +71,9 @@ cat89_status cat89_predicate_forall(const cat89_predicate_doctrine *d,
 cat89_status cat89_predicate_check_adjunctions(
     const cat89_predicate_doctrine *d, const cat89_eq *eq,
     cat89_mor *f, cat89_mor *p, cat89_mor *q, int *out_valid);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_PREDICATE_H */

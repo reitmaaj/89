@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef unsigned long cat89_finite_obj_id;
 typedef unsigned long cat89_finite_mor_id;
 
@@ -52,5 +56,9 @@ cat89_status cat89_finite_build(cat89_finite_builder *builder,
                                 cat89_eq **out_eq, cat89_enum **out_enum);
 
 void cat89_finite_builder_release(cat89_finite_builder *builder);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_FINITE_H */

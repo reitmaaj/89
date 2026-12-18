@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Generalized algebraic signature, with dependent sorts and explicitly
  * supplied operation arguments. Variables use zero-based context levels.
  * Sort/operation references index the same ordered declaration array.
@@ -94,5 +98,9 @@ cat89_status cat89_gat_evaluate(const cat89_gat_signature *signature,
     const cat89_gat_type *expected, const void *const *valuation,
     size_t count, cat89_gat_apply apply, void *ctx, size_t depth,
     const cat89_allocator *allocator, const void **out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

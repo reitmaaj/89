@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Iteration in a fixed hom-set. step returns an owned morphism with the
  * same endpoints. If the hom-set is ordered and seed is bottom (top),
  * a monotone step computes the least (greatest) fixed point.
@@ -18,5 +22,9 @@ cat89_status cat89_fixpoint_iterate(cat89_category *category,
                                    cat89_fixpoint_step step, void *ctx,
                                    size_t budget, cat89_mor **out,
                                    size_t *out_steps);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_FIXPOINT_H */

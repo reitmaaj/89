@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 cat89_status cat89_arrow_category_new(cat89_category *base, cat89_eq *eq,
                                       const cat89_allocator *allocator,
                                       cat89_category **out_category);
@@ -24,5 +28,9 @@ cat89_status cat89_arrow_mor_new(cat89_category *arrow,
                                  const cat89_obj *dom_obj,
                                  const cat89_obj *cod_obj, cat89_mor *u,
                                  cat89_mor *v, cat89_mor **out_mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_ARROW_H */

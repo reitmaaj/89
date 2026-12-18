@@ -10,6 +10,10 @@
 #include <cat89.h>
 #include <cat89/cone.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_cocone cat89_cocone;
 
 /* Cocone: legs D(j) -> apex. */
@@ -30,5 +34,9 @@ cat89_category *cat89_cocone_category(const cat89_cocone *cocone);
 cat89_status cat89_cocone_retain(cat89_cocone *cocone);
 
 void cat89_cocone_release(cat89_cocone *cocone);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_COCONE_H */

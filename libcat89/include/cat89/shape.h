@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 enum cat89_shape_kind
 {
     CAT89_SHAPE_EMPTY = 0,
@@ -24,5 +28,9 @@ cat89_status cat89_shape_category_new(enum cat89_shape_kind kind,
                                       const cat89_allocator *allocator,
                                       cat89_category **out_category,
                                       cat89_eq **out_eq, cat89_enum **out_enum);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_SHAPE_H */

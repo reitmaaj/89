@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Indexed least fixed point for the finite relation X <- E -> X.
  * For seed S and enabled edges P, compute
  * R = S union exists_source(P intersect target^* R).
@@ -39,5 +43,9 @@ void cat89_finset_reachability_release(cat89_finset_reachability *reach);
 cat89_status cat89_finset_reachability_update(
     cat89_finset_reachability *reach, const cat89_mor *seed,
     const cat89_mor *enabled, size_t *distance, size_t length);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

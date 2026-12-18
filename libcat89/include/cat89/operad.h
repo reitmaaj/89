@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Representation-neutral nonsymmetric coloured operad. Colours and
  * operations are provider-owned opaque values. All arguments must be live
  * values of the specified provider. Profiles borrow their input arrays.
@@ -38,5 +42,9 @@ cat89_status cat89_operad_insert(const cat89_operad_ops *ops, void *ctx,
     const cat89_operad_operation *inner, cat89_operad_operation **out);
 void cat89_operad_release(const cat89_operad_ops *ops, void *ctx,
                            cat89_operad_operation *op);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

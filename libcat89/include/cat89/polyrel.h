@@ -3,6 +3,10 @@
 
 #include <cat89/openopt.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* A polyhedral relation is an open continuous feasibility model; hidden
  * variables are existential. The constructor rejects nonzero objectives,
  * integer variables and quadratic terms. It returns an ordinary openopt
@@ -63,5 +67,9 @@ const cat89_openopt *cat89_polyrel_graph(const cat89_category *category,
     const cat89_mor *mor);
 cat89_status cat89_polyrel_direct_sum(cat89_category *category,
     const cat89_mor *a, const cat89_mor *b, cat89_mor **out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

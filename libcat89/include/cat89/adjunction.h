@@ -3,6 +3,10 @@
 
 #include <cat89/nat.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* F : C -> D, G : D -> C, unit : Id_C => GF, counit : FG => Id_D.
  * The constructor checks ambient category compatibility. Identification
  * of composite/identity functors and naturality are provider contracts;
@@ -26,5 +30,9 @@ cat89_status cat89_adjunction_check_left(const cat89_adjunction *adjunction,
 cat89_status cat89_adjunction_check_right(const cat89_adjunction *adjunction,
                                          const cat89_eq *source_eq,
                                          const cat89_obj *obj, int *out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_ADJUNCTION_H */

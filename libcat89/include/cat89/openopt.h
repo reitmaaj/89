@@ -3,6 +3,10 @@
 
 #include <cat89/optimization.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Compose two optimization problems by equating corresponding boundary
  * variables. Output variable order is left then right; internal variables
  * remain available for witness reconstruction. Offsets and objectives add.
@@ -38,5 +42,9 @@ cat89_status cat89_openopt_compose(const cat89_openopt *g,
 cat89_status cat89_openopt_tensor(const cat89_openopt *a,
     const cat89_openopt *b, const cat89_allocator *allocator,
     cat89_openopt **out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

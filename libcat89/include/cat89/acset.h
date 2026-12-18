@@ -4,6 +4,10 @@
 #include <cat89.h>
 #include <cat89/presentation.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Finite instances of a presented schema, optionally with fixed finite
  * attribute carriers. fixed[i] != 0 fixes the size of sort i and requires
  * identity components on that sort in every instance morphism. NULL fixed
@@ -40,5 +44,9 @@ cat89_status cat89_acset_mor(cat89_category *c, const cat89_obj *source,
     cat89_mor **out);
 cat89_status cat89_acset_component(const cat89_category *c,
     const cat89_mor *mor, size_t sort, size_t element, size_t *out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

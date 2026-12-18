@@ -10,6 +10,10 @@
 #include <cat89.h>
 #include <cat89/diagram.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_cone cat89_cone;
 
 typedef struct cat89_cone_ops
@@ -40,5 +44,9 @@ cat89_category *cat89_cone_category(const cat89_cone *cone);
 cat89_status cat89_cone_retain(cat89_cone *cone);
 
 void cat89_cone_release(cat89_cone *cone);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_CONE_H */

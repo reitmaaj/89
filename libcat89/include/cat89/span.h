@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* The ordinary category of isomorphism classes of finite-set spans.
  * Objects are the base FinSet's objects (borrowed); morphisms are sparse
  * natural-number matrices. Witness identities are deliberately quotiented.
@@ -21,5 +25,9 @@ cat89_status cat89_span_mor_new(cat89_category *category,
 cat89_status cat89_span_multiplicity(const cat89_category *category,
                                     const cat89_mor *mor, size_t a,
                                     size_t b, unsigned long *out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_SPAN_H */

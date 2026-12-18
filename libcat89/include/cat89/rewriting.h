@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Monic double-pushout rewriting in the finite ACSet instance category.
  *
  * rule: L <- K -> R; match: L -> G. Every component of the three
@@ -80,5 +84,9 @@ cat89_status cat89_rewriting_conflicts(cat89_category *category,
     const cat89_rewriting_candidate *candidates,
     cat89_rewriting_conflict_visit visit, void *ctx,
     const cat89_allocator *allocator);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

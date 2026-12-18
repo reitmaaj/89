@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 cat89_status cat89_product_category_new(cat89_category *left,
                                         cat89_category *right,
                                         const cat89_allocator *allocator,
@@ -40,5 +44,9 @@ const cat89_mor *cat89_product_left_mor(const cat89_category *product,
 
 const cat89_mor *cat89_product_right_mor(const cat89_category *product,
                                          const cat89_mor *mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_PRODUCT_H */

@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_thin_ops
 {
     int (*same)(void *ctx, const void *a, const void *b);
@@ -30,5 +34,9 @@ cat89_status cat89_thin_obj(cat89_category *category, const void *value,
  * (with *out == NULL). */
 cat89_status cat89_thin_mor(cat89_category *category, const cat89_obj *a,
                             const cat89_obj *b, cat89_mor **out_mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_THIN_H */

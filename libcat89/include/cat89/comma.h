@@ -10,6 +10,10 @@
 #include <cat89.h>
 #include <cat89/functor.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 cat89_status cat89_comma_category_new(cat89_functor *left, cat89_functor *right,
                                       cat89_eq *target_eq,
                                       const cat89_allocator *allocator,
@@ -46,5 +50,9 @@ const cat89_mor *cat89_comma_left_mor(const cat89_category *comma,
 
 const cat89_mor *cat89_comma_right_mor(const cat89_category *comma,
                                        const cat89_mor *mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_COMMA_H */

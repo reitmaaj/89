@@ -4,6 +4,10 @@
 #include <cat89.h>
 #include <cat89/limit.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* A constructive capability, distinct from exhaustive discovery. */
 typedef struct cat89_pullback cat89_pullback;
 
@@ -35,5 +39,9 @@ cat89_status cat89_pullback_make(const cat89_pullback *pullback,
                                 const cat89_obj **out_a,
                                 const cat89_obj **out_b,
                                 const cat89_obj **out_c);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_PULLBACK_H */

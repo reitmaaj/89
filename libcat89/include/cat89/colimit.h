@@ -10,6 +10,10 @@
 #include <cat89.h>
 #include <cat89/cocone.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_colimit cat89_colimit;
 
 /* Colimit: owns a cocone; factor maps candidate cocones to mediating
@@ -38,5 +42,9 @@ cat89_category *cat89_colimit_category(const cat89_colimit *colimit);
 cat89_status cat89_colimit_retain(cat89_colimit *colimit);
 
 void cat89_colimit_release(cat89_colimit *colimit);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_COLIMIT_H */

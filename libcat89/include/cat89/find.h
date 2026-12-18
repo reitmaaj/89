@@ -11,6 +11,10 @@
 #include <cat89/colimit.h>
 #include <cat89/limit.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 cat89_status cat89_find_terminal(cat89_category *category,
                                  cat89_enum *enumeration,
                                  const cat89_obj **out_terminal);
@@ -99,5 +103,9 @@ cat89_find_pushout(cat89_category *category, cat89_enum *enumeration,
                    const cat89_allocator *allocator,
                    cat89_colimit **out_colimit, const cat89_obj **out_pt0,
                    const cat89_obj **out_pt1, const cat89_obj **out_pt2);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_FIND_H */

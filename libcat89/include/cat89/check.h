@@ -15,6 +15,10 @@
 #include <cat89/nat.h>
 #include <cat89/split.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_check_result
 {
     unsigned long checked;
@@ -131,5 +135,9 @@ cat89_status cat89_check_cone_exhaustive(const cat89_cone *cone, cat89_eq *eq,
 cat89_status cat89_check_cocone_exhaustive(const cat89_cocone *cocone,
                                            cat89_eq *eq, cat89_enum *shape_enum,
                                            cat89_check_result *result);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_CHECK_H */

@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Immutable finite graph presentation with equations between typed paths.
  * Objects and generating arrows use zero-based indices. A path lists arrows
  * in traversal order; its source distinguishes empty identity paths.
@@ -76,5 +80,9 @@ cat89_status cat89_presentation_mor(cat89_category *c,
     const cat89_presentation_path *path, cat89_mor **out);
 cat89_status cat89_presentation_mor_path(const cat89_category *c,
     const cat89_mor *mor, cat89_presentation_path *out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

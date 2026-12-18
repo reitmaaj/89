@@ -10,6 +10,10 @@
 #include <cat89.h>
 #include <cat89/split.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_iso cat89_iso;
 
 /* Construct an iso from a forward and an inverse morphism in `category`.
@@ -54,5 +58,9 @@ cat89_status cat89_iso_as_split_mono(const cat89_iso *iso,
 cat89_status cat89_iso_as_split_epi(const cat89_iso *iso,
                                     const cat89_allocator *allocator,
                                     cat89_split_epi **out_split);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_ISO_H */

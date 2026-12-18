@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Finite-domain constraint problems. Variables range over [0, domain).
  * A zero domain is permitted and makes the problem unsatisfiable.
  * The builder owns copies of all relations. Do not mutate it during solve.
@@ -92,5 +96,9 @@ cat89_status cat89_constraint_solve(
     const cat89_constraint_problem *problem, cat89_constraint_solver solver,
     void *ctx, const cat89_constraint_options *options, size_t *assignment,
     size_t count, cat89_constraint_result *out_result);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

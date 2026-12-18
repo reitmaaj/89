@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Finite sets and binary relations. Objects are borrowed from a retained
  * FinSet backend. Relations are sparse Boolean matrices; duplicate pairs
  * are identified explicitly. Composition uses existential relational join.
@@ -27,5 +31,9 @@ cat89_status cat89_finrel_converse(cat89_category *category,
     const cat89_mor *mor, cat89_mor **out);
 size_t cat89_finrel_count(const cat89_category *category,
     const cat89_mor *mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

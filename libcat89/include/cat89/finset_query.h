@@ -4,6 +4,10 @@
 #include <cat89.h>
 #include <cat89/constraint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Exact FinSet factorization queries, with a caller-selected solver.
  *
  * right: given g:B->C and h:A->C, find f:A->B such that g o f = h.
@@ -28,5 +32,9 @@ cat89_status cat89_finset_query_left(
     const cat89_constraint_options *options,
     const cat89_allocator *allocator, cat89_constraint_result *out_result,
     cat89_mor **out_mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

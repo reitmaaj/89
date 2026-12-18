@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_functor cat89_functor;
 
 typedef struct cat89_functor_ops
@@ -59,5 +63,9 @@ cat89_status cat89_functor_compose(cat89_functor *g, cat89_functor *f,
 cat89_status cat89_functor_retain(cat89_functor *functor);
 
 void cat89_functor_release(cat89_functor *functor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_FUNCTOR_H */

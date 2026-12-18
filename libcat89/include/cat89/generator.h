@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Designated elementary arrows; distinct from enumeration of all
  * morphisms or hom-sets. Generation/completeness is a provider contract. */
 typedef struct cat89_generator cat89_generator;
@@ -33,5 +37,9 @@ cat89_status cat89_generator_iter_open(cat89_generator *generators,
 cat89_status cat89_generator_iter_next(cat89_generator_iter *iter,
                                       cat89_mor **out_mor, int *out_done);
 void cat89_generator_iter_close(cat89_generator_iter *iter);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_GENERATOR_H */

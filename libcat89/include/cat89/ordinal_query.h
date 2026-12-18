@@ -3,6 +3,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Generic finite binding and equality-join primitives. All matrices are
  * row-major; zero-width rows represent the unique empty tuple. */
 typedef struct cat89_query_index cat89_query_index;
@@ -62,5 +66,9 @@ cat89_status cat89_query_pairs(
     const cat89_query_index *index, const size_t *heads, size_t rows,
     size_t *row, size_t *next, size_t limit, size_t *owners,
     size_t *witnesses, size_t *count);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

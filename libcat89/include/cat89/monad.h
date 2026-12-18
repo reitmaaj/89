@@ -4,6 +4,10 @@
 #include <cat89.h>
 #include <cat89/nat.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Unit Id => T, multiplication TT => T.
  * The two natural transformations and the endofunctor are retained.
  * Their common ambient category is checked. Identification of Id and TT
@@ -21,5 +25,9 @@ cat89_nat *cat89_monad_unit(const cat89_monad *value);
 cat89_nat *cat89_monad_multiplication(const cat89_monad *value);
 cat89_status cat89_monad_check(const cat89_monad *value, const cat89_eq *eq,
     const cat89_obj *obj, int *out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

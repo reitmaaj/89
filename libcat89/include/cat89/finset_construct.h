@@ -4,6 +4,10 @@
 #include <cat89.h>
 #include <cat89/construct.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* General finite diagram constructions in FinSet. Limit construction
  * enumerates the product of the diagram's object cardinalities and
  * keeps compatible tuples. Colimit construction uses a disjoint union
@@ -14,5 +18,9 @@
  * the ambient FinSet category is needed.
  */
 const cat89_construct_ops *cat89_finset_construct_provider(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -3,6 +3,10 @@
 
 #include <cat89/monoidal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* A symmetry on a strict monoidal category. Naturality, the hexagon,
  * and involution are provider contracts. */
 typedef struct cat89_symmetric cat89_symmetric;
@@ -37,5 +41,9 @@ cat89_status cat89_symmetric_check_hexagon(
     const cat89_symmetric *symmetric, const cat89_eq *eq,
     const cat89_obj *a, const cat89_obj *b, const cat89_obj *c,
     int *out_valid);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_SYMMETRIC_H */

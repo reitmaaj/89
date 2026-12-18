@@ -4,6 +4,10 @@
 #include <cat89.h>
 #include <cat89/operad.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Directed acyclic typed wiring diagrams. Colours are ordered input/output
  * interfaces, each port carrying a size_t type. External inputs occupy
  * the first source slots; each box appends its output slots in order.
@@ -50,5 +54,9 @@ int cat89_wiring_equal(const cat89_wiring *a, const cat89_wiring *b);
  * Operations are cat89_wiring pointers, colours are interface pointers.
  */
 const cat89_operad_ops *cat89_wiring_operad_provider(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

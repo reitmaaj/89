@@ -9,6 +9,10 @@
 
 #include <cat89.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct cat89_free_graph_ops
 {
     int (*vertex_same)(void *ctx, const void *a, const void *b);
@@ -44,5 +48,9 @@ cat89_status cat89_free_obj(cat89_category *category, const void *vertex,
 /* One owned length-1 path morphism along `edge`. */
 cat89_status cat89_free_edge(cat89_category *category, const void *edge,
                              cat89_mor **out_mor);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CAT89_FREE_H */

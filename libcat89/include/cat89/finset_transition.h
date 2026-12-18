@@ -3,6 +3,10 @@
 
 #include <cat89/finset.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* A point assignment to a member of an ordered family of finite functions.
  * Field identifies a function; cell and value identify ordinals of its
  * domain and codomain. The caller computes all assignments from one
@@ -30,5 +34,9 @@ cat89_status cat89_finset_transition_apply(
     cat89_category *category, cat89_mor *const *before, size_t field_count,
     const cat89_finset_write *writes, size_t write_count,
     const cat89_allocator *allocator, cat89_mor **after);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
