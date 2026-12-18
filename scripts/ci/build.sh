@@ -35,7 +35,7 @@ case "$lib" in
   libdldb89) just test ;;
   libdlq89) just test ;;
   libdlx89) just test ;;
-  libjson89) just test corpus rfc8259 ;;
+  libjson89) just lib test corpus rfc8259 ;;
   libmcmc89) make CC="$CC" STD="$standard" check ;;
   libpmr89)
     just test examples text-test text-fault text-examples &&
@@ -43,7 +43,7 @@ case "$lib" in
     # pmri requires non-public librepl89; deliberately excluded from phase 1.
     ;;
   libstring89) just test guard stress ;;
-  libunicode89) just test conform-norm conform-grapheme gendiff ;;
+  libunicode89) just test conform-parser-test gendiff ;;
   *) exit 2 ;;
 esac
 native_status=$?

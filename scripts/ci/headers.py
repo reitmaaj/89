@@ -46,3 +46,10 @@ for suffix, compiler, modes in [
         subprocess.run([compiler, *flags, *incs, str(src), *map(str, libs), *extra,
                         "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
+        if suffix == ".cpp":
+            for client in sorted((d / "test" / "cpp").glob("*.cpp")):
+                exe = work / (client.stem + "-" + standard)
+                subprocess.run([compiler, *flags, *incs, str(client),
+                                *map(str, archives(lib)), *extra,
+                                "-o", str(exe)], check=True)
+                subprocess.run([str(exe)], check=True)
