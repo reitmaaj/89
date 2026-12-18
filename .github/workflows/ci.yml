@@ -1,0 +1,94 @@
+name: Per-library CI
+on:
+  push:
+    branches: [main, 'migration/**']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      libraries: ${{ steps.list.outputs.libraries }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        shell: bash
+        run: |
+          echo "libraries=$(find . -maxdepth 1 -type d -name 'lib*89*' -printf '%f\n' | sort | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().splitlines()))')" >> "$GITHUB_OUTPUT"
+  unix:
+    needs: discover
+    if: ${{ needs.discover.outputs.libraries != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.discover.outputs.libraries) }}
+        compiler: [gcc, clang]
+        standard: [c89, c23]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y clang clang-tidy clang-tools build-essential
+      - name: Compile and run tests
+        env:
+          CC: ${{ matrix.compiler }}
+          CSTD: ${{ matrix.standard }}
+        run: bash scripts/ci-library.sh "${{ matrix.library }}" test
+  sanitizers:
+    needs: discover
+    if: ${{ needs.discover.outputs.libraries != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.discover.outputs.libraries) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang build-essential
+      - run: bash scripts/ci-library.sh "${{ matrix.library }}" sanitize
+  cxx:
+    needs: discover
+    if: ${{ needs.discover.outputs.libraries != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.discover.outputs.libraries) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang g++ 
+      - run: bash scripts/ci-library.sh "${{ matrix.library }}" cxx
+  static-analysis:
+    needs: discover
+    if: ${{ needs.discover.outputs.libraries != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.discover.outputs.libraries) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-tidy clang-tools
+      - run: bash scripts/ci-library.sh "${{ matrix.library }}" static
+  msvc:
+    needs: discover
+    if: ${{ needs.discover.outputs.libraries != '[]' }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.discover.outputs.libraries) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: MSVC compile sources and header check
+        shell: pwsh
+        run: |
+          $lib = "${{ matrix.library }}"
+          $sources = @(Get-ChildItem "$lib/src" -Filter '*.c' -Recurse -ErrorAction SilentlyContinue)
+          if ($sources.Count -eq 0) { throw "No C sources in $lib/src" }
+          New-Item -ItemType Directory -Force "$lib/msvc-build" | Out-Null
+          foreach ($src in $sources) {
+            & cl /nologo /W4 /WX /TC /std:c11 /Zc:__STDC__ /I "$lib/include" /c $src.FullName /Fo:"$lib/msvc-build/$($src.BaseName).obj"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
