@@ -41,8 +41,33 @@ case "$lib" in
   libmcmc89) make CC="$CC" STD="$standard" check ;;
   libpmr89)
     just test examples text-test text-fault text-examples &&
-    printf '1\n1\n1\n0\n' | ./build/text_adventure examples/adventure.pmr
-    # pmri requires non-public librepl89; deliberately excluded from phase 1.
+    printf '1\n1\n1\n0\n' | ./build/text_adventure examples/adventure.pmr &&
+    just pmri-test
+    ;;
+  libre89)
+    # First exercise the optional Unicode provider, then rebuild the
+    # dependency-free production archive for structural checks and SBOMs.
+    (make -C ../libunicode89 CC="$CC" libunicode89 &&
+    make clean &&
+    make WITH_UNICODE89=1 CSTD="$standard" CXXSTD=c++98 test &&
+    rm -f build/cxx &&
+    make WITH_UNICODE89=1 CSTD="$standard" CXXSTD=c++23 build/cxx &&
+    ./build/cxx &&
+    { if [[ "$mode" == valgrind ]]; then
+        python3 "$root/scripts/ci/valgrind_native.py" "$lib"
+      fi; })
+    unicode_status=$?
+    (make clean &&
+    make WITH_UNICODE89=0 CSTD="$standard" CXXSTD=c++98 test &&
+    rm -f build/cxx &&
+    make WITH_UNICODE89=0 CSTD="$standard" CXXSTD=c++23 build/cxx &&
+    ./build/cxx)
+    standalone_status=$?
+    (( unicode_status == 0 && standalone_status == 0 ))
+    ;;
+  librepl89)
+    make -C ../libunicode89 CC="$CC" libunicode89 &&
+    make CC="$CC" librepl89 test
     ;;
   libstring89) just test guard stress ;;
   libunicode89) just test conform-parser-test gendiff ;;

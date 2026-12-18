@@ -21,8 +21,8 @@ re89_lexer *re89_lexer_new(const re89_program *p, const unsigned char *input,
         re89_lexer_free(l); return NULL;
     }
     l->input = input; l->n = length;
-    l->hopeless = (unsigned char *)re89_private_array((length + 1) * l->dfa->used, 1);
-    l->path = (size_t *)re89_private_array(length + 1, sizeof(*l->path));
+    l->hopeless = (unsigned char *)re89_priv_array((length + 1) * l->dfa->used, 1);
+    l->path = (size_t *)re89_priv_array(length + 1, sizeof(*l->path));
     if (!l->hopeless || !l->path) { re89_lexer_free(l); return NULL; }
     return l;
 }
@@ -50,7 +50,7 @@ int re89_lexer_next(re89_lexer *l, size_t *offset, size_t *length,
     i = l->pos; q = 0; best = i; bestq = 0;
     for (;;) {
         l->path[i] = q;
-        if (i > l->pos && re89_private_state_accepts(c, q)) {
+        if (i > l->pos && re89_priv_state_accepts(c, q)) {
             best = i; bestq = q;
         }
         if (i == l->n || !c->live[q] || l->hopeless[i * nq + q]) break;

@@ -147,3 +147,34 @@ Valgrind, optional provider analysis and
 release-specific SBOM coverage require further library integration and review.
 A scan reports only what the tool can identify; missing coverage must not be
 presented as proof of absence of vulnerabilities.
+
+
+## Phase three: regex and REPL imports
+
+The owner explicitly approved publication of the pinned libre89 and librepl89
+tracked trees. Their original repositories remain private. The public monorepo
+now contains twelve library directories. The imports manifest records the exact
+pre-repair trees; it does not assert that every current directory matches its
+original tree. The libre89 snapshot contains no separate LICENSE file.
+
+- libre89: run the native regex, lexer, C emission (direct and table), derivative,
+  private and C++ suites with and without the adjacent Unicode89 provider in the
+  shared Linux matrix; run C++98 and C++23 generated-code clients in each
+  configuration. Standard release artifacts and coverage reports cover the
+  dependency-free variant. The optional Unicode configuration is exercised by
+  CI but not shipped in the standard artifact/SBOM inventory. Optional external
+  parser examples and third-party comparative benchmarks remain outside the
+  imported dependency graph.
+- librepl89: build Unicode89 first, then run the native REPL, terminal, session,
+  geometry, allocation-fault and example tests. The native split/API/error
+  convention gates run independently. MSVC checks public C and C++ headers only:
+  the current implementation uses POSIX terminal APIs, so no Windows native
+  archive/link/execution support is claimed. Linux retains full gates.
+- PMR: restore the existing pmri batch acceptance test using adjacent librepl89.
+  Changes to either REPL89 or its Unicode dependency select PMR checks as well.
+  CI-only optional dependency edges do not alter default-archive SBOMs or MSVC
+  build dependencies. Green's external executable/format policy is not vendored.
+- Preserve the strict private symbol naming rule by renaming two internal regex
+  functions from re89_private_* to re89_priv_* and emit declarations before
+  exported generated-code definitions (required by -Wmissing-prototypes).
+  Public headers and signatures remain unchanged.

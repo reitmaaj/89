@@ -44,18 +44,28 @@ def build(name):
     run(["lib", "/nologo", "/OUT:" + str(archive), *objects])
     built[name] = archive
 
-build(lib)
-links = [built[lib], *(built[dep] for dep in DEPS[lib])]
+# The current REPL implementation requires POSIX terminal APIs.
+# Check public header portability on MSVC without claiming a native Windows build.
+header_only = lib == "librepl89"
+if header_only:
+    print("POSIX REPL: MSVC header-only portability; native archive and execution not applicable.")
+    links = []
+else:
+    build(lib)
+    links = [built[lib], *(built[dep] for dep in DEPS[lib])]
 if lib == "libdldb89":
     links.append(sqlite / "lib/sqlite3.lib")
 headers = sorted((ROOT / lib / "include").rglob("*.h"))
 for language, flags in [("c", cflags),
                         ("cpp", ["/TP", "/std:c++latest", "/EHsc", "/Zc:__cplusplus"])]:
-    for i, header in enumerate(headers):
-        rel = header.relative_to(ROOT / lib / "include").as_posix()
+    groups = [[h] for h in headers] + [headers + headers[::-1], headers[::-1] + headers]
+    for i, group in enumerate(groups):
         src = work / f"header-{i}.{language}"
-        src.write_text(f"#include <{rel}>\nint main(void) {{ return 0; }}\n")
+        src.write_text("".join(f"#include <{h.relative_to(ROOT / lib / 'include').as_posix()}>\n" for h in group)
+                       + "int main(void) { return 0; }\n")
         run(["cl", "/nologo", "/W4", "/WX", *flags, *inc_args(lib), "/c", src, "/Fo" + str(work / "header.obj")])
+    if header_only:
+        continue
     src = work / f"smoke.{language}"
     src.write_text(f"#include <{lib[3:]}.h>\nint main(void) {{ {SMOKE[lib]} }}\n")
     exe = work / f"smoke-{language}.exe"

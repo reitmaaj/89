@@ -108,6 +108,8 @@ jobs:
             libstring89) just api-convention error-convention valgrind test32 ;;
             libjson89) just api-convention error-convention valgrind test32 ;;
             libdlx89) just api-convention error-convention valgrind coverage coverage-selftest ;;
+            librepl89) just lint-split api-convention error-convention ;;
+            libre89) echo 'Native regex, generated-code, private and derivative suites run in the main matrix.' ;;
             libdldb89|libdlq89|libpmr89|libmcmc89) echo 'No additional native convention/Valgrind recipe in imported project.' ;;
             *) exit 2 ;;
           esac

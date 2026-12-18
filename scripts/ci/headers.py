@@ -20,6 +20,8 @@ if lib == "libpmr89":
     libs = libs[:1]
 if lib == "libdldb89":
     extra = ["-lsqlite3"]
+elif lib == "librepl89":
+    extra = ["-lutil"]
 else:
     extra = []
 extra += ["-lm"]

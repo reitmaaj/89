@@ -23,6 +23,6 @@ struct re89_context {
     re89_strategy strategy;
 };
 
-void *re89_private_array(size_t n, size_t width);
-int re89_private_state_accepts(const re89_context *, size_t);
+void *re89_priv_array(size_t n, size_t width);
+int re89_priv_state_accepts(const re89_context *, size_t);
 #endif

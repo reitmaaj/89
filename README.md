@@ -4,15 +4,17 @@ C89-first libraries, organized as ordinary directories within one Git repository
 
 ## Public-source migration
 
-The first import comprises the ten public repositories listed in
-[imports.tsv](imports.tsv). Each directory was imported as a complete Git
-tree, preserving tracked files, Git modes, licences and data. The manifest
-records the source commit and tree SHA. No private repository, submodule or
-nested Git repository was imported. Legacy repositories remain independent.
+The import comprises the twelve repositories listed in
+[imports.tsv](imports.tsv). Ten were public; the additional libre89 and
+librepl89 snapshots were explicitly approved for publication in this repository.
+Their legacy repositories remain private. Each directory was imported as a
+complete Git tree, preserving tracked files, Git modes, licences and data.
+The manifest records the original source commit and tree SHA, before standalone
+repairs. No submodules or nested Git repositories were imported.
 
 ## Build and verification
 
-Run the native `just test` (or `make check` for libmcmc89) within each
+Run the native `just test` (or `make check` for libmcmc89, `make test` for libre89) within each
 library directory. Sibling library dependencies resolve to adjacent
 directories. CI runs independently for each library and for changes to its
 dependencies. [CONVENTIONS.md](CONVENTIONS.md) defines the required gates;

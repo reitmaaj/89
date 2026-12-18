@@ -17,6 +17,8 @@ def native_commands(lib):
         "libjson89": [],
         "libmcmc89": ["test_core", "test_stdlib", "test_diagnostics"],
         "libpmr89": ["test_pmr89", "test_text", "test_text_fault"],
+        "libre89": ["test", "private-test", "cxx"],
+        "librepl89": ["test"],
         "libstring89": ["smoke", "guard"],
         "libunicode89": ["test"],
     }

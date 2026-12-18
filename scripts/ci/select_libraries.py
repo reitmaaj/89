@@ -3,7 +3,7 @@ import argparse
 import json
 import subprocess
 from pathlib import PurePosixPath
-from config import DEPS, ROOT
+from config import CI_DEPS as DEPS, ROOT
 
 def select(paths):
     if not paths:

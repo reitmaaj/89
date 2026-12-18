@@ -1,4 +1,4 @@
-"""Public-only library build/link profiles. Order matters for static linking."""
+"""Monorepo library build/link profiles. Order matters for static linking."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,9 +11,15 @@ DEPS = {
     "libjson89": ["libstring89", "libunicode89"],
     "libmcmc89": [],
     "libpmr89": ["libstring89", "libunicode89"],
+    "libre89": [],
+    "librepl89": ["libunicode89"],
     "libstring89": ["libunicode89"],
     "libunicode89": [],
 }
+# Additional dependencies exercised by CI, not by the default archives.
+CI_DEPS = {name: list(deps) for name, deps in DEPS.items()}
+CI_DEPS["libre89"].append("libunicode89")
+CI_DEPS["libpmr89"].append("librepl89")
 # A real C call / reference in both C and C++ ensures the archive is linked.
 SMOKE = {
     "libcat89": "return cat89_status_name((cat89_status)0) ? 0 : 1;",
@@ -24,6 +30,8 @@ SMOKE = {
     "libjson89": "return json89_status_name((json89_status)0) ? 0 : 1;",
     "libmcmc89": "return mcmc89_finite(1.0) ? 0 : 1;",
     "libpmr89": "pmr89_state *state = 0; pmr89_state_free(state); return 0;",
+    "libre89": 're89_pattern p = {"a", 1}; re89_program *r = re89_compile(&p, 1, 0, 0); if (!r) return 1; re89_program_free(r); return 0;',
+    "librepl89": "return repl89_status_name(REPL89_OK) ? 0 : 1;",
     "libstring89": "return string89_status_name((string89_status)0) ? 0 : 1;",
     "libunicode89": "return unicode89_unicode_version() ? 0 : 1;",
 }

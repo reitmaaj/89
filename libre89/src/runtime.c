@@ -1,7 +1,7 @@
 #include "private.h"
 #include "re89_dfa.h"
 
-void *re89_private_array(size_t n, size_t width)
+void *re89_priv_array(size_t n, size_t width)
 {
     if (width && n > NONE / width) return NULL;
     return calloc(n ? n : 1, width);
@@ -150,9 +150,9 @@ static int minimize(re89_context *c)
     const re89_program *p;
     p = c->p;
     n = c->used;
-    g = (size_t *)re89_private_array(n, sizeof(*g));
-    next = (size_t *)re89_private_array(n, sizeof(*next));
-    rep = (size_t *)re89_private_array(n, sizeof(*rep));
+    g = (size_t *)re89_priv_array(n, sizeof(*g));
+    next = (size_t *)re89_priv_array(n, sizeof(*next));
+    rep = (size_t *)re89_priv_array(n, sizeof(*rep));
     if (!g || !next || !rep) { free(g); free(next); free(rep); return 0; }
     groups = 0;
     for (i = 0; i < n; ++i) {
@@ -202,14 +202,14 @@ re89_context *re89_context_new(const re89_program *p, re89_strategy strategy,
     if (!c) return NULL;
     c->p = p; c->strategy = strategy; c->cap = budget;
     c->slots = budget * 2 + 1;
-    c->index = (size_t *)re89_private_array(c->slots, sizeof(*c->index));
-    c->sets = (unsigned char *)re89_private_array(budget * p->n, 1);
-    c->scratch = (unsigned char *)re89_private_array(p->n, 1);
-    c->temp = (unsigned char *)re89_private_array(p->n, 1);
-    c->labels = (unsigned char *)re89_private_array(budget * p->count, 1);
-    c->live = (unsigned char *)re89_private_array(budget, 1);
-    c->trans = (size_t *)re89_private_array(budget * p->classes, sizeof(size_t));
-    c->queue = (size_t *)re89_private_array(p->n, sizeof(size_t));
+    c->index = (size_t *)re89_priv_array(c->slots, sizeof(*c->index));
+    c->sets = (unsigned char *)re89_priv_array(budget * p->n, 1);
+    c->scratch = (unsigned char *)re89_priv_array(p->n, 1);
+    c->temp = (unsigned char *)re89_priv_array(p->n, 1);
+    c->labels = (unsigned char *)re89_priv_array(budget * p->count, 1);
+    c->live = (unsigned char *)re89_priv_array(budget, 1);
+    c->trans = (size_t *)re89_priv_array(budget * p->classes, sizeof(size_t));
+    c->queue = (size_t *)re89_priv_array(p->n, sizeof(size_t));
     if (!c->sets || !c->scratch || !c->temp || !c->labels || !c->live ||
         !c->trans || !c->queue || !c->index) { re89_context_free(c); return NULL; }
     re89_reset(c);
@@ -325,7 +325,7 @@ int re89_prefix(re89_context *c, const unsigned char *s, size_t n,
 }
 
 
-int re89_private_state_accepts(const re89_context *c, size_t i)
+int re89_priv_state_accepts(const re89_context *c, size_t i)
 {
     size_t j;
     for (j = 0; j < c->p->count; ++j)

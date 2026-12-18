@@ -24,7 +24,11 @@ class SelectionTest(unittest.TestCase):
     def test_transitive(self):
         self.assertEqual(set(select(["libunicode89/src/foo.c"])),
                          {"libunicode89", "libstring89", "libjson89",
-                          "libdlx89", "libdlq89", "libdldb89", "libpmr89"})
+                          "libdlx89", "libdlq89", "libdldb89", "libpmr89",
+                          "libre89", "librepl89"})
+
+    def test_optional_repl_dependent(self):
+        self.assertEqual(select(["librepl89/src/repl89.c"]), ["libpmr89", "librepl89"])
 
     def test_shared_and_empty(self):
         self.assertEqual(select(["scripts/ci/build.sh"]), sorted(DEPS))
@@ -54,6 +58,8 @@ class SecurityHarnessTest(unittest.TestCase):
 
     def test_dependency_closure(self):
         self.assertEqual(closure("libjson89"), ["libjson89", "libstring89", "libunicode89"])
+        self.assertEqual(closure("libre89"), ["libre89"])
+        self.assertEqual(closure("librepl89"), ["librepl89", "libunicode89"])
 
     def test_valgrind_unit_discovery(self):
         with tempfile.TemporaryDirectory() as root:

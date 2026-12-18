@@ -475,7 +475,7 @@ static struct fragment lower(struct parser *s, size_t root)
     size_t n, i, mid;
     f = fragment(s);
     if (s->error) return f;
-    tasks = (struct lower_task *)re89_private_array(s->ast_n, sizeof(*tasks));
+    tasks = (struct lower_task *)re89_priv_array(s->ast_n, sizeof(*tasks));
     if (!tasks) { s->error = "lowering allocation failure"; return f; }
     n = 0;
     push_task(tasks, &n, root, f.a, f.b);
