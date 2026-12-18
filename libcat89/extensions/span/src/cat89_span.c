@@ -1,8 +1,8 @@
 #include <cat89/extension.h>
-#include <limits.h>
-#include <string.h>
 #include <cat89/finset.h>
 #include <cat89/span.h>
+#include <limits.h>
+#include <string.h>
 
 static const char span_token = 0;
 #include <stdlib.h>
@@ -64,16 +64,14 @@ static int same(void *ctx, const cat89_obj *a, const cat89_obj *b)
     return cat89_obj_same(s->base, a, b);
 }
 
-static cat89_status dom(void *ctx, const cat89_mor *mor,
-                        const cat89_obj **out)
+static cat89_status dom(void *ctx, const cat89_mor *mor, const cat89_obj **out)
 {
     (void)ctx;
     *out = read_mor(mor)->dom;
     return CAT89_OK;
 }
 
-static cat89_status cod(void *ctx, const cat89_mor *mor,
-                        const cat89_obj **out)
+static cat89_status cod(void *ctx, const cat89_mor *mor, const cat89_obj **out)
 {
     (void)ctx;
     *out = read_mor(mor)->cod;
@@ -149,7 +147,7 @@ static cat89_status normalize(struct span_mor *m)
 }
 
 static cat89_status finish(struct span_ctx *s, struct span_mor *m,
-                            cat89_status st, cat89_mor **out)
+                           cat89_status st, cat89_mor **out)
 {
     if (st == CAT89_OK)
     {
@@ -166,8 +164,7 @@ static cat89_status finish(struct span_ctx *s, struct span_mor *m,
     return CAT89_OK;
 }
 
-static cat89_status identity(void *ctx, const cat89_obj *obj,
-                             cat89_mor **out)
+static cat89_status identity(void *ctx, const cat89_obj *obj, cat89_mor **out)
 {
     struct span_ctx *s = ctx;
     struct span_mor *m;
@@ -251,8 +248,8 @@ static cat89_status multiply_row(struct span_ctx *s, struct span_mor *m,
     return CAT89_OK;
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-                            const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     struct span_ctx *s = ctx;
     const struct span_mor *fm = read_mor(f);
@@ -318,19 +315,19 @@ static void destroy(void *ctx)
     cat89_extension_free(&s->allocator, s);
 }
 
-static const cat89_category_ops ops = {
-    dom, cod, identity, compose, same, retain, release, owns_obj, owns_mor,
-    destroy};
+static const cat89_category_ops ops = {dom,      cod,    identity, compose,
+                                       same,     retain, release,  owns_obj,
+                                       owns_mor, destroy};
 
-static cat89_status obj_equal(void *ctx, const cat89_obj *a,
-                              const cat89_obj *b, int *out)
+static cat89_status obj_equal(void *ctx, const cat89_obj *a, const cat89_obj *b,
+                              int *out)
 {
     *out = same(ctx, a, b);
     return CAT89_OK;
 }
 
-static cat89_status mor_equal(void *ctx, const cat89_mor *f,
-                              const cat89_mor *g, int *out)
+static cat89_status mor_equal(void *ctx, const cat89_mor *f, const cat89_mor *g,
+                              int *out)
 {
     const struct span_mor *a = read_mor(f);
     const struct span_mor *b = read_mor(g);
@@ -367,9 +364,8 @@ static struct span_ctx *context(const cat89_category *category)
 }
 
 cat89_status cat89_span_category_new(cat89_category *base,
-                                    const cat89_allocator *allocator,
-                                    cat89_category **out,
-                                    cat89_eq **out_eq)
+                                     const cat89_allocator *allocator,
+                                     cat89_category **out, cat89_eq **out_eq)
 {
     struct span_ctx *s;
     cat89_category *category;
@@ -458,9 +454,8 @@ static cat89_status span_endpoints(struct span_ctx *s, const cat89_mor *l,
     return st;
 }
 
-cat89_status cat89_span_mor_new(cat89_category *category,
-                               const cat89_mor *l, const cat89_mor *r,
-                               cat89_mor **out)
+cat89_status cat89_span_mor_new(cat89_category *category, const cat89_mor *l,
+                                const cat89_mor *r, cat89_mor **out)
 {
     struct span_ctx *s = context(category);
     struct span_mor *m;
@@ -507,8 +502,8 @@ cat89_status cat89_span_mor_new(cat89_category *category,
 }
 
 cat89_status cat89_span_multiplicity(const cat89_category *category,
-                                    const cat89_mor *mor, size_t a,
-                                    size_t b, unsigned long *out)
+                                     const cat89_mor *mor, size_t a, size_t b,
+                                     unsigned long *out)
 {
     struct span_ctx *s = context(category);
     const struct span_mor *m;

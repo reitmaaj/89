@@ -61,9 +61,9 @@ static cat89_status retain_parts(cat89_adjunction *a, cat89_functor *left,
 }
 
 cat89_status cat89_adjunction_new(cat89_functor *left, cat89_functor *right,
-                                 cat89_nat *unit, cat89_nat *counit,
-                                 const cat89_allocator *allocator,
-                                 cat89_adjunction **out)
+                                  cat89_nat *unit, cat89_nat *counit,
+                                  const cat89_allocator *allocator,
+                                  cat89_adjunction **out)
 {
     cat89_category *c = cat89_functor_source(left);
     cat89_category *d = cat89_functor_target(left);
@@ -140,8 +140,8 @@ cat89_nat *cat89_adjunction_counit(const cat89_adjunction *a)
 }
 
 static cat89_status triangle(cat89_category *c, const cat89_eq *eq,
-                              const cat89_obj *obj, cat89_mor *first,
-                              cat89_mor *second, int *out)
+                             const cat89_obj *obj, cat89_mor *first,
+                             cat89_mor *second, int *out)
 {
     cat89_mor *composite = NULL;
     cat89_mor *id = NULL;
@@ -162,8 +162,8 @@ static cat89_status triangle(cat89_category *c, const cat89_eq *eq,
 }
 
 cat89_status cat89_adjunction_check_left(const cat89_adjunction *a,
-                                        const cat89_eq *eq,
-                                        const cat89_obj *obj, int *out)
+                                         const cat89_eq *eq,
+                                         const cat89_obj *obj, int *out)
 {
     cat89_category *c;
     cat89_category *d;
@@ -212,8 +212,8 @@ cat89_status cat89_adjunction_check_left(const cat89_adjunction *a,
 }
 
 cat89_status cat89_adjunction_check_right(const cat89_adjunction *a,
-                                         const cat89_eq *eq,
-                                         const cat89_obj *obj, int *out)
+                                          const cat89_eq *eq,
+                                          const cat89_obj *obj, int *out)
 {
     cat89_category *c;
     cat89_category *d;

@@ -38,8 +38,9 @@ static void graph(cat89_constraint_solver solver)
 
     T_STATUS(cat89_presentation_new(3, 3, edges, 0, NULL, NULL, &schema),
              CAT89_OK);
-    T_STATUS(cat89_acset_category_new(schema, fixed, fixed_sizes, 3,
-                                       NULL, &c, &eq), CAT89_OK);
+    T_STATUS(
+        cat89_acset_category_new(schema, fixed, fixed_sizes, 3, NULL, &c, &eq),
+        CAT89_OK);
     cat89_presentation_release(schema);
     T_STATUS(cat89_acset_obj(c, as, 3, ac, 4, &a), CAT89_OK);
     T_STATUS(cat89_acset_obj(c, bs, 3, bc, 7, &b), CAT89_OK);
@@ -56,14 +57,16 @@ static void graph(cat89_constraint_solver solver)
     T_STATUS(cat89_compose(c, id, f, &gf), CAT89_OK);
     T_STATUS(cat89_mor_equal(eq, f, gf, &equal), CAT89_OK);
     T_ASSERT(equal);
-    T_STATUS(cat89_acset_query_match(c, a, b, 1, solver, NULL, NULL,
-                                      NULL, &result, &match), CAT89_OK);
+    T_STATUS(cat89_acset_query_match(c, a, b, 1, solver, NULL, NULL, NULL,
+                                     &result, &match),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_SAT);
     T_STATUS(cat89_acset_component(c, match, 0, 0, &n), CAT89_OK);
     T_EQ_UL(n, 0);
     cat89_mor_release(c, match);
-    T_STATUS(cat89_acset_query_match(c, b, a, 1, solver, NULL, NULL,
-                                      NULL, &result, &match), CAT89_OK);
+    T_STATUS(cat89_acset_query_match(c, b, a, 1, solver, NULL, NULL, NULL,
+                                     &result, &match),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNSAT);
     T_ASSERT(match == NULL);
     cat89_mor_release(c, gf);
@@ -85,8 +88,8 @@ static void equations(void)
     size_t valid[3] = {1, 0, 2};
     size_t bad[3] = {1, 2, 0};
 
-    T_STATUS(cat89_presentation_new(1, 1, &edge, 1, &equation,
-                                      NULL, &p), CAT89_OK);
+    T_STATUS(cat89_presentation_new(1, 1, &edge, 1, &equation, NULL, &p),
+             CAT89_OK);
     T_STATUS(cat89_acset_category_new(p, NULL, NULL, 1, NULL, &c, NULL),
              CAT89_OK);
     T_STATUS(cat89_acset_obj(c, sizes, 1, valid, 3, &obj), CAT89_OK);

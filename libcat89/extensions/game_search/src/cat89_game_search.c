@@ -4,7 +4,8 @@
 #include <string.h>
 
 cat89_status cat89_game_search_evaluate(const cat89_game_search_problem *p,
-    const cat89_game_state *s, double *v, size_t n)
+                                        const cat89_game_state *s, double *v,
+                                        size_t n)
 {
     cat89_status st;
     size_t i;
@@ -27,8 +28,9 @@ cat89_status cat89_game_search_evaluate(const cat89_game_search_problem *p,
 }
 
 cat89_status cat89_game_search(const cat89_game_search_problem *p,
-    cat89_game_search_solver solver, void *ctx,
-    const cat89_game_search_options *o, cat89_game_search_result *r)
+                               cat89_game_search_solver solver, void *ctx,
+                               const cat89_game_search_options *o,
+                               cat89_game_search_result *r)
 {
     cat89_game_search_result candidate;
     cat89_game_action *actions;
@@ -65,11 +67,11 @@ cat89_status cat89_game_search(const cat89_game_search_problem *p,
         if (i == n || (candidate.exact != 0 && candidate.exact != 1) ||
             (candidate.has_value != 0 && candidate.has_value != 1) ||
             (candidate.has_nodes != 0 && candidate.has_nodes != 1) ||
-            (candidate.has_simulations != 0 && candidate.has_simulations != 1) ||
+            (candidate.has_simulations != 0 &&
+             candidate.has_simulations != 1) ||
             (candidate.exact && !candidate.has_value) ||
-            (candidate.has_value &&
-             !(candidate.value >= p->game->min_utility &&
-               candidate.value <= p->game->max_utility)))
+            (candidate.has_value && !(candidate.value >= p->game->min_utility &&
+                                      candidate.value <= p->game->max_utility)))
             st = CAT89_CALLBACK;
     }
     free(actions);
@@ -79,8 +81,9 @@ cat89_status cat89_game_search(const cat89_game_search_problem *p,
 }
 
 cat89_status cat89_game_search_prior(const cat89_game_search_problem *p,
-    const cat89_game_state *s, const cat89_game_action *a, size_t n,
-    double *v)
+                                     const cat89_game_state *s,
+                                     const cat89_game_action *a, size_t n,
+                                     double *v)
 {
     size_t i;
     double sum = 0.0;
@@ -88,7 +91,7 @@ cat89_status cat89_game_search_prior(const cat89_game_search_problem *p,
     if (!p || !p->game || !s || !a || !n || !v)
         return CAT89_INVALID;
     for (i = 0; i < n; ++i)
-        if (a[i] >= p->game->action_count || (i && a[i-1] >= a[i]))
+        if (a[i] >= p->game->action_count || (i && a[i - 1] >= a[i]))
             return CAT89_DOMAIN;
     if (p->prior)
     {
@@ -105,6 +108,5 @@ cat89_status cat89_game_search_prior(const cat89_game_search_problem *p,
             return CAT89_CALLBACK;
         sum += v[i];
     }
-    return sum >= 1.0 - 1e-9 && sum <= 1.0 + 1e-9 ?
-           CAT89_OK : CAT89_CALLBACK;
+    return sum >= 1.0 - 1e-9 && sum <= 1.0 + 1e-9 ? CAT89_OK : CAT89_CALLBACK;
 }

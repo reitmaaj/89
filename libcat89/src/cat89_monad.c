@@ -31,7 +31,9 @@ static void destroy(cat89_monad *v)
 }
 
 cat89_status cat89_monad_new(cat89_functor *functor, cat89_nat *unit,
-    cat89_nat *multiplication, const cat89_allocator *allocator, cat89_monad **out)
+                             cat89_nat *multiplication,
+                             const cat89_allocator *allocator,
+                             cat89_monad **out)
 {
     cat89_category *c = cat89_functor_source(functor);
     cat89_monad *v;
@@ -42,8 +44,8 @@ cat89_status cat89_monad_new(cat89_functor *functor, cat89_nat *unit,
         return CAT89_INVALID;
     }
     *out = NULL;
-    if (c == NULL || !endofunctor(functor, c) ||
-        !endonat(unit, c) || !endonat(multiplication, c))
+    if (c == NULL || !endofunctor(functor, c) || !endonat(unit, c) ||
+        !endonat(multiplication, c))
     {
         return CAT89_INVALID;
     }
@@ -114,7 +116,7 @@ cat89_nat *cat89_monad_multiplication(const cat89_monad *v)
 }
 
 cat89_status cat89_monad_check(const cat89_monad *v, const cat89_eq *eq,
-    const cat89_obj *obj, int *out)
+                               const cat89_obj *obj, int *out)
 {
     cat89_category *c;
     const cat89_obj *t;

@@ -67,8 +67,10 @@ cat89_status cat89_finite_builder_new(const cat89_allocator *allocator,
     }
     builder->allocator = *actual;
     cat89_extension_vec_init(&builder->ident, sizeof(unsigned long));
-    cat89_extension_vec_init(&builder->mors, sizeof(struct finite_morphism_row));
-    cat89_extension_vec_init(&builder->comps, sizeof(struct finite_composition_row));
+    cat89_extension_vec_init(&builder->mors,
+                             sizeof(struct finite_morphism_row));
+    cat89_extension_vec_init(&builder->comps,
+                             sizeof(struct finite_composition_row));
 
     *out_builder = builder;
     return CAT89_OK;
@@ -77,8 +79,8 @@ cat89_status cat89_finite_builder_new(const cat89_allocator *allocator,
 static const struct finite_morphism_row *
 builder_mor(const cat89_finite_builder *builder, unsigned long i)
 {
-    return (const struct finite_morphism_row *)cat89_extension_vec_at(&builder->mors,
-                                                                 i);
+    return (const struct finite_morphism_row *)cat89_extension_vec_at(
+        &builder->mors, i);
 }
 
 static unsigned long builder_ident(const cat89_finite_builder *builder,
@@ -104,7 +106,8 @@ cat89_status cat89_finite_add_object(cat89_finite_builder *builder,
         return CAT89_INVALID;
     }
     sentinel = FIN_SENTINEL;
-    st = cat89_extension_vec_push(&builder->ident, &builder->allocator, &sentinel);
+    st = cat89_extension_vec_push(&builder->ident, &builder->allocator,
+                                  &sentinel);
     if (st != CAT89_OK)
     {
         return st;

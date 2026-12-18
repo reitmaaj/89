@@ -42,14 +42,14 @@ struct pmr89_text_document
 };
 
 pmr89_status pmr89_priv_reserve(void *old, size_t count, size_t width,
-                               size_t *capacity, void **out);
+                                size_t *capacity, void **out);
 pmr89_status pmr89_priv_string_status(int status);
 pmr89_status pmr89_priv_append_ascii(string89_buf *buf, const char *s);
 void pmr89_priv_table_truncate(pmr89_priv_table *table, size_t count);
 void pmr89_priv_table_free(pmr89_priv_table *table);
 pmr89_status pmr89_priv_intern(pmr89_priv_table *table, pmr89_priv_kind kind,
-                              size_t arity, string89_view name,
-                              unsigned long limit, size_t *index);
+                               size_t arity, string89_view name,
+                               unsigned long limit, size_t *index);
 void pmr89_priv_atoms_free(pmr89_atom *atoms, size_t count);
 
 #endif

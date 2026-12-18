@@ -36,9 +36,8 @@ int main(void)
 {
     dlq89_document *doc;
     dlq89_diagnostic d;
-    static const unsigned char bad_utf8[] = {
-        '?', '-', ' ', 'p', '(', 0xff, ')', '.'
-    };
+    static const unsigned char bad_utf8[] = {'?', '-',  ' ', 'p',
+                                             '(', 0xff, ')', '.'};
 
     if (!accept("?- p(1)."))
     {
@@ -74,8 +73,7 @@ int main(void)
         return 6;
     }
     if (dlq89_parse((const unsigned char *)"?- p(\"\\uD834\\uDD1E\").",
-                    strlen("?- p(\"\\uD834\\uDD1E\")."), &doc,
-                    &d) != DLQ89_OK)
+                    strlen("?- p(\"\\uD834\\uDD1E\")."), &doc, &d) != DLQ89_OK)
     {
         return 7;
     }

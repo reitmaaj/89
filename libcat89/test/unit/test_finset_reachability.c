@@ -1,13 +1,12 @@
-#include <cat89/finset_reachability.h>
 #include <cat89/finset.h>
+#include <cat89/finset_reachability.h>
 #include <test.h>
 
 int cat89_test_failures = 0;
 
 static void check(cat89_finset_reachability *r, cat89_category *c,
-                   const cat89_obj *e, const cat89_obj *truth,
-                   cat89_mor *seed, const size_t *open,
-                   size_t a, size_t b, size_t d)
+                  const cat89_obj *e, const cat89_obj *truth, cat89_mor *seed,
+                  const size_t *open, size_t a, size_t b, size_t d)
 {
     cat89_mor *p = NULL;
     size_t distances[4];

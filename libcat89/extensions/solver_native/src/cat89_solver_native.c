@@ -1,7 +1,7 @@
 #include <cat89/solver_native.h>
 
 static cat89_status initialize(const cat89_constraint_problem *p, size_t *a,
-                                size_t n, int *empty)
+                               size_t n, int *empty)
 {
     size_t i;
     size_t domain;
@@ -26,7 +26,7 @@ static cat89_status initialize(const cat89_constraint_problem *p, size_t *a,
 }
 
 static cat89_status advance(const cat89_constraint_problem *p, size_t *a,
-                             size_t n, int *done)
+                            size_t n, int *done)
 {
     size_t domain;
     cat89_status st;
@@ -51,10 +51,10 @@ static cat89_status advance(const cat89_constraint_problem *p, size_t *a,
     return CAT89_OK;
 }
 
-cat89_status cat89_solver_native_run(
-    void *ctx, const cat89_constraint_problem *p,
-    const cat89_constraint_options *options, size_t *a,
-    cat89_constraint_result *out)
+cat89_status cat89_solver_native_run(void *ctx,
+                                     const cat89_constraint_problem *p,
+                                     const cat89_constraint_options *options,
+                                     size_t *a, cat89_constraint_result *out)
 {
     size_t n;
     size_t steps = 0;

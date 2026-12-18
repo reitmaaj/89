@@ -1,11 +1,11 @@
-#include <cat89/rewriting.h>
 #include <cat89/acset.h>
+#include <cat89/rewriting.h>
 #include <test.h>
 
 int cat89_test_failures = 0;
 
-static void square(cat89_category *c, cat89_eq *eq, cat89_mor *a,
-    cat89_mor *b, cat89_mor *d, cat89_mor *e)
+static void square(cat89_category *c, cat89_eq *eq, cat89_mor *a, cat89_mor *b,
+                   cat89_mor *d, cat89_mor *e)
 {
     cat89_mor *ba = NULL;
     cat89_mor *ed = NULL;
@@ -43,8 +43,7 @@ static void replace_edge(void)
     cat89_mor *m = NULL;
     cat89_rewriting_result result;
 
-    T_STATUS(cat89_presentation_new(2, 2, edges, 0, NULL, NULL, &p),
-             CAT89_OK);
+    T_STATUS(cat89_presentation_new(2, 2, edges, 0, NULL, NULL, &p), CAT89_OK);
     T_STATUS(cat89_acset_category_new(p, NULL, NULL, 2, NULL, &c, &eq),
              CAT89_OK);
     T_STATUS(cat89_acset_obj(c, ks, 2, NULL, 0, &k), CAT89_OK);
@@ -54,8 +53,7 @@ static void replace_edge(void)
     T_STATUS(cat89_acset_mor(c, k, l, interface, 2, &left), CAT89_OK);
     T_STATUS(cat89_acset_mor(c, k, r, interface, 2, &right), CAT89_OK);
     T_STATUS(cat89_acset_mor(c, l, g, match, 3, &m), CAT89_OK);
-    T_STATUS(cat89_rewriting_dpo(c, left, right, m, NULL, &result),
-             CAT89_OK);
+    T_STATUS(cat89_rewriting_dpo(c, left, right, m, NULL, &result), CAT89_OK);
     T_STATUS(cat89_acset_size(c, result.context, 0, &n), CAT89_OK);
     T_EQ_UL(n, 1);
     T_STATUS(cat89_acset_size(c, result.result, 0, &n), CAT89_OK);
@@ -70,8 +68,7 @@ static void replace_edge(void)
     T_EQ_UL(n, 1);
     T_STATUS(cat89_acset_apply(c, result.result, 1, 1, &n), CAT89_OK);
     T_EQ_UL(n, 0);
-    square(c, eq, left, m, result.interface_to_context,
-           result.context_to_host);
+    square(c, eq, left, m, result.interface_to_context, result.context_to_host);
     square(c, eq, right, result.replacement_to_result,
            result.interface_to_context, result.context_to_result);
     cat89_rewriting_result_clear(c, &result);
@@ -102,8 +99,7 @@ static void dangling(void)
     cat89_mor *m = NULL;
     cat89_rewriting_result result;
 
-    T_STATUS(cat89_presentation_new(2, 2, edges, 0, NULL, NULL, &p),
-             CAT89_OK);
+    T_STATUS(cat89_presentation_new(2, 2, edges, 0, NULL, NULL, &p), CAT89_OK);
     T_STATUS(cat89_acset_category_new(p, NULL, NULL, 2, NULL, &c, NULL),
              CAT89_OK);
     T_STATUS(cat89_acset_obj(c, zs, 2, NULL, 0, &empty), CAT89_OK);

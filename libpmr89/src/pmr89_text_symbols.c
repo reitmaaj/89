@@ -4,7 +4,7 @@
 #include <string.h>
 
 pmr89_status pmr89_priv_reserve(void *old, size_t count, size_t width,
-                               size_t *capacity, void **out)
+                                size_t *capacity, void **out)
 {
     size_t cap;
     size_t max;
@@ -80,8 +80,8 @@ void pmr89_priv_table_free(pmr89_priv_table *table)
 }
 
 pmr89_status pmr89_priv_intern(pmr89_priv_table *table, pmr89_priv_kind kind,
-                              size_t arity, string89_view name,
-                              unsigned long limit, size_t *index)
+                               size_t arity, string89_view name,
+                               unsigned long limit, size_t *index)
 {
     size_t i;
     pmr89_priv_symbol *item;
@@ -102,8 +102,8 @@ pmr89_status pmr89_priv_intern(pmr89_priv_table *table, pmr89_priv_kind kind,
     {
         return PMR89_EOVERFLOW;
     }
-    st = pmr89_priv_reserve(table->items, i, sizeof(*item),
-                            &table->capacity, &p);
+    st = pmr89_priv_reserve(table->items, i, sizeof(*item), &table->capacity,
+                            &p);
     if (st != PMR89_OK)
     {
         return st;
@@ -111,8 +111,8 @@ pmr89_status pmr89_priv_intern(pmr89_priv_table *table, pmr89_priv_kind kind,
     table->items = p;
     item = &table->items[i];
     string89_init(&item->spelling);
-    st = pmr89_priv_string_status(string89_from_view(&item->spelling, NULL,
-                                                     name));
+    st = pmr89_priv_string_status(
+        string89_from_view(&item->spelling, NULL, name));
     if (st != PMR89_OK)
     {
         return st;
@@ -186,13 +186,14 @@ void pmr89_text_document_free(pmr89_text_document *document)
     free(document);
 }
 
-const pmr89_state *pmr89_text_document_state(const pmr89_text_document *document)
+const pmr89_state *
+pmr89_text_document_state(const pmr89_text_document *document)
 {
     return document->state;
 }
 
 const pmr89_rule *pmr89_text_document_rules(const pmr89_text_document *document,
-                                           size_t *count)
+                                            size_t *count)
 {
     *count = document->count;
     return document->rules;

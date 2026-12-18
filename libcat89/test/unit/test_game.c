@@ -18,7 +18,7 @@ typedef struct fixture
 } fixture;
 
 static cat89_status make_state(fixture *f, size_t pile, size_t player,
-    cat89_game_state **out)
+                               cat89_game_state **out)
 {
     *out = malloc(sizeof(**out));
     if (!*out)
@@ -46,7 +46,7 @@ static cat89_status player(void *ctx, const cat89_game_state *s, size_t *p)
     return CAT89_OK;
 }
 static cat89_status actions(void *ctx, const cat89_game_state *s,
-    cat89_game_action *a, size_t cap, size_t *n)
+                            cat89_game_action *a, size_t cap, size_t *n)
 {
     size_t i;
     fixture *f = ctx;
@@ -61,7 +61,7 @@ static cat89_status actions(void *ctx, const cat89_game_state *s,
     return CAT89_OK;
 }
 static cat89_status child(void *ctx, const cat89_game_state *s,
-    cat89_game_action a, cat89_game_state **out)
+                          cat89_game_action a, cat89_game_state **out)
 {
     fixture *f = ctx;
     *out = NULL;
@@ -71,17 +71,17 @@ static cat89_status child(void *ctx, const cat89_game_state *s,
         return CAT89_DOMAIN;
     return make_state(f, s->pile - a - 1, 1 - s->player, out);
 }
-static cat89_status returns(void *ctx, const cat89_game_state *s,
-    double *v, size_t n)
+static cat89_status returns(void *ctx, const cat89_game_state *s, double *v,
+                            size_t n)
 {
     (void)ctx;
     assert(n == 2 && s->pile == 0);
     v[s->player] = -1;
-    v[1-s->player] = 1;
+    v[1 - s->player] = 1;
     return CAT89_OK;
 }
-static cat89_status eval(void *ctx, const cat89_game_state *s,
-    double *v, size_t n)
+static cat89_status eval(void *ctx, const cat89_game_state *s, double *v,
+                         size_t n)
 {
     fixture *f = ctx;
     (void)s;
@@ -93,7 +93,8 @@ static cat89_status eval(void *ctx, const cat89_game_state *s,
     return CAT89_OK;
 }
 static cat89_status bad_solver(void *ctx, const cat89_game_search_problem *p,
-    const cat89_game_search_options *o, cat89_game_search_result *r)
+                               const cat89_game_search_options *o,
+                               cat89_game_search_result *r)
 {
     (void)ctx;
     (void)p;
@@ -102,7 +103,7 @@ static cat89_status bad_solver(void *ctx, const cat89_game_search_problem *p,
     return CAT89_OK;
 }
 static void test_provider(cat89_game_search_problem *p, fixture *f,
-    cat89_game_search_solver solver)
+                          cat89_game_search_solver solver)
 {
     cat89_game_state s;
     cat89_game_search_options o;
@@ -145,7 +146,7 @@ static void test_provider(cat89_game_search_problem *p, fixture *f,
     p->root = NULL;
 }
 static void test_contracts(cat89_game *g, cat89_game_search_problem *p,
-    fixture *f)
+                           fixture *f)
 {
     cat89_game copy;
     cat89_game_state s;
@@ -203,31 +204,31 @@ static void test_contracts(cat89_game *g, cat89_game_search_problem *p,
     assert(v[0] == 1 && v[1] == -1);
     s.pile = 2;
     assert(cat89_game_search(p, NULL, NULL, &o, &r) == CAT89_INVALID);
-    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL,
-                             NULL, &r) == CAT89_INVALID);
-    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL,
-                             &o, NULL) == CAT89_INVALID);
+    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL, NULL,
+                             &r) == CAT89_INVALID);
+    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL, &o,
+                             NULL) == CAT89_INVALID);
     assert(cat89_game_search_native_alphabeta(f, p, &o, &r) == CAT89_INVALID);
     o.depth = 0;
-    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL,
-                             &o, &r) == CAT89_DOMAIN);
+    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL, &o,
+                             &r) == CAT89_DOMAIN);
     o.depth = 129;
-    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL,
-                             &o, &r) == CAT89_DOMAIN);
+    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL, &o,
+                             &r) == CAT89_DOMAIN);
     o.depth = 2;
     o.seed = 1;
-    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL,
-                             &o, &r) == CAT89_NOT_SUPPORTED);
+    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL, &o,
+                             &r) == CAT89_NOT_SUPPORTED);
     o.seed = 0;
     o.simulations = 1;
-    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL,
-                             &o, &r) == CAT89_NOT_SUPPORTED);
+    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL, &o,
+                             &r) == CAT89_NOT_SUPPORTED);
     o.simulations = 0;
     copy = *g;
     copy.zero_sum = 0;
     p->game = &copy;
-    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL,
-                             &o, &r) == CAT89_NOT_SUPPORTED);
+    assert(cat89_game_search(p, cat89_game_search_native_alphabeta, NULL, &o,
+                             &r) == CAT89_NOT_SUPPORTED);
     p->game = g;
     assert(f->live == 0);
     p->root = NULL;
@@ -235,7 +236,7 @@ static void test_contracts(cat89_game *g, cat89_game_search_problem *p,
 int main(void)
 {
     fixture f = {0, 0};
-    cat89_game g = {NULL, 2, 2, 12, -1, 1, 1,
+    cat89_game g = {NULL,    2,       2,      12,      -1,    1,      1,
                     initial, release, player, actions, child, returns};
     cat89_game_search_problem p;
     cat89_game_state *s;
@@ -265,15 +266,16 @@ int main(void)
         o.simulations = 32;
         o.seed = 7;
         p.root = &root;
-        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL,
-                                 &o, &r) == CAT89_OK);
+        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL, &o,
+                                 &r) == CAT89_OK);
         assert(r.action == 0 && r.has_value && !r.exact);
         assert(r.has_simulations && r.simulations >= 2 && r.simulations <= 32);
         o.mcts_puct = 1;
         o.mcts_exploration = 2.0;
-        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL,
-                                 &o, &r) == CAT89_OK);
-        assert(r.action == 0 && r.has_simulations && r.simulations >= 2 && r.simulations <= 32);
+        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL, &o,
+                                 &r) == CAT89_OK);
+        assert(r.action == 0 && r.has_simulations && r.simulations >= 2 &&
+               r.simulations <= 32);
         assert(f.live == 0 && root.pile == 1);
     }
 #endif

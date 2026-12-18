@@ -48,8 +48,7 @@ int main(void)
     T_STATUS(cat89_predicate_join(d, q, all, &join), CAT89_OK);
     T_STATUS(cat89_mor_equal(eq, top, join, &yes), CAT89_OK);
     T_ASSERT(yes);
-    T_STATUS(cat89_predicate_check_adjunctions(d, eq, f, p, q, &yes),
-             CAT89_OK);
+    T_STATUS(cat89_predicate_check_adjunctions(d, eq, f, p, q, &yes), CAT89_OK);
     T_ASSERT(yes);
     T_STATUS(cat89_predicate_check_adjunctions(d, eq, f, p, all, &yes),
              CAT89_OK);

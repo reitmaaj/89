@@ -7,10 +7,9 @@
 
 int cat89_test_failures = 0;
 
-static cat89_status bad_solver(
-    void *ctx, const cat89_constraint_problem *p,
-    const cat89_constraint_options *options, size_t *a,
-    cat89_constraint_result *out)
+static cat89_status bad_solver(void *ctx, const cat89_constraint_problem *p,
+                               const cat89_constraint_options *options,
+                               size_t *a, cat89_constraint_result *out)
 {
     (void)ctx;
     (void)p;
@@ -39,8 +38,9 @@ static void test_outcomes(void)
     T_STATUS(cat89_constraint_table(p, 2, vars, 1, allowed), CAT89_OK);
     allowed[0] = 0; /* The problem owns a copy. */
     T_STATUS(cat89_constraint_unequal(p, 0, 1), CAT89_OK);
-    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, &limit,
-                                    a, 2, &result), CAT89_OK);
+    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, &limit, a,
+                                    2, &result),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNKNOWN);
     T_EQ_UL(a[0], 99);
     T_EQ_UL(a[1], 99);
@@ -48,16 +48,18 @@ static void test_outcomes(void)
              CAT89_CALLBACK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNKNOWN);
     T_EQ_UL(a[0], 99);
-    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL,
-                                    a, 2, &result), CAT89_OK);
+    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL, a,
+                                    2, &result),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_SAT);
     T_EQ_UL(a[0], 1);
     T_EQ_UL(a[1], 2);
     T_STATUS(cat89_constraint_validate(p, a, 2, &valid), CAT89_OK);
     T_ASSERT(valid);
     T_STATUS(cat89_constraint_equal(p, 0, 1), CAT89_OK);
-    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL,
-                                    a, 2, &result), CAT89_OK);
+    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL, a,
+                                    2, &result),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNSAT);
     T_EQ_UL(a[0], 1);
     T_EQ_UL(a[1], 2);
@@ -76,12 +78,14 @@ static void test_empty_and_errors(void)
 
     T_STATUS(cat89_constraint_new(NULL, &p), CAT89_OK);
     T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL,
-                                    NULL, 0, &result), CAT89_OK);
+                                    NULL, 0, &result),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_SAT);
     T_STATUS(cat89_constraint_table(p, 0, NULL, 1, NULL), CAT89_OK);
     T_STATUS(cat89_constraint_table(p, 0, NULL, 0, NULL), CAT89_OK);
     T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL,
-                                    NULL, 0, &result), CAT89_OK);
+                                    NULL, 0, &result),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNSAT);
     cat89_constraint_release(p);
     p = NULL;
@@ -91,10 +95,12 @@ static void test_empty_and_errors(void)
     T_STATUS(cat89_constraint_table(p, 1, &var, 1, &value), CAT89_DOMAIN);
     T_EQ_UL(cat89_constraint_relation_count(p), 0);
     T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, &timeout,
-                                    &a, 1, &result), CAT89_NOT_SUPPORTED);
+                                    &a, 1, &result),
+             CAT89_NOT_SUPPORTED);
     T_ASSERT(result == CAT89_CONSTRAINT_UNKNOWN);
-    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL,
-                                    &a, 1, &result), CAT89_OK);
+    T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL, &a,
+                                    1, &result),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNSAT);
     T_EQ_UL(a, 99);
     cat89_constraint_release(p);
@@ -134,13 +140,15 @@ static void test_finite_tables(void)
         T_STATUS(cat89_constraint_variable(p, 2, &v), CAT89_OK);
         T_STATUS(cat89_constraint_variable(p, 2, &v), CAT89_OK);
         T_STATUS(cat89_constraint_table(p, 2, vars, n, tuples), CAT89_OK);
-        T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL,
-                                        NULL, a, 2, &result), CAT89_OK);
-        T_ASSERT(result == (mask == 0 ? CAT89_CONSTRAINT_UNSAT :
-                                        CAT89_CONSTRAINT_SAT));
+        T_STATUS(cat89_constraint_solve(p, cat89_solver_native_run, NULL, NULL,
+                                        a, 2, &result),
+                 CAT89_OK);
+        T_ASSERT(result ==
+                 (mask == 0 ? CAT89_CONSTRAINT_UNSAT : CAT89_CONSTRAINT_SAT));
 #ifdef CAT89_TEST_Z3
-        T_STATUS(cat89_constraint_solve(p, cat89_solver_z3_run, NULL,
-                                        NULL, b, 2, &z3), CAT89_OK);
+        T_STATUS(cat89_constraint_solve(p, cat89_solver_z3_run, NULL, NULL, b,
+                                        2, &z3),
+                 CAT89_OK);
         T_ASSERT(z3 == result);
         if (z3 == CAT89_CONSTRAINT_SAT)
         {

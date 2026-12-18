@@ -41,7 +41,8 @@ static void factorization(cat89_constraint_solver solver)
     T_STATUS(cat89_finset_mor(c, a, d, bm, 3, &bad), CAT89_OK);
 
     T_STATUS(cat89_finset_query_right(c, g, h, solver, NULL, NULL, NULL,
-                                      &result, &witness), CAT89_OK);
+                                      &result, &witness),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_SAT);
     T_STATUS(cat89_compose(c, g, witness, &composite), CAT89_OK);
     T_STATUS(cat89_mor_equal(eq, composite, h, &equal), CAT89_OK);
@@ -49,8 +50,9 @@ static void factorization(cat89_constraint_solver solver)
     cat89_mor_release(c, composite);
     cat89_mor_release(c, witness);
 
-    T_STATUS(cat89_finset_query_left(c, f, h, solver, NULL, NULL, NULL,
-                                     &result, &witness), CAT89_OK);
+    T_STATUS(cat89_finset_query_left(c, f, h, solver, NULL, NULL, NULL, &result,
+                                     &witness),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_SAT);
     T_STATUS(cat89_compose(c, witness, f, &composite), CAT89_OK);
     T_STATUS(cat89_mor_equal(eq, composite, h, &equal), CAT89_OK);
@@ -59,22 +61,26 @@ static void factorization(cat89_constraint_solver solver)
     cat89_mor_release(c, witness);
 
     T_STATUS(cat89_finset_query_left(c, f, bad, solver, NULL, NULL, NULL,
-                                     &result, &witness), CAT89_OK);
+                                     &result, &witness),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNSAT);
     T_ASSERT(witness == NULL);
 
     T_STATUS(cat89_finset_mor(c, zero, d, NULL, 0, &empty), CAT89_OK);
-    T_STATUS(cat89_finset_query_right(c, empty, h, solver, NULL, NULL,
-                                      NULL, &result, &witness), CAT89_OK);
+    T_STATUS(cat89_finset_query_right(c, empty, h, solver, NULL, NULL, NULL,
+                                      &result, &witness),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_UNSAT);
     T_ASSERT(witness == NULL);
-    T_STATUS(cat89_finset_query_right(c, empty, empty, solver, NULL, NULL,
-                                      NULL, &result, &witness), CAT89_OK);
+    T_STATUS(cat89_finset_query_right(c, empty, empty, solver, NULL, NULL, NULL,
+                                      &result, &witness),
+             CAT89_OK);
     T_ASSERT(result == CAT89_CONSTRAINT_SAT);
     cat89_mor_release(c, witness);
 
     T_STATUS(cat89_finset_query_right(c, g, f, solver, NULL, NULL, NULL,
-                                      &result, &witness), CAT89_DOMAIN);
+                                      &result, &witness),
+             CAT89_DOMAIN);
     T_ASSERT(result == CAT89_CONSTRAINT_UNKNOWN);
     T_ASSERT(witness == NULL);
     cat89_mor_release(c, empty);

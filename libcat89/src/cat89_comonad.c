@@ -31,7 +31,9 @@ static void destroy(cat89_comonad *v)
 }
 
 cat89_status cat89_comonad_new(cat89_functor *functor, cat89_nat *counit,
-    cat89_nat *comultiplication, const cat89_allocator *allocator, cat89_comonad **out)
+                               cat89_nat *comultiplication,
+                               const cat89_allocator *allocator,
+                               cat89_comonad **out)
 {
     cat89_category *c = cat89_functor_source(functor);
     cat89_comonad *v;
@@ -42,8 +44,8 @@ cat89_status cat89_comonad_new(cat89_functor *functor, cat89_nat *counit,
         return CAT89_INVALID;
     }
     *out = NULL;
-    if (c == NULL || !endofunctor(functor, c) ||
-        !endonat(counit, c) || !endonat(comultiplication, c))
+    if (c == NULL || !endofunctor(functor, c) || !endonat(counit, c) ||
+        !endonat(comultiplication, c))
     {
         return CAT89_INVALID;
     }
@@ -114,7 +116,7 @@ cat89_nat *cat89_comonad_comultiplication(const cat89_comonad *v)
 }
 
 cat89_status cat89_comonad_check(const cat89_comonad *v, const cat89_eq *eq,
-    const cat89_obj *obj, int *out)
+                                 const cat89_obj *obj, int *out)
 {
     cat89_category *c;
     const cat89_obj *t;

@@ -19,9 +19,9 @@ struct cat89_generator_iter
 };
 
 cat89_status cat89_generator_new(cat89_category *category,
-                                const cat89_generator_ops *ops, void *ctx,
-                                const cat89_allocator *allocator,
-                                cat89_generator **out)
+                                 const cat89_generator_ops *ops, void *ctx,
+                                 const cat89_allocator *allocator,
+                                 cat89_generator **out)
 {
     cat89_generator *g;
     cat89_status st;
@@ -84,8 +84,8 @@ cat89_category *cat89_generator_category(const cat89_generator *g)
 }
 
 cat89_status cat89_generator_iter_open(cat89_generator *g,
-                                      const cat89_obj *source,
-                                      cat89_generator_iter **out)
+                                       const cat89_obj *source,
+                                       cat89_generator_iter **out)
 {
     cat89_generator_iter *iter;
     cat89_status st;
@@ -149,7 +149,7 @@ static cat89_status validate(cat89_generator_iter *iter, cat89_mor *mor,
 }
 
 cat89_status cat89_generator_iter_next(cat89_generator_iter *iter,
-                                      cat89_mor **out_mor, int *out_done)
+                                       cat89_mor **out_mor, int *out_done)
 {
     cat89_mor *mor = NULL;
     int done = 0;

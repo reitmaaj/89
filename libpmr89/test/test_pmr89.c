@@ -6,16 +6,16 @@
 
 #define N(a) (sizeof(a) / sizeof((a)[0]))
 
-static const pmr89_term x[] = { -1 };
-static const pmr89_term y[] = { -2 };
-static const pmr89_term xx[] = { -1, -1 };
-static const pmr89_term a[] = { 0 };
-static const pmr89_term b[] = { 1 };
-static const pmr89_term aa[] = { 0, 0 };
-static const pmr89_term ab[] = { 0, 1 };
-static const pmr89_atom lhs[] = { { 1, 1, x }, { 1, 1, x } };
-static const pmr89_atom rhs[] = { { 2, 1, x } };
-static const pmr89_rule pair = { 1, lhs, N(lhs), rhs, N(rhs) };
+static const pmr89_term x[] = {-1};
+static const pmr89_term y[] = {-2};
+static const pmr89_term xx[] = {-1, -1};
+static const pmr89_term a[] = {0};
+static const pmr89_term b[] = {1};
+static const pmr89_term aa[] = {0, 0};
+static const pmr89_term ab[] = {0, 1};
+static const pmr89_atom lhs[] = {{1, 1, x}, {1, 1, x}};
+static const pmr89_atom rhs[] = {{2, 1, x}};
+static const pmr89_rule pair = {1, lhs, N(lhs), rhs, N(rhs)};
 
 struct visits
 {
@@ -60,13 +60,12 @@ static size_t count_fact(const pmr89_state *state, unsigned long pred,
 static void test_multiplicity(void)
 {
     static const pmr89_fact facts[] = {
-        { { 1, 1, a }, 1 }, { { 1, 1, a }, 1 }, { { 1, 1, b }, 1 }
-    };
-    static const pmr89_instance instance = { &pair, a };
+        {{1, 1, a}, 1}, {{1, 1, a}, 1}, {{1, 1, b}, 1}};
+    static const pmr89_instance instance = {&pair, a};
     pmr89_state *state;
     pmr89_state *next;
     pmr89_state *untouched;
-    struct visits v = { 0, 0, PMR89_OK };
+    struct visits v = {0, 0, PMR89_OK};
 
     assert(pmr89_state_new(facts, N(facts), &state) == PMR89_OK);
     assert(count_fact(state, 1, 0) == 2);
@@ -85,14 +84,13 @@ static void test_multiplicity(void)
 static void test_unification(void)
 {
     static const pmr89_fact facts[] = {
-        { { 3, 2, ab }, 1 }, { { 3, 2, aa }, 1 }, { { 4, 1, b }, 1 }
-    };
-    static const pmr89_atom pattern[] = { { 3, 2, xx } };
-    static const pmr89_atom mixed[] = { { 3, 2, xx }, { 4, 1, x } };
-    static const pmr89_rule repeat = { 1, pattern, 1, NULL, 0 };
-    static const pmr89_rule join = { 1, mixed, N(mixed), NULL, 0 };
+        {{3, 2, ab}, 1}, {{3, 2, aa}, 1}, {{4, 1, b}, 1}};
+    static const pmr89_atom pattern[] = {{3, 2, xx}};
+    static const pmr89_atom mixed[] = {{3, 2, xx}, {4, 1, x}};
+    static const pmr89_rule repeat = {1, pattern, 1, NULL, 0};
+    static const pmr89_rule join = {1, mixed, N(mixed), NULL, 0};
     pmr89_state *state;
-    struct visits v = { 0, 0, PMR89_OK };
+    struct visits v = {0, 0, PMR89_OK};
 
     assert(pmr89_state_new(facts, N(facts), &state) == PMR89_OK);
     assert(pmr89_match(state, &repeat, visit, &v) == PMR89_OK);
@@ -105,28 +103,21 @@ static void test_unification(void)
 
 static void test_parallel(void)
 {
-    static const pmr89_atom consume[] = { { 1, 1, x } };
-    static const pmr89_atom produce[] = { { 2, 1, x } };
-    static const pmr89_rule forward = { 1, consume, 1, produce, 1 };
-    static const pmr89_rule reverse = { 1, produce, 1, consume, 1 };
-    static const pmr89_fact facts[] = {
-        { { 1, 1, a }, 1 }, { { 1, 1, b }, 1 }
-    };
-    static const pmr89_instance compatible[] = {
-        { &forward, a }, { &forward, b }
-    };
-    static const pmr89_instance competing[] = {
-        { &forward, a }, { &forward, a }
-    };
-    static const pmr89_instance chained[] = {
-        { &forward, a }, { &reverse, a }
-    };
+    static const pmr89_atom consume[] = {{1, 1, x}};
+    static const pmr89_atom produce[] = {{2, 1, x}};
+    static const pmr89_rule forward = {1, consume, 1, produce, 1};
+    static const pmr89_rule reverse = {1, produce, 1, consume, 1};
+    static const pmr89_fact facts[] = {{{1, 1, a}, 1}, {{1, 1, b}, 1}};
+    static const pmr89_instance compatible[] = {{&forward, a}, {&forward, b}};
+    static const pmr89_instance competing[] = {{&forward, a}, {&forward, a}};
+    static const pmr89_instance chained[] = {{&forward, a}, {&reverse, a}};
     pmr89_state *state;
     pmr89_state *next;
 
     assert(pmr89_state_new(facts, N(facts), &state) == PMR89_OK);
     next = state;
-    assert(pmr89_apply(state, competing, N(competing), &next) == PMR89_CONFLICT);
+    assert(pmr89_apply(state, competing, N(competing), &next) ==
+           PMR89_CONFLICT);
     assert(next == state);
     assert(pmr89_apply(state, chained, N(chained), &next) == PMR89_CONFLICT);
     assert(next == state);
@@ -139,19 +130,19 @@ static void test_parallel(void)
 
 static void test_outcomes(void)
 {
-    static const pmr89_atom out[] = { { 1, 1, y } };
-    static const pmr89_rule invalid = { 2, lhs, N(lhs), out, 1 };
-    static const pmr89_atom nullary[] = { { 5, 0, NULL } };
-    static const pmr89_rule create = { 0, NULL, 0, nullary, 1 };
-    static const pmr89_instance instance = { &create, NULL };
-    static const pmr89_fact full[] = { { { 5, 0, NULL }, (size_t)-1 } };
-    static const pmr89_fact bad[] = { { { 5, 1, x }, 1 } };
-    static const pmr89_term min[] = { LONG_MIN };
-    static const pmr89_atom invalid_min[] = { { 1, 1, min } };
-    static const pmr89_rule min_rule = { 1, invalid_min, 1, NULL, 0 };
+    static const pmr89_atom out[] = {{1, 1, y}};
+    static const pmr89_rule invalid = {2, lhs, N(lhs), out, 1};
+    static const pmr89_atom nullary[] = {{5, 0, NULL}};
+    static const pmr89_rule create = {0, NULL, 0, nullary, 1};
+    static const pmr89_instance instance = {&create, NULL};
+    static const pmr89_fact full[] = {{{5, 0, NULL}, (size_t)-1}};
+    static const pmr89_fact bad[] = {{{5, 1, x}, 1}};
+    static const pmr89_term min[] = {LONG_MIN};
+    static const pmr89_atom invalid_min[] = {{1, 1, min}};
+    static const pmr89_rule min_rule = {1, invalid_min, 1, NULL, 0};
     pmr89_state *state;
     pmr89_state *next;
-    struct visits v = { 0, 0, PMR89_END };
+    struct visits v = {0, 0, PMR89_END};
     size_t n;
     const pmr89_fact *view;
 
@@ -200,9 +191,9 @@ static pmr89_status model_visit(void *context, const pmr89_instance *instance)
  * over two symbols, for every pair of multiplicities in [0,3]. */
 static void test_model(void)
 {
-    static const pmr89_atom demand[] = { { 1, 1, x }, { 1, 1, y } };
-    static const pmr89_rule rule = { 2, demand, 2, NULL, 0 };
-    pmr89_fact facts[] = { { { 1, 1, a }, 0 }, { { 1, 1, b }, 0 } };
+    static const pmr89_atom demand[] = {{1, 1, x}, {1, 1, y}};
+    static const pmr89_rule rule = {2, demand, 2, NULL, 0};
+    pmr89_fact facts[] = {{{1, 1, a}, 0}, {{1, 1, b}, 0}};
     pmr89_term binding[2];
     pmr89_instance instance;
     pmr89_state *state;
@@ -237,14 +228,18 @@ static void test_model(void)
                     if (enabled)
                     {
                         expected |= 1U << (unsigned int)(2 * u + v);
-                        assert(pmr89_apply(state, &instance, 1, &next) == PMR89_OK);
-                        assert(count_fact(next, 1, 0) == i - (u == 0) - (v == 0));
-                        assert(count_fact(next, 1, 1) == j - (u == 1) - (v == 1));
+                        assert(pmr89_apply(state, &instance, 1, &next) ==
+                               PMR89_OK);
+                        assert(count_fact(next, 1, 0) ==
+                               i - (u == 0) - (v == 0));
+                        assert(count_fact(next, 1, 1) ==
+                               j - (u == 1) - (v == 1));
                         pmr89_state_free(next);
                     }
                     else
                     {
-                        assert(pmr89_apply(state, &instance, 1, &next) == PMR89_CONFLICT);
+                        assert(pmr89_apply(state, &instance, 1, &next) ==
+                               PMR89_CONFLICT);
                         assert(next == state);
                     }
                 }

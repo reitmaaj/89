@@ -14,10 +14,10 @@ struct preset
     size_t destinations;
 };
 
-static const struct preset presets[] = {
-    {"small", 8, 16, 4}, {"medium", 16, 64, 8},
-    {"large", 32, 256, 16}, {"stress", 64, 1024, 32}
-};
+static const struct preset presets[] = {{"small", 8, 16, 4},
+                                        {"medium", 16, 64, 8},
+                                        {"large", 32, 256, 16},
+                                        {"stress", 64, 1024, 32}};
 
 static unsigned long number(const char *text, unsigned long maximum)
 {
@@ -25,8 +25,9 @@ static unsigned long number(const char *text, unsigned long maximum)
     unsigned long value;
     errno = 0;
     value = strtoul(text, &end, 10);
-    transport_require(text[0] >= '0' && text[0] <= '9' && *end == '\0'
-                      && errno == 0 && value <= maximum, "invalid number");
+    transport_require(text[0] >= '0' && text[0] <= '9' && *end == '\0' &&
+                          errno == 0 && value <= maximum,
+                      "invalid number");
     return value;
 }
 
@@ -46,8 +47,9 @@ static const struct preset *preset(const char *name)
 
 static double elapsed(clock_t start, clock_t finish)
 {
-    transport_require(start != (clock_t)-1 && finish != (clock_t)-1
-                      && finish >= start, "CPU timer failed or wrapped");
+    transport_require(start != (clock_t)-1 && finish != (clock_t)-1 &&
+                          finish >= start,
+                      "CPU timer failed or wrapped");
     return ((double)finish - (double)start) / (double)CLOCKS_PER_SEC;
 }
 
@@ -64,14 +66,16 @@ int main(int argc, char **argv)
     clock_t start, ready, end;
     int verify, native, indexed, family;
     transport_require(argc == 5,
-                      "usage: transport categorical|indexed|family|reference|verify|verify-indexed|verify-family SIZE EPOCHS SEED");
+                      "usage: transport "
+                      "categorical|indexed|family|reference|verify|verify-"
+                      "indexed|verify-family SIZE EPOCHS SEED");
     verify = strcmp(argv[1], "verify") == 0 ||
              strcmp(argv[1], "verify-indexed") == 0 ||
              strcmp(argv[1], "verify-family") == 0;
     indexed = strcmp(argv[1], "indexed") == 0 ||
               strcmp(argv[1], "verify-indexed") == 0;
-    family = strcmp(argv[1], "family") == 0 ||
-             strcmp(argv[1], "verify-family") == 0;
+    family =
+        strcmp(argv[1], "family") == 0 || strcmp(argv[1], "verify-family") == 0;
     native = strcmp(argv[1], "categorical") == 0 || indexed || family;
     transport_require(verify || native || strcmp(argv[1], "reference") == 0,
                       "unknown mode");

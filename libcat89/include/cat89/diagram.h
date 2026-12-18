@@ -11,10 +11,11 @@
 #include <cat89/functor.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-typedef cat89_functor cat89_diagram;
+    typedef cat89_functor cat89_diagram;
 
 #define cat89_diagram_source cat89_functor_source
 #define cat89_diagram_target cat89_functor_target

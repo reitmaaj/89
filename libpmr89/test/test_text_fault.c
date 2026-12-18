@@ -20,10 +20,7 @@ static int fail(void)
     return fault != 0 && allocation == fault;
 }
 
-void *__wrap_malloc(size_t size)
-{
-    return fail() ? NULL : __real_malloc(size);
-}
+void *__wrap_malloc(size_t size) { return fail() ? NULL : __real_malloc(size); }
 
 void *__wrap_realloc(void *ptr, size_t size)
 {
@@ -40,7 +37,7 @@ static pmr89_status parse(pmr89_text_symbols *symbols, const char *s,
 int main(void)
 {
     static const char source[] = "p(\"a\\u0000\",-123). p(\"a\\u0000\",-123). "
-        "p(X,Y), p(X,Y) -> q(Y,X). -> r().";
+                                 "p(X,Y), p(X,Y) -> q(Y,X). -> r().";
     pmr89_text_symbols *symbols;
     pmr89_text_document *doc;
     pmr89_text_document *sentinel;
@@ -75,7 +72,8 @@ int main(void)
         assert(st < 0 && doc == sentinel);
         assert(parse(symbols, "fresh(1).", &doc) == PMR89_OK);
         facts = pmr89_state_facts(pmr89_text_document_state(doc), &n);
-        assert(n == 1 && facts[0].atom.predicate == 1 && facts[0].atom.terms[0] == 1);
+        assert(n == 1 && facts[0].atom.predicate == 1 &&
+               facts[0].atom.terms[0] == 1);
         pmr89_text_document_free(doc);
         pmr89_text_document_free(sentinel);
         pmr89_text_symbols_free(symbols);

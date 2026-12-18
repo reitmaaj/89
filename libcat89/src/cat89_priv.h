@@ -48,9 +48,9 @@ void cat89_priv_free(const cat89_allocator *allocator, void *ptr);
 void *cat89_priv_category_ctx(const cat89_category *category);
 
 /* Backend-private typed context lookup; no foreign context is inspected. */
-void *cat89_priv_category_ctx_for(
-    const cat89_category *category,
-    cat89_status (*dom)(void *, const cat89_mor *, const cat89_obj **));
+void *cat89_priv_category_ctx_for(const cat89_category *category,
+                                  cat89_status (*dom)(void *, const cat89_mor *,
+                                                      const cat89_obj **));
 
 int cat89_priv_product_is_square(const cat89_category *product,
                                  const cat89_category *category);

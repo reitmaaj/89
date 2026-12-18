@@ -1,8 +1,8 @@
 #include <cat89/extension.h>
-#include <limits.h>
-#include <string.h>
 #include <cat89/finset.h>
 #include <cat89/product.h>
+#include <limits.h>
+#include <string.h>
 
 struct tensor_ctx
 {
@@ -44,8 +44,8 @@ static cat89_status map_obj(void *ctx, const cat89_obj *obj,
                       cat89_product_right_obj(t->product, obj), out);
 }
 
-static cat89_status size_at(cat89_category *c, const cat89_mor *mor,
-                            int source, size_t *out)
+static cat89_status size_at(cat89_category *c, const cat89_mor *mor, int source,
+                            size_t *out)
 {
     const cat89_obj *obj;
     cat89_status st;
@@ -58,8 +58,7 @@ static cat89_status size_at(cat89_category *c, const cat89_mor *mor,
     return cat89_finset_cardinality(c, obj, out);
 }
 
-static cat89_status map_alloc(const cat89_allocator *a, size_t n,
-                              size_t **out)
+static cat89_status map_alloc(const cat89_allocator *a, size_t n, size_t **out)
 {
     size_t bytes;
     cat89_status st;
@@ -222,8 +221,8 @@ static cat89_status swap(void *ctx, const cat89_obj *a, const cat89_obj *b,
 static const cat89_symmetric_ops symmetry_ops = {swap, NULL};
 
 cat89_status cat89_finset_cartesian_new(cat89_category *category,
-                                       const cat89_allocator *allocator,
-                                       cat89_symmetric **out)
+                                        const cat89_allocator *allocator,
+                                        cat89_symmetric **out)
 {
     cat89_category *product = NULL;
     cat89_functor *tensor = NULL;

@@ -1,5 +1,5 @@
-#include <cat89/graph.h>
 #include <cat89/extension.h>
+#include <cat89/graph.h>
 #include <float.h>
 #include <string.h>
 
@@ -49,8 +49,9 @@ void cat89_graph_release(cat89_graph *graph)
 }
 
 static cat89_status graph_index(size_t vertices, size_t edges,
-    const indexed_edge *arc, const cat89_allocator *allocator,
-    cat89_graph **out)
+                                const indexed_edge *arc,
+                                const cat89_allocator *allocator,
+                                cat89_graph **out)
 {
     cat89_graph *graph;
     size_t n, i;
@@ -68,8 +69,8 @@ static cat89_status graph_index(size_t vertices, size_t edges,
     graph = cat89_extension_alloc(allocator, sizeof(*graph));
     if (graph == NULL)
         return CAT89_NOMEM;
-    graph->allocator = *(allocator != NULL ? allocator :
-                         cat89_allocator_default());
+    graph->allocator =
+        *(allocator != NULL ? allocator : cat89_allocator_default());
     graph->vertices = vertices;
     graph->offset = NULL;
     graph->arcs = NULL;
@@ -78,8 +79,7 @@ static cat89_status graph_index(size_t vertices, size_t edges,
     if (status != CAT89_OK)
         goto fail;
     graph->offset = ptr;
-    status = array_new(&graph->allocator, edges, sizeof(cat89_graph_arc),
-                       &ptr);
+    status = array_new(&graph->allocator, edges, sizeof(cat89_graph_arc), &ptr);
     if (status != CAT89_OK)
         goto fail;
     graph->arcs = ptr;
@@ -108,8 +108,9 @@ fail:
 }
 
 cat89_status cat89_graph_new(size_t vertices, size_t edges,
-    const cat89_graph_edge_spec *arc, const cat89_allocator *allocator,
-    cat89_graph **out)
+                             const cat89_graph_edge_spec *arc,
+                             const cat89_allocator *allocator,
+                             cat89_graph **out)
 {
     indexed_edge *indexed;
     size_t i;
@@ -137,7 +138,7 @@ cat89_status cat89_graph_new(size_t vertices, size_t edges,
 }
 
 static cat89_status graph_successors(void *ctx, size_t source,
-    cat89_graph_emit emit, void *emit_ctx)
+                                     cat89_graph_emit emit, void *emit_ctx)
 {
     const cat89_graph *graph = ctx;
     size_t i;
@@ -154,7 +155,7 @@ static cat89_status graph_successors(void *ctx, size_t source,
 }
 
 cat89_status cat89_graph_view_get(const cat89_graph *graph,
-    cat89_graph_view *out)
+                                  cat89_graph_view *out)
 {
     if (graph == NULL || out == NULL)
         return CAT89_INVALID;
@@ -183,8 +184,8 @@ static cat89_status transform_emit(void *ctx, const cat89_graph_arc *arc)
         return CAT89_INVALID;
     modified = *arc;
     keep = 1;
-    status = t->transform->apply(t->transform->ctx, t->source, arc,
-                                &keep, &modified.cost);
+    status = t->transform->apply(t->transform->ctx, t->source, arc, &keep,
+                                 &modified.cost);
     if (status != CAT89_OK || !keep)
         return status;
     if (!finite_cost(modified.cost))
@@ -193,7 +194,7 @@ static cat89_status transform_emit(void *ctx, const cat89_graph_arc *arc)
 }
 
 static cat89_status transform_successors(void *ctx, size_t source,
-    cat89_graph_emit emit, void *emit_ctx)
+                                         cat89_graph_emit emit, void *emit_ctx)
 {
     cat89_graph_transform *transform = ctx;
     transform_ctx t;
@@ -206,7 +207,7 @@ static cat89_status transform_successors(void *ctx, size_t source,
 }
 
 cat89_status cat89_graph_transform_view(cat89_graph_transform *transform,
-    cat89_graph_view *out)
+                                        cat89_graph_view *out)
 {
     if (transform == NULL || out == NULL || transform->apply == NULL ||
         transform->base.successors == NULL)
@@ -238,7 +239,8 @@ static cat89_status reverse_emit(void *ctx, const cat89_graph_arc *arc)
 }
 
 cat89_status cat89_graph_reverse(const cat89_graph_view *view,
-    const cat89_allocator *allocator, cat89_graph **out)
+                                 const cat89_allocator *allocator,
+                                 cat89_graph **out)
 {
     reverse_ctx r;
     cat89_status status;
@@ -260,14 +262,15 @@ cat89_status cat89_graph_reverse(const cat89_graph_view *view,
             break;
     }
     if (status == CAT89_OK)
-        status = graph_index(r.vertices, r.edges.len, r.edges.data,
-                             allocator, out);
+        status =
+            graph_index(r.vertices, r.edges.len, r.edges.data, allocator, out);
     cat89_extension_vec_free(&r.edges, allocator);
     return status;
 }
 
 cat89_status cat89_graph_result_new(size_t records, size_t steps,
-    const cat89_allocator *allocator, cat89_graph_result **out)
+                                    const cat89_allocator *allocator,
+                                    cat89_graph_result **out)
 {
     cat89_graph_result *result;
     void *ptr;
@@ -279,15 +282,14 @@ cat89_status cat89_graph_result_new(size_t records, size_t steps,
     if (result == NULL)
         return CAT89_NOMEM;
     memset(result, 0, sizeof(*result));
-    result->allocator = *(allocator != NULL ? allocator :
-                          cat89_allocator_default());
-    status = array_new(&result->allocator, records, sizeof(*result->records),
-                       &ptr);
+    result->allocator =
+        *(allocator != NULL ? allocator : cat89_allocator_default());
+    status =
+        array_new(&result->allocator, records, sizeof(*result->records), &ptr);
     if (status != CAT89_OK)
         goto fail;
     result->records = ptr;
-    status = array_new(&result->allocator, steps, sizeof(*result->path),
-                       &ptr);
+    status = array_new(&result->allocator, steps, sizeof(*result->path), &ptr);
     if (status != CAT89_OK)
         goto fail;
     result->path = ptr;
@@ -312,7 +314,8 @@ void cat89_graph_result_release(cat89_graph_result *result)
 }
 
 cat89_status cat89_graph_analysis_result_new(size_t count,
-    const cat89_allocator *allocator, cat89_graph_analysis_result **out)
+                                             const cat89_allocator *allocator,
+                                             cat89_graph_analysis_result **out)
 {
     cat89_graph_analysis_result *result;
     void *ptr;
@@ -324,8 +327,8 @@ cat89_status cat89_graph_analysis_result_new(size_t count,
     if (result == NULL)
         return CAT89_NOMEM;
     memset(result, 0, sizeof(*result));
-    result->allocator = *(allocator != NULL ? allocator :
-                          cat89_allocator_default());
+    result->allocator =
+        *(allocator != NULL ? allocator : cat89_allocator_default());
     status = array_new(&result->allocator, count, sizeof(size_t), &ptr);
     if (status != CAT89_OK)
     {

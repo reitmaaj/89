@@ -1,6 +1,6 @@
-#include <cat89/rewriting.h>
 #include <cat89/acset.h>
 #include <cat89/extension.h>
+#include <cat89/rewriting.h>
 #include <stdlib.h>
 
 #define ABSENT ((size_t)-1)
@@ -65,8 +65,7 @@ static cat89_status array(const struct rewrite *w, size_t n, size_t **out)
     return *out == NULL ? CAT89_NOMEM : CAT89_OK;
 }
 
-void cat89_rewriting_result_clear(cat89_category *c,
-                                  cat89_rewriting_result *r)
+void cat89_rewriting_result_clear(cat89_category *c, cat89_rewriting_result *r)
 {
     static const cat89_rewriting_result empty = {0};
 
@@ -130,9 +129,8 @@ static cat89_status endpoints(struct rewrite *w)
     {
         st = cat89_cod(w->category, w->match, &w->g);
     }
-    if (st == CAT89_OK &&
-        (!cat89_obj_same(w->category, w->k, k) ||
-         !cat89_obj_same(w->category, w->l, l)))
+    if (st == CAT89_OK && (!cat89_obj_same(w->category, w->k, k) ||
+                           !cat89_obj_same(w->category, w->l, l)))
     {
         return CAT89_DOMAIN;
     }
@@ -140,7 +138,8 @@ static cat89_status endpoints(struct rewrite *w)
 }
 
 static cat89_status inverse(const struct rewrite *w, cat89_mor *mor,
-    size_t sort, size_t source, size_t target, size_t **out)
+                            size_t sort, size_t source, size_t target,
+                            size_t **out)
 {
     size_t i;
     size_t j;
@@ -330,7 +329,8 @@ static cat89_status prepare(struct rewrite *w)
 }
 
 static cat89_status column(struct rewrite *w, size_t edge,
-    const cat89_presentation_edge *e, int result, cat89_extension_vec *cols)
+                           const cat89_presentation_edge *e, int result,
+                           cat89_extension_vec *cols)
 {
     const struct sort *a = &w->sorts[e->source];
     const struct sort *b = &w->sorts[e->target];
@@ -383,7 +383,7 @@ static cat89_status column(struct rewrite *w, size_t edge,
 }
 
 static cat89_status instance(struct rewrite *w, int result,
-                              const cat89_obj **out)
+                             const cat89_obj **out)
 {
     size_t *sizes = NULL;
     size_t i;
@@ -408,8 +408,8 @@ static cat89_status instance(struct rewrite *w, int result,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_acset_obj(w->category, sizes, w->count, cols.data,
-                              cols.len, out);
+        st = cat89_acset_obj(w->category, sizes, w->count, cols.data, cols.len,
+                             out);
     }
     cat89_extension_vec_free(&cols, w->allocator);
     drop(w, sizes);
@@ -425,7 +425,7 @@ enum mapping
 };
 
 static cat89_status append_map(struct rewrite *w, const struct sort *s,
-    enum mapping which, cat89_extension_vec *map)
+                               enum mapping which, cat89_extension_vec *map)
 {
     const size_t *values;
     size_t count;
@@ -435,22 +435,22 @@ static cat89_status append_map(struct rewrite *w, const struct sort *s,
 
     switch (which)
     {
-        case K_TO_D:
-            values = s->k_to_d;
-            count = s->k;
-            break;
-        case D_TO_G:
-            values = s->d_to_g;
-            count = s->d;
-            break;
-        case D_TO_H:
-            values = NULL;
-            count = s->d;
-            break;
-        default:
-            values = s->r_to_h;
-            count = s->r;
-            break;
+    case K_TO_D:
+        values = s->k_to_d;
+        count = s->k;
+        break;
+    case D_TO_G:
+        values = s->d_to_g;
+        count = s->d;
+        break;
+    case D_TO_H:
+        values = NULL;
+        count = s->d;
+        break;
+    default:
+        values = s->r_to_h;
+        count = s->r;
+        break;
     }
     for (i = 0; i < count; ++i)
     {
@@ -465,7 +465,8 @@ static cat89_status append_map(struct rewrite *w, const struct sort *s,
 }
 
 static cat89_status arrow(struct rewrite *w, enum mapping which,
-    const cat89_obj *source, const cat89_obj *target, cat89_mor **out)
+                          const cat89_obj *source, const cat89_obj *target,
+                          cat89_mor **out)
 {
     cat89_extension_vec map;
     size_t i;
@@ -478,8 +479,8 @@ static cat89_status arrow(struct rewrite *w, enum mapping which,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_acset_mor(w->category, source, target, map.data,
-                              map.len, out);
+        st = cat89_acset_mor(w->category, source, target, map.data, map.len,
+                             out);
     }
     cat89_extension_vec_free(&map, w->allocator);
     return st;
@@ -513,9 +514,10 @@ static cat89_status build(struct rewrite *w, cat89_rewriting_result *r)
     return st;
 }
 
-cat89_status cat89_rewriting_dpo(cat89_category *category,
-    cat89_mor *left, cat89_mor *right, cat89_mor *match,
-    const cat89_allocator *allocator, cat89_rewriting_result *out)
+cat89_status cat89_rewriting_dpo(cat89_category *category, cat89_mor *left,
+                                 cat89_mor *right, cat89_mor *match,
+                                 const cat89_allocator *allocator,
+                                 cat89_rewriting_result *out)
 {
     struct rewrite w = {0};
     static const cat89_rewriting_result empty = {0};
@@ -572,8 +574,7 @@ static cat89_status check_dangling(const struct rewrite *w)
         b = &w->sorts[e.target];
         for (j = 0; j < a->d; ++j)
         {
-            s = cat89_acset_apply(w->category, w->g, i, a->d_to_g[j],
-                &target);
+            s = cat89_acset_apply(w->category, w->g, i, a->d_to_g[j], &target);
             if (s != CAT89_OK)
             {
                 return s;
@@ -587,8 +588,10 @@ static cat89_status check_dangling(const struct rewrite *w)
     return CAT89_OK;
 }
 
-static cat89_status candidate_prepare(struct rewrite *w, cat89_category *c,
-    const cat89_rewriting_candidate *candidate, const cat89_allocator *a)
+static cat89_status
+candidate_prepare(struct rewrite *w, cat89_category *c,
+                  const cat89_rewriting_candidate *candidate,
+                  const cat89_allocator *a)
 {
     cat89_status s;
     if (!candidate || (a && (!a->alloc || !a->realloc || !a->free)))
@@ -610,7 +613,8 @@ static cat89_status candidate_prepare(struct rewrite *w, cat89_category *c,
 }
 
 cat89_status cat89_rewriting_check(cat89_category *c,
-    const cat89_rewriting_candidate *candidate, const cat89_allocator *a)
+                                   const cat89_rewriting_candidate *candidate,
+                                   const cat89_allocator *a)
 {
     struct rewrite w = {0};
     cat89_status s = candidate_prepare(&w, c, candidate, a);
@@ -640,9 +644,11 @@ static int independent(const struct rewrite *a, const struct rewrite *b)
     return 1;
 }
 
-cat89_status cat89_rewriting_parallel_independent(cat89_category *c,
-    const cat89_rewriting_candidate *a, const cat89_rewriting_candidate *b,
-    const cat89_allocator *allocator, int *out)
+cat89_status
+cat89_rewriting_parallel_independent(cat89_category *c,
+                                     const cat89_rewriting_candidate *a,
+                                     const cat89_rewriting_candidate *b,
+                                     const cat89_allocator *allocator, int *out)
 {
     struct rewrite x = {0};
     struct rewrite y = {0};
@@ -688,7 +694,7 @@ struct footprint
 };
 
 static cat89_status footprint_add(const struct rewrite *w, size_t candidate,
-    cat89_extension_vec *uses)
+                                  cat89_extension_vec *uses)
 {
     size_t i;
     size_t j;
@@ -718,9 +724,11 @@ static cat89_status footprint_add(const struct rewrite *w, size_t candidate,
     return CAT89_OK;
 }
 
-static cat89_status collect_footprints(cat89_category *c,
-    const cat89_obj *host, size_t n, const cat89_rewriting_candidate *cand,
-    const cat89_allocator *a, cat89_extension_vec *uses)
+static cat89_status collect_footprints(cat89_category *c, const cat89_obj *host,
+                                       size_t n,
+                                       const cat89_rewriting_candidate *cand,
+                                       const cat89_allocator *a,
+                                       cat89_extension_vec *uses)
 {
     size_t i;
     cat89_status s;
@@ -779,7 +787,7 @@ static void index_footprints(struct footprint *u, size_t n, size_t *head)
     {
         end = first + 1;
         while (end < n && u[end].sort == u[first].sort &&
-            u[end].element == u[first].element)
+               u[end].element == u[first].element)
         {
             ++end;
         }
@@ -804,8 +812,9 @@ static void index_footprints(struct footprint *u, size_t n, size_t *head)
 }
 
 static cat89_status emit_conflicts(const struct footprint *u, size_t n,
-    const size_t *head, size_t *seen, cat89_rewriting_conflict_visit visit,
-    void *ctx)
+                                   const size_t *head, size_t *seen,
+                                   cat89_rewriting_conflict_visit visit,
+                                   void *ctx)
 {
     size_t i;
     size_t k;
@@ -835,8 +844,8 @@ static cat89_status emit_conflicts(const struct footprint *u, size_t n,
 }
 
 static cat89_status visit_index(cat89_extension_vec *uses, size_t n,
-    cat89_rewriting_conflict_visit visit, void *ctx,
-    const cat89_allocator *a)
+                                cat89_rewriting_conflict_visit visit, void *ctx,
+                                const cat89_allocator *a)
 {
     struct footprint *u = uses->data;
     size_t *head = NULL;
@@ -875,17 +884,19 @@ static cat89_status visit_index(cat89_extension_vec *uses, size_t n,
     return s;
 }
 
-cat89_status cat89_rewriting_conflicts(cat89_category *c,
-    const cat89_obj *host, size_t count,
-    const cat89_rewriting_candidate *candidates,
-    cat89_rewriting_conflict_visit visit, void *ctx,
-    const cat89_allocator *allocator)
+cat89_status
+cat89_rewriting_conflicts(cat89_category *c, const cat89_obj *host,
+                          size_t count,
+                          const cat89_rewriting_candidate *candidates,
+                          cat89_rewriting_conflict_visit visit, void *ctx,
+                          const cat89_allocator *allocator)
 {
     cat89_extension_vec uses;
     cat89_status s;
     if (!cat89_acset_schema(c) || (host && !cat89_owns_obj(c, host)) ||
         (count && !candidates) || !visit ||
-        (allocator && (!allocator->alloc || !allocator->realloc || !allocator->free)))
+        (allocator &&
+         (!allocator->alloc || !allocator->realloc || !allocator->free)))
     {
         return CAT89_INVALID;
     }

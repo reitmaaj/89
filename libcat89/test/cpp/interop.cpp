@@ -1,7 +1,7 @@
 /* C++98/C++23 client: link both the core and a dependency-free extension,
  * and exercise allocation callbacks invoked by C code. */
-#include <cat89/finset.h>
 #include <cat89.h>
+#include <cat89/finset.h>
 #include <cstdlib>
 
 struct allocation_state
@@ -47,7 +47,8 @@ extern "C"
 int main()
 {
     allocation_state state = {0, 0};
-    cat89_allocator allocator = {&state, client_alloc, client_realloc, client_free};
+    cat89_allocator allocator = {&state, client_alloc, client_realloc,
+                                 client_free};
     cat89_category *category = 0;
     cat89_eq *eq = 0;
     const cat89_obj *object = 0;

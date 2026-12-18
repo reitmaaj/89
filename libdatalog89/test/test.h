@@ -11,7 +11,7 @@ extern int datalog89_test_failures;
         if (!(expr))                                                           \
         {                                                                      \
             fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #expr);    \
-            datalog89_test_failures = datalog89_test_failures + 1;                       \
+            datalog89_test_failures = datalog89_test_failures + 1;             \
         }                                                                      \
     } while (0)
 
@@ -23,7 +23,7 @@ extern int datalog89_test_failures;
         {                                                                      \
             fprintf(stderr, "FAIL %s:%d: %s => %d (expected %d)\n", __FILE__,  \
                     __LINE__, #expr, t_status_, (expected));                   \
-            datalog89_test_failures = datalog89_test_failures + 1;                       \
+            datalog89_test_failures = datalog89_test_failures + 1;             \
         }                                                                      \
     } while (0)
 
@@ -37,7 +37,7 @@ extern int datalog89_test_failures;
             fprintf(stderr, "FAIL %s:%d: %s==%s (%lu != %lu)\n", __FILE__,     \
                     __LINE__, #a, #b, (unsigned long)t_a_,                     \
                     (unsigned long)t_b_);                                      \
-            datalog89_test_failures = datalog89_test_failures + 1;                       \
+            datalog89_test_failures = datalog89_test_failures + 1;             \
         }                                                                      \
     } while (0)
 

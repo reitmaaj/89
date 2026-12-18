@@ -1,5 +1,5 @@
-#include <cat89/ordinal_query.h>
 #include <cat89/extension.h>
+#include <cat89/ordinal_query.h>
 
 #include <string.h>
 
@@ -44,10 +44,10 @@ static int flags_valid(const size_t *flags, size_t n)
     return 1;
 }
 
-cat89_status cat89_query_rows(
-    const size_t *domains, size_t width, const size_t *fixed_mask,
-    const size_t *fixed, size_t limit, size_t *out, size_t capacity,
-    size_t *count)
+cat89_status cat89_query_rows(const size_t *domains, size_t width,
+                              const size_t *fixed_mask, const size_t *fixed,
+                              size_t limit, size_t *out, size_t capacity,
+                              size_t *count)
 {
     size_t i;
     size_t r;
@@ -135,9 +135,10 @@ cat89_status cat89_query_rows(
     return CAT89_OK;
 }
 
-cat89_status cat89_query_choose(
-    const size_t *domains, size_t width, const size_t *masks, size_t terms,
-    const size_t *remaining, const size_t *bound, size_t *choice)
+cat89_status cat89_query_choose(const size_t *domains, size_t width,
+                                const size_t *masks, size_t terms,
+                                const size_t *remaining, const size_t *bound,
+                                size_t *choice)
 {
     size_t i;
     size_t j;
@@ -173,8 +174,8 @@ cat89_status cat89_query_choose(
         {
             if (masks[i * width + j] != 0 && bound[j] == 0)
             {
-                if (cat89_extension_size_mul(cost, domains[j], &cost)
-                    != CAT89_OK)
+                if (cat89_extension_size_mul(cost, domains[j], &cost) !=
+                    CAT89_OK)
                 {
                     cost = (size_t)-1;
                 }
@@ -243,9 +244,10 @@ void cat89_query_index_release(cat89_query_index *index)
     }
 }
 
-cat89_status cat89_query_index_new(
-    const size_t *keys, size_t rows, size_t width, const size_t *enabled,
-    const cat89_allocator *allocator, cat89_query_index **out)
+cat89_status cat89_query_index_new(const size_t *keys, size_t rows,
+                                   size_t width, const size_t *enabled,
+                                   const cat89_allocator *allocator,
+                                   cat89_query_index **out)
 {
     cat89_query_index *index;
     size_t bytes;
@@ -351,9 +353,9 @@ cat89_status cat89_query_index_new(
     return CAT89_OK;
 }
 
-cat89_status cat89_query_probe(
-    const cat89_query_index *index, const size_t *keys, size_t rows,
-    const size_t *enabled, size_t *heads)
+cat89_status cat89_query_probe(const cat89_query_index *index,
+                               const size_t *keys, size_t rows,
+                               const size_t *enabled, size_t *heads)
 {
     size_t bytes;
     size_t i;
@@ -377,17 +379,17 @@ cat89_status cat89_query_probe(
         heads[i] = index->rows;
         if (enabled == NULL || enabled[i] != 0)
         {
-            heads[i] = index->slots[slot_for(index,
-                         key_at(keys, index->width, i))];
+            heads[i] =
+                index->slots[slot_for(index, key_at(keys, index->width, i))];
         }
     }
     return CAT89_OK;
 }
 
-cat89_status cat89_query_distinct(
-    const size_t *keys, size_t rows, size_t width,
-    const cat89_allocator *allocator, size_t *representatives,
-    size_t *owners, size_t *unique_count)
+cat89_status cat89_query_distinct(const size_t *keys, size_t rows, size_t width,
+                                  const cat89_allocator *allocator,
+                                  size_t *representatives, size_t *owners,
+                                  size_t *unique_count)
 {
     cat89_query_index *index = NULL;
     size_t i;
@@ -424,10 +426,10 @@ cat89_status cat89_query_distinct(
     return CAT89_OK;
 }
 
-cat89_status cat89_query_pairs(
-    const cat89_query_index *index, const size_t *heads, size_t rows,
-    size_t *row, size_t *next, size_t limit, size_t *owners,
-    size_t *witnesses, size_t *count)
+cat89_status cat89_query_pairs(const cat89_query_index *index,
+                               const size_t *heads, size_t rows, size_t *row,
+                               size_t *next, size_t limit, size_t *owners,
+                               size_t *witnesses, size_t *count)
 {
     size_t r;
     size_t w;
@@ -435,8 +437,8 @@ cat89_status cat89_query_pairs(
 
     if (index == NULL || row == NULL || next == NULL || count == NULL ||
         limit == 0 || owners == NULL || witnesses == NULL ||
-        (rows != 0 && heads == NULL) || *row > rows ||
-        *next > index->rows || (*row == rows && *next != 0))
+        (rows != 0 && heads == NULL) || *row > rows || *next > index->rows ||
+        (*row == rows && *next != 0))
     {
         return CAT89_INVALID;
     }

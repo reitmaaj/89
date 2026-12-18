@@ -1,9 +1,9 @@
-#include <cat89/polyrel.h>
-#include <cat89/networkopt.h>
-#include <cat89/rewrite_opt.h>
 #include <cat89/acset.h>
-#include <test.h>
+#include <cat89/networkopt.h>
+#include <cat89/polyrel.h>
+#include <cat89/rewrite_opt.h>
 #include <stdlib.h>
+#include <test.h>
 
 int cat89_test_failures = 0;
 
@@ -78,9 +78,8 @@ static cat89_status affine(const cat89_allocator *a, cat89_openopt **out)
 {
     const size_t cols[2] = {0, 1};
     const double vals[2] = {2.0, -1.0};
-    cat89_polyrel_affine_row rows[2] = {
-        {2, NULL, NULL, 3.0}, {0, NULL, NULL, 1.0}
-    };
+    cat89_polyrel_affine_row rows[2] = {{2, NULL, NULL, 3.0},
+                                        {0, NULL, NULL, 1.0}};
     rows[0].columns = cols;
     rows[0].values = vals;
     return cat89_polyrel_affine(2, 2, rows, a, out);
@@ -107,8 +106,9 @@ static void affine_allocation_sweep(void)
         {
             T_EQ_UL(cat89_openopt_input_count(r), 2);
             T_EQ_UL(cat89_openopt_output_count(r), 2);
-            T_STATUS(cat89_opt_validate(cat89_openopt_problem(r), witness,
-                4, 0.0, &valid, &obj), CAT89_OK);
+            T_STATUS(cat89_opt_validate(cat89_openopt_problem(r), witness, 4,
+                                        0.0, &valid, &obj),
+                     CAT89_OK);
             T_ASSERT(valid && obj == 0.0);
         }
         else
@@ -152,8 +152,9 @@ static void composition_allocation_sweep(void)
         if (s == CAT89_OK)
         {
             T_EQ_UL(cat89_openopt_output_count(q), 2);
-            T_STATUS(cat89_opt_validate(cat89_openopt_problem(q), witness,
-                8, 0.0, &valid, &obj), CAT89_OK);
+            T_STATUS(cat89_opt_validate(cat89_openopt_problem(q), witness, 8,
+                                        0.0, &valid, &obj),
+                     CAT89_OK);
             T_ASSERT(valid);
         }
         else
@@ -201,7 +202,7 @@ static void membership_allocation_sweep(void)
         {
             T_EQ_UL(cat89_opt_row_count(p), 6);
             T_STATUS(cat89_opt_validate(p, witness, 4, 0.0, &valid, &obj),
-                CAT89_OK);
+                     CAT89_OK);
             T_ASSERT(valid);
         }
         else
@@ -223,8 +224,7 @@ static void membership_allocation_sweep(void)
 static void assignment_allocation_sweep(void)
 {
     const cat89_networkopt_choice choice[4] = {
-        {0, 0, 1.0}, {0, 1, 2.0}, {1, 0, 3.0}, {1, 1, 4.0}
-    };
+        {0, 0, 1.0}, {0, 1, 2.0}, {1, 0, 3.0}, {1, 1, 4.0}};
     size_t i;
     for (i = 1; i < 256; ++i)
     {
@@ -243,8 +243,7 @@ static void assignment_allocation_sweep(void)
         if (s == CAT89_OK)
         {
             T_EQ_UL(cat89_opt_variable_count(p), 6);
-            T_STATUS(cat89_opt_validate(p, x, 6, 0.0, &valid, &obj),
-                CAT89_OK);
+            T_STATUS(cat89_opt_validate(p, x, 6, 0.0, &valid, &obj), CAT89_OK);
             T_ASSERT(valid && obj == 5.0);
         }
         else
@@ -283,9 +282,9 @@ static void conflict_allocation_sweep(void)
     cat89_rewriting_candidate candidate[2];
     size_t i;
     T_STATUS(cat89_presentation_new(1, 0, NULL, 0, NULL, NULL, &schema),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_acset_category_new(schema, NULL, NULL, 1, NULL, &c, NULL),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_acset_obj(c, &n, 1, NULL, 0, &empty), CAT89_OK);
     n = 1;
     T_STATUS(cat89_acset_obj(c, &n, 1, NULL, 0, &one), CAT89_OK);
@@ -341,8 +340,7 @@ static void empty_models(void)
     int valid;
     T_STATUS(cat89_polyrel_affine(0, 0, NULL, NULL, &r), CAT89_OK);
     T_STATUS(cat89_openopt_compose(r, r, NULL, &q), CAT89_OK);
-    T_STATUS(cat89_polyrel_membership(q, NULL, 0, NULL, 0, NULL, &p),
-        CAT89_OK);
+    T_STATUS(cat89_polyrel_membership(q, NULL, 0, NULL, 0, NULL, &p), CAT89_OK);
     T_STATUS(cat89_opt_validate(p, NULL, 0, 0.0, &valid, &obj), CAT89_OK);
     T_ASSERT(valid && obj == 0.0);
     cat89_opt_release(p);

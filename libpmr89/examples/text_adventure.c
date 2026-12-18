@@ -14,7 +14,8 @@ static int read_source(const char *path, unsigned char **out, size_t *size)
     int ok;
 
     f = fopen(path, "rb");
-    if (f == NULL) return 0;
+    if (f == NULL)
+        return 0;
     if (fseek(f, 0, SEEK_END) != 0 || (n = ftell(f)) < 0 ||
         fseek(f, 0, SEEK_SET) != 0)
     {
@@ -29,7 +30,8 @@ static int read_source(const char *path, unsigned char **out, size_t *size)
     }
     data = len == 0 ? NULL : malloc(len);
     ok = len == 0 || (data != NULL && fread(data, 1, len, f) == len);
-    if (fclose(f) != 0) ok = 0;
+    if (fclose(f) != 0)
+        ok = 0;
     if (!ok)
     {
         free(data);
@@ -75,11 +77,14 @@ static pmr89_status option(void *context, const pmr89_instance *action)
     pmr89_status st;
 
     m = context;
-    if (m->number == (size_t)-1) return PMR89_EOVERFLOW;
+    if (m->number == (size_t)-1)
+        return PMR89_EOVERFLOW;
     ++m->number;
-    if (m->choice != 0 && m->choice != m->number) return PMR89_OK;
+    if (m->choice != 0 && m->choice != m->number)
+        return PMR89_OK;
     st = pmr89_apply(m->state, action, 1, &next);
-    if (st != PMR89_OK) return st;
+    if (st != PMR89_OK)
+        return st;
     if (m->choice != 0)
     {
         m->next = next;
@@ -101,7 +106,8 @@ static pmr89_status enumerate(struct menu *m, const pmr89_rule *rules,
     for (i = 0; i < count; ++i)
     {
         st = pmr89_match(m->state, &rules[i], option, m);
-        if (st != PMR89_OK) return st;
+        if (st != PMR89_OK)
+            return st;
     }
     return PMR89_OK;
 }
@@ -143,8 +149,8 @@ int main(int argc, char **argv)
     free(source);
     if (st != PMR89_OK)
     {
-        fprintf(stderr, "%s:%lu:%lu: %s\n", argv[1],
-                (unsigned long)d.line, (unsigned long)d.column, d.message);
+        fprintf(stderr, "%s:%lu:%lu: %s\n", argv[1], (unsigned long)d.line,
+                (unsigned long)d.column, d.message);
         pmr89_text_symbols_free(symbols);
         return EXIT_FAILURE;
     }
@@ -158,11 +164,13 @@ int main(int argc, char **argv)
         {
             puts("\nCurrent state:");
             st = show(symbols, state);
-            if (st != PMR89_OK) break;
+            if (st != PMR89_OK)
+                break;
             m.state = state;
             m.choice = 0;
             st = enumerate(&m, rules, count);
-            if (st != PMR89_OK) break;
+            if (st != PMR89_OK)
+                break;
             if (m.number == 0)
             {
                 puts("No further actions.");
@@ -191,7 +199,8 @@ int main(int argc, char **argv)
             }
             m.choice = (size_t)choice;
             st = enumerate(&m, rules, count);
-            if (st != PMR89_END) break;
+            if (st != PMR89_END)
+                break;
             pmr89_state_free(state);
             state = m.next;
         }

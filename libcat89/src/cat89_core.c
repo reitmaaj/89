@@ -114,9 +114,10 @@ cat89_status cat89_category_new(const cat89_category_ops *ops, void *ctx,
     return CAT89_OK;
 }
 
-cat89_status cat89_extension_category_new(
-    const cat89_category_ops *ops, void *ctx, const void *token,
-    const cat89_allocator *allocator, cat89_category **out)
+cat89_status cat89_extension_category_new(const cat89_category_ops *ops,
+                                          void *ctx, const void *token,
+                                          const cat89_allocator *allocator,
+                                          cat89_category **out)
 {
     cat89_status st;
 
@@ -137,8 +138,8 @@ cat89_status cat89_extension_category_new(
     return st;
 }
 
-cat89_status cat89_extension_category_context(
-    const cat89_category *category, const void *token, void **out)
+cat89_status cat89_extension_category_context(const cat89_category *category,
+                                              const void *token, void **out)
 {
     if (out == NULL)
     {
@@ -477,9 +478,9 @@ void *cat89_priv_category_ctx(const cat89_category *category)
     return category->ctx;
 }
 
-void *cat89_priv_category_ctx_for(
-    const cat89_category *category,
-    cat89_status (*dom)(void *, const cat89_mor *, const cat89_obj **))
+void *cat89_priv_category_ctx_for(const cat89_category *category,
+                                  cat89_status (*dom)(void *, const cat89_mor *,
+                                                      const cat89_obj **))
 {
     if (category == NULL || category->ops.dom != dom)
     {

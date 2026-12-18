@@ -1,8 +1,10 @@
 /* Only this translation unit depends on Boost or C++. */
-extern "C" {
+extern "C"
+{
 #include <cat89/graph_boost.h>
 }
 
+#include <algorithm>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/astar_search.hpp>
 #include <boost/graph/breadth_first_search.hpp>
@@ -12,7 +14,6 @@ extern "C" {
 #include <boost/graph/topological_sort.hpp>
 #include <boost/pending/queue.hpp>
 #include <boost/property_map/property_map.hpp>
-#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <functional>
@@ -22,20 +23,24 @@ extern "C" {
 #include <set>
 #include <vector>
 
-namespace cat89_graph_detail {
+namespace cat89_graph_detail
+{
 
 using Vertex = std::size_t;
 const double infinity = std::numeric_limits<double>::infinity();
 
-struct Failure {
+struct Failure
+{
     cat89_status status;
 };
 
-struct Stop {
+struct Stop
+{
     cat89_graph_outcome outcome;
 };
 
-struct Goal {
+struct Goal
+{
     Vertex vertex;
 };
 
@@ -45,7 +50,8 @@ void require(cat89_status status)
         throw Failure{status};
 }
 
-struct Edge {
+struct Edge
+{
     Vertex from = 0;
     Vertex to = 0;
     std::size_t id = 0;
@@ -66,8 +72,9 @@ bool operator!=(const Edge &a, const Edge &b)
 
 /* C callbacks never see an escaping C++ exception. A failure during
  * enumeration is stored and rethrown only after the C callback returns. */
-class LazyGraph {
-public:
+class LazyGraph
+{
+  public:
     using vertex_descriptor = Vertex;
     using edge_descriptor = Edge;
     using directed_category = boost::directed_tag;
@@ -95,8 +102,10 @@ public:
     mutable std::size_t examined = 0;
 
     LazyGraph() = default;
-    LazyGraph(const cat89_graph_view *v, const cat89_graph_options *o,
-              bool w) : view(v), options(o), weighted(w) {}
+    LazyGraph(const cat89_graph_view *v, const cat89_graph_options *o, bool w)
+        : view(v), options(o), weighted(w)
+    {
+    }
 
     void poll() const
     {
@@ -120,8 +129,9 @@ public:
         if (it != index.end())
             return it->second;
         poll();
-        if ((options->max_discovered && ids.size() >= options->max_discovered)
-            || ids.size() >= null_vertex() - 1)
+        if ((options->max_discovered &&
+             ids.size() >= options->max_discovered) ||
+            ids.size() >= null_vertex() - 1)
             throw Stop{CAT89_GRAPH_LIMIT};
         const Vertex v = ids.size() + 1; // 0 is virtual multi-source root
         ids.push_back(id);
@@ -148,7 +158,8 @@ public:
             take(examined, options->max_examined_edges);
     }
 
-    struct Emit {
+    struct Emit
+    {
         const LazyGraph *g;
         Vertex from;
         std::vector<Edge> *edges;
@@ -161,7 +172,8 @@ public:
         auto &e = *static_cast<Emit *>(ctx);
         if (e.failure)
             return CAT89_CALLBACK;
-        try {
+        try
+        {
             e.g->poll();
             if (!arc || !std::isfinite(arc->cost) ||
                 (e.g->weighted && arc->cost < 0))
@@ -172,7 +184,9 @@ public:
             const Vertex to = e.g->intern(arc->target);
             e.edges->push_back(Edge{e.from, to, arc->edge, arc->cost, false});
             return CAT89_OK;
-        } catch (...) {
+        }
+        catch (...)
+        {
             e.failure = std::current_exception();
             return CAT89_CALLBACK;
         }
@@ -185,13 +199,16 @@ public:
             return old->second;
         poll();
         auto &edges = adjacency[v];
-        if (v == 0) {
+        if (v == 0)
+        {
             for (Vertex root : roots)
                 edges.push_back(Edge{0, root, 0, 0, true});
-        } else {
+        }
+        else
+        {
             Emit state{this, v, &edges, {}, {}};
-            const cat89_status status = view->successors(
-                view->ctx, external(v), emit, &state);
+            const cat89_status status =
+                view->successors(view->ctx, external(v), emit, &state);
             if (state.failure)
                 std::rethrow_exception(state.failure);
             require(status);
@@ -200,8 +217,14 @@ public:
     }
 };
 
-Vertex source(const Edge &e, const LazyGraph &) { return e.from; }
-Vertex target(const Edge &e, const LazyGraph &) { return e.to; }
+Vertex source(const Edge &e, const LazyGraph &)
+{
+    return e.from;
+}
+Vertex target(const Edge &e, const LazyGraph &)
+{
+    return e.to;
+}
 
 std::pair<LazyGraph::out_edge_iterator, LazyGraph::out_edge_iterator>
 out_edges(Vertex v, const LazyGraph &g)
@@ -218,7 +241,8 @@ std::size_t out_degree(Vertex v, const LazyGraph &g)
 /* Default-initialized maps are essential for implicit graphs. BGL must
  * never read a newly interned vertex as distance zero. Copies of these
  * lightweight property maps refer to the same storage. */
-template<class T> struct Map {
+template <class T> struct Map
+{
     using key_type = Vertex;
     using value_type = T;
     using reference = T;
@@ -227,27 +251,32 @@ template<class T> struct Map {
     T initial{};
 };
 
-template<class T> T get(const Map<T> &m, Vertex v)
+template <class T> T get(const Map<T> &m, Vertex v)
 {
     auto it = m.data->find(v);
     return it == m.data->end() ? m.initial : it->second;
 }
 
-template<class T> void put(const Map<T> &m, Vertex v, T value)
+template <class T> void put(const Map<T> &m, Vertex v, T value)
 {
     (*m.data)[v] = value;
 }
 
-struct Weight {
+struct Weight
+{
     using key_type = Edge;
     using value_type = double;
     using reference = double;
     using category = boost::readable_property_map_tag;
 };
 
-double get(Weight, const Edge &e) { return e.cost; }
+double get(Weight, const Edge &e)
+{
+    return e.cost;
+}
 
-struct Add {
+struct Add
+{
     double operator()(double a, double b) const
     {
         if (a == infinity)
@@ -259,7 +288,8 @@ struct Add {
     }
 };
 
-struct Search {
+struct Search
+{
     LazyGraph &g;
     const cat89_graph_query &query;
     std::map<Vertex, double> distances;
@@ -270,7 +300,9 @@ struct Search {
     std::set<Vertex> seen;
     std::vector<Vertex> order;
 
-    Search(LazyGraph &graph, const cat89_graph_query &q) : g(graph), query(q) {}
+    Search(LazyGraph &graph, const cat89_graph_query &q) : g(graph), query(q)
+    {
+    }
 
     double h(Vertex v) const
     {
@@ -291,10 +323,12 @@ struct Search {
     void expand(Vertex v)
     {
         g.expand(v);
-        if (v != 0 && query.goal) {
+        if (v != 0 && query.goal)
+        {
             int yes = 0;
             require(query.goal(query.ctx, g.external(v), &yes));
-            if (yes) {
+            if (yes)
+            {
                 if (query.algorithm == CAT89_GRAPH_ASTAR &&
                     query.heuristic_admissible && h(v) != 0)
                     throw Failure{CAT89_DOMAIN};
@@ -306,8 +340,7 @@ struct Search {
     void tree(const Edge &e)
     {
         pred_edge[e.to] = e;
-        distances[e.to] = Add{}(distances.at(e.from),
-                                 e.artificial ? 0.0 : 1.0);
+        distances[e.to] = Add{}(distances.at(e.from), e.artificial ? 0.0 : 1.0);
     }
 
     cat89_graph_step step(const Edge &e) const
@@ -317,7 +350,8 @@ struct Search {
 
     void run()
     {
-        for (std::size_t i = 0; i < query.source_count; ++i) {
+        for (std::size_t i = 0; i < query.source_count; ++i)
+        {
             const Vertex v = g.intern(query.sources[i]);
             if (std::find(g.roots.begin(), g.roots.end(), v) == g.roots.end())
                 g.roots.push_back(v);
@@ -325,71 +359,119 @@ struct Search {
         const Vertex root = g.roots.size() == 1 ? g.roots.front() : 0;
         distances[root] = 0;
         Map<boost::default_color_type> color{&colors, boost::white_color};
-        if (query.algorithm == CAT89_GRAPH_BFS) {
+        if (query.algorithm == CAT89_GRAPH_BFS)
+        {
             boost::queue<Vertex> queue;
             boost::breadth_first_visit(g, root, queue, BFS(this), color);
-        } else if (query.algorithm == CAT89_GRAPH_DFS) {
+        }
+        else if (query.algorithm == CAT89_GRAPH_DFS)
+        {
             boost::depth_first_visit(g, root, DFS(this), color);
-        } else {
+        }
+        else
+        {
             ranks[root] = h(root);
             predecessors[root] = root;
             Map<Vertex> pred{&predecessors, LazyGraph::null_vertex()};
             Map<double> rank{&ranks, infinity}, dist{&distances, infinity};
-            boost::astar_search_no_init(g, root, Heuristic{this}, AStar(this),
-                pred, rank, dist, Weight{}, color,
-                boost::typed_identity_property_map<Vertex>{},
+            boost::astar_search_no_init(
+                g, root, Heuristic{this}, AStar(this), pred, rank, dist,
+                Weight{}, color, boost::typed_identity_property_map<Vertex>{},
                 std::less<double>{}, Add{}, infinity, 0.0);
         }
     }
 
-    struct BFS : boost::default_bfs_visitor {
+    struct BFS : boost::default_bfs_visitor
+    {
         Search *s;
-        explicit BFS(Search *p) : s(p) {}
-        void discover_vertex(Vertex v, const LazyGraph &) const { s->discover(v); }
-        void examine_vertex(Vertex v, const LazyGraph &) const { s->expand(v); }
-        void examine_edge(const Edge &e, const LazyGraph &) const { s->g.examine(e); }
-        void tree_edge(const Edge &e, const LazyGraph &) const { s->tree(e); }
+        explicit BFS(Search *p) : s(p)
+        {
+        }
+        void discover_vertex(Vertex v, const LazyGraph &) const
+        {
+            s->discover(v);
+        }
+        void examine_vertex(Vertex v, const LazyGraph &) const
+        {
+            s->expand(v);
+        }
+        void examine_edge(const Edge &e, const LazyGraph &) const
+        {
+            s->g.examine(e);
+        }
+        void tree_edge(const Edge &e, const LazyGraph &) const
+        {
+            s->tree(e);
+        }
     };
 
-    struct DFS : boost::default_dfs_visitor {
+    struct DFS : boost::default_dfs_visitor
+    {
         Search *s;
-        explicit DFS(Search *p) : s(p) {}
+        explicit DFS(Search *p) : s(p)
+        {
+        }
         void discover_vertex(Vertex v, const LazyGraph &) const
         {
             s->discover(v);
             s->expand(v);
         }
-        void examine_edge(const Edge &e, const LazyGraph &) const { s->g.examine(e); }
-        void tree_edge(const Edge &e, const LazyGraph &) const { s->tree(e); }
+        void examine_edge(const Edge &e, const LazyGraph &) const
+        {
+            s->g.examine(e);
+        }
+        void tree_edge(const Edge &e, const LazyGraph &) const
+        {
+            s->tree(e);
+        }
     };
 
-    struct AStar : boost::default_astar_visitor {
+    struct AStar : boost::default_astar_visitor
+    {
         Search *s;
-        explicit AStar(Search *p) : s(p) {}
-        void discover_vertex(Vertex v, const LazyGraph &) const { s->discover(v); }
-        void examine_vertex(Vertex v, const LazyGraph &) const { s->expand(v); }
-        void examine_edge(const Edge &e, const LazyGraph &) const { s->g.examine(e); }
+        explicit AStar(Search *p) : s(p)
+        {
+        }
+        void discover_vertex(Vertex v, const LazyGraph &) const
+        {
+            s->discover(v);
+        }
+        void examine_vertex(Vertex v, const LazyGraph &) const
+        {
+            s->expand(v);
+        }
+        void examine_edge(const Edge &e, const LazyGraph &) const
+        {
+            s->g.examine(e);
+        }
         void edge_relaxed(const Edge &e, const LazyGraph &) const
         {
             s->pred_edge[e.to] = e;
         }
     };
 
-    struct Heuristic {
+    struct Heuristic
+    {
         const Search *s;
-        double operator()(Vertex v) const { return s->h(v); }
+        double operator()(Vertex v) const
+        {
+            return s->h(v);
+        }
     };
 
     cat89_status result(cat89_graph_outcome outcome, Vertex goal,
-        const cat89_allocator *allocator, cat89_graph_result **out) const
+                        const cat89_allocator *allocator,
+                        cat89_graph_result **out) const
     {
         std::vector<cat89_graph_step> path;
         Vertex start = goal;
         double cost = 0;
-        const bool found = outcome == CAT89_GRAPH_FEASIBLE ||
-                           outcome == CAT89_GRAPH_OPTIMAL;
-        if (found) {
-            while (true) {
+        const bool found =
+            outcome == CAT89_GRAPH_FEASIBLE || outcome == CAT89_GRAPH_OPTIMAL;
+        if (found)
+        {
+            while (true)
+            {
                 const auto it = pred_edge.find(start);
                 if (it == pred_edge.end() || it->second.artificial)
                     break;
@@ -404,11 +486,13 @@ struct Search {
         }
         std::vector<cat89_graph_record> records;
         records.reserve(order.size());
-        for (Vertex v : order) {
+        for (Vertex v : order)
+        {
             cat89_graph_record r{};
             r.vertex = g.external(v);
             const auto it = pred_edge.find(v);
-            if (it != pred_edge.end() && !it->second.artificial) {
+            if (it != pred_edge.end() && !it->second.artificial)
+            {
                 r.has_predecessor = 1;
                 r.predecessor = step(it->second);
             }
@@ -416,8 +500,8 @@ struct Search {
             records.push_back(r);
         }
         cat89_graph_result *r = nullptr;
-        const cat89_status status = cat89_graph_result_new(records.size(),
-            path.size(), allocator, &r);
+        const cat89_status status =
+            cat89_graph_result_new(records.size(), path.size(), allocator, &r);
         if (status != CAT89_OK)
             return status;
         r->outcome = outcome;
@@ -425,7 +509,8 @@ struct Search {
         r->expanded = g.expanded;
         r->generated_edges = g.generated;
         r->examined_edges = g.examined;
-        if (found) {
+        if (found)
+        {
             r->start = g.external(start);
             r->goal = g.external(goal);
             r->cost = cost;
@@ -439,74 +524,93 @@ struct Search {
     }
 };
 
-using Directed = boost::adjacency_list<boost::vecS, boost::vecS,
-                                      boost::directedS>;
-using Undirected = boost::adjacency_list<boost::vecS, boost::vecS,
-                                        boost::undirectedS>;
+using Directed =
+    boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS>;
+using Undirected =
+    boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS>;
 
 /* Build a structural graph only for algorithms requiring all vertices.
  * Search never constructs this eager representation. */
 cat89_status analyze(const cat89_graph_view *view, cat89_graph_analysis kind,
-    const cat89_graph_options *options, const cat89_allocator *allocator,
-    cat89_graph_analysis_result **out)
+                     const cat89_graph_options *options,
+                     const cat89_allocator *allocator,
+                     cat89_graph_analysis_result **out)
 {
     LazyGraph g(view, options, false);
     std::vector<std::size_t> values;
     std::size_t components = 0;
     bool cyclic = false;
     cat89_graph_outcome outcome = CAT89_GRAPH_COMPLETE;
-    try {
+    try
+    {
         for (std::size_t i = 0; i < view->vertices; ++i)
             g.intern(i);
-        if (kind == CAT89_GRAPH_COMPONENTS) {
+        if (kind == CAT89_GRAPH_COMPONENTS)
+        {
             Undirected graph(view->vertices);
-            for (Vertex v = 1; v <= view->vertices; ++v) {
+            for (Vertex v = 1; v <= view->vertices; ++v)
+            {
                 g.expand(v);
-                for (const auto &e : g.load(v)) {
+                for (const auto &e : g.load(v))
+                {
                     g.examine(e);
                     boost::add_edge(e.from - 1, e.to - 1, graph);
                 }
             }
             values.resize(view->vertices);
             if (!values.empty())
-                components = boost::connected_components(graph,
-                    boost::make_iterator_property_map(values.begin(),
-                        boost::get(boost::vertex_index, graph)));
-        } else {
+                components = boost::connected_components(
+                    graph, boost::make_iterator_property_map(
+                               values.begin(),
+                               boost::get(boost::vertex_index, graph)));
+        }
+        else
+        {
             Directed graph(view->vertices);
-            for (Vertex v = 1; v <= view->vertices; ++v) {
+            for (Vertex v = 1; v <= view->vertices; ++v)
+            {
                 g.expand(v);
-                for (const auto &e : g.load(v)) {
+                for (const auto &e : g.load(v))
+                {
                     g.examine(e);
                     boost::add_edge(e.from - 1, e.to - 1, graph);
                 }
             }
-            if (kind == CAT89_GRAPH_TOPOLOGICAL) {
-                try {
+            if (kind == CAT89_GRAPH_TOPOLOGICAL)
+            {
+                try
+                {
                     boost::topological_sort(graph, std::back_inserter(values));
                     std::reverse(values.begin(), values.end());
-                } catch (const boost::not_a_dag &) {
+                }
+                catch (const boost::not_a_dag &)
+                {
                     cyclic = true;
                     values.clear();
                 }
-            } else {
+            }
+            else
+            {
                 values.resize(view->vertices);
                 if (!values.empty())
-                    components = boost::strong_components(graph,
-                        boost::make_iterator_property_map(values.begin(),
-                            boost::get(boost::vertex_index, graph)));
+                    components = boost::strong_components(
+                        graph, boost::make_iterator_property_map(
+                                   values.begin(),
+                                   boost::get(boost::vertex_index, graph)));
             }
         }
         g.poll();
-    } catch (const Stop &stop) {
+    }
+    catch (const Stop &stop)
+    {
         outcome = stop.outcome;
         values.clear();
         components = 0;
         cyclic = false;
     }
     cat89_graph_analysis_result *r = nullptr;
-    const cat89_status status = cat89_graph_analysis_result_new(
-        values.size(), allocator, &r);
+    const cat89_status status =
+        cat89_graph_analysis_result_new(values.size(), allocator, &r);
     if (status != CAT89_OK)
         return status;
     r->outcome = outcome;
@@ -519,8 +623,8 @@ cat89_status analyze(const cat89_graph_view *view, cat89_graph_analysis kind,
 }
 } // namespace cat89_graph_detail
 
-extern "C" cat89_status cat89_graph_boost_search(void *ctx,
-    const cat89_graph_view *view, const cat89_graph_query *query,
+extern "C" cat89_status cat89_graph_boost_search(
+    void *ctx, const cat89_graph_view *view, const cat89_graph_query *query,
     const cat89_graph_options *options, const cat89_allocator *allocator,
     cat89_graph_result **out)
 {
@@ -539,38 +643,54 @@ extern "C" cat89_status cat89_graph_boost_search(void *ctx,
         return CAT89_INVALID;
     if (options->max_memory)
         return CAT89_NOT_SUPPORTED;
-    try {
-        LazyGraph g(view, options, query->algorithm != CAT89_GRAPH_BFS &&
-                                    query->algorithm != CAT89_GRAPH_DFS);
+    try
+    {
+        LazyGraph g(view, options,
+                    query->algorithm != CAT89_GRAPH_BFS &&
+                        query->algorithm != CAT89_GRAPH_DFS);
         Search search(g, *query);
-        cat89_graph_outcome outcome = query->goal ? CAT89_GRAPH_UNREACHABLE :
-                                                   CAT89_GRAPH_COMPLETE;
+        cat89_graph_outcome outcome =
+            query->goal ? CAT89_GRAPH_UNREACHABLE : CAT89_GRAPH_COMPLETE;
         Vertex goal = 0;
-        try {
+        try
+        {
             search.run();
-        } catch (const Goal &hit) {
+        }
+        catch (const Goal &hit)
+        {
             goal = hit.vertex;
             outcome = query->algorithm == CAT89_GRAPH_DFS ||
-                (query->algorithm == CAT89_GRAPH_ASTAR && query->heuristic &&
-                 !query->heuristic_admissible) ? CAT89_GRAPH_FEASIBLE :
-                                                 CAT89_GRAPH_OPTIMAL;
-        } catch (const Stop &stop) {
+                              (query->algorithm == CAT89_GRAPH_ASTAR &&
+                               query->heuristic && !query->heuristic_admissible)
+                          ? CAT89_GRAPH_FEASIBLE
+                          : CAT89_GRAPH_OPTIMAL;
+        }
+        catch (const Stop &stop)
+        {
             outcome = stop.outcome;
         }
         return search.result(outcome, goal, allocator, out);
-    } catch (const Failure &failure) {
+    }
+    catch (const Failure &failure)
+    {
         return failure.status;
-    } catch (const std::bad_alloc &) {
+    }
+    catch (const std::bad_alloc &)
+    {
         return CAT89_NOMEM;
-    } catch (const boost::negative_edge &) {
+    }
+    catch (const boost::negative_edge &)
+    {
         return CAT89_DOMAIN;
-    } catch (...) {
+    }
+    catch (...)
+    {
         return CAT89_CALLBACK;
     }
 }
 
-extern "C" cat89_status cat89_graph_boost_analyze(void *ctx,
-    const cat89_graph_view *view, cat89_graph_analysis analysis,
+extern "C" cat89_status cat89_graph_boost_analyze(
+    void *ctx, const cat89_graph_view *view, cat89_graph_analysis analysis,
     const cat89_graph_options *options, const cat89_allocator *allocator,
     cat89_graph_analysis_result **out)
 {
@@ -583,13 +703,20 @@ extern "C" cat89_status cat89_graph_boost_analyze(void *ctx,
         return CAT89_INVALID;
     if (!view->finite || options->max_memory)
         return CAT89_NOT_SUPPORTED;
-    try {
+    try
+    {
         return analyze(view, analysis, options, allocator, out);
-    } catch (const Failure &failure) {
+    }
+    catch (const Failure &failure)
+    {
         return failure.status;
-    } catch (const std::bad_alloc &) {
+    }
+    catch (const std::bad_alloc &)
+    {
         return CAT89_NOMEM;
-    } catch (...) {
+    }
+    catch (...)
+    {
         return CAT89_CALLBACK;
     }
 }

@@ -1,5 +1,5 @@
-#include <cat89/polyrel.h>
 #include <cat89/extension.h>
+#include <cat89/polyrel.h>
 
 static const char token = 0;
 
@@ -39,8 +39,8 @@ static const arrow *read_mor(const cat89_mor *m)
 static context *get_context(const cat89_category *c)
 {
     void *p = NULL;
-    return cat89_extension_category_context(c, &token, &p) == CAT89_OK ?
-        p : NULL;
+    return cat89_extension_category_context(c, &token, &p) == CAT89_OK ? p
+                                                                       : NULL;
 }
 
 static int owns_obj(void *ctx, const cat89_obj *o)
@@ -92,7 +92,8 @@ static cat89_status cod(void *ctx, const cat89_mor *m, const cat89_obj **out)
 }
 
 static cat89_status finish(context *c, const cat89_obj *dom_obj,
-    const cat89_obj *cod_obj, cat89_openopt *g, cat89_mor **out)
+                           const cat89_obj *cod_obj, cat89_openopt *g,
+                           cat89_mor **out)
 {
     arrow *a = cat89_extension_alloc(&c->allocator, sizeof(*a));
     if (!a)
@@ -114,20 +115,20 @@ static cat89_status identity(void *ctx, const cat89_obj *o, cat89_mor **out)
 {
     context *c = ctx;
     cat89_openopt *g;
-    cat89_status s = cat89_openopt_identity(read_obj(o)->dimension,
-        CAT89_OPT_MINIMIZE, &c->allocator, &g);
+    cat89_status s = cat89_openopt_identity(
+        read_obj(o)->dimension, CAT89_OPT_MINIMIZE, &c->allocator, &g);
     return s == CAT89_OK ? finish(c, o, o, g, out) : s;
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-    const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     context *c = ctx;
     const arrow *a = read_mor(f);
     const arrow *b = read_mor(g);
     cat89_openopt *graph;
-    cat89_status s = cat89_openopt_compose(b->graph, a->graph,
-        &c->allocator, &graph);
+    cat89_status s =
+        cat89_openopt_compose(b->graph, a->graph, &c->allocator, &graph);
     return s == CAT89_OK ? finish(c, a->dom, b->cod, graph, out) : s;
 }
 
@@ -184,12 +185,13 @@ static void destroy(void *ctx)
     cat89_extension_free(&c->allocator, c);
 }
 
-static const cat89_category_ops ops = {
-    dom, cod, identity, compose, same, retain, release, owns_obj, owns_mor,
-    destroy};
+static const cat89_category_ops ops = {dom,      cod,    identity, compose,
+                                       same,     retain, release,  owns_obj,
+                                       owns_mor, destroy};
 
 cat89_status cat89_polyrel_category_new(cat89_polyrel_kind kind,
-    const cat89_allocator *allocator, cat89_category **out)
+                                        const cat89_allocator *allocator,
+                                        cat89_category **out)
 {
     context *c;
     cat89_status s;
@@ -228,7 +230,7 @@ cat89_status cat89_polyrel_category_new(cat89_polyrel_kind kind,
 }
 
 cat89_status cat89_polyrel_obj(cat89_category *category, size_t dimension,
-    const cat89_obj **out)
+                               const cat89_obj **out)
 {
     context *c = get_context(category);
     space *s;
@@ -262,7 +264,7 @@ cat89_status cat89_polyrel_obj(cat89_category *category, size_t dimension,
 }
 
 cat89_status cat89_polyrel_dimension(const cat89_category *category,
-    const cat89_obj *obj, size_t *out)
+                                     const cat89_obj *obj, size_t *out)
 {
     if (!out || !get_context(category) || !cat89_owns_obj(category, obj))
     {
@@ -273,8 +275,9 @@ cat89_status cat89_polyrel_dimension(const cat89_category *category,
 }
 
 cat89_status cat89_polyrel_map(cat89_category *category,
-    const cat89_obj *source, const cat89_obj *target,
-    const cat89_polyrel_affine_row *rows, size_t count, cat89_mor **out)
+                               const cat89_obj *source, const cat89_obj *target,
+                               const cat89_polyrel_affine_row *rows,
+                               size_t count, cat89_mor **out)
 {
     context *c = get_context(category);
     cat89_openopt *g;
@@ -319,7 +322,7 @@ cat89_status cat89_polyrel_map(cat89_category *category,
 }
 
 cat89_status cat89_polyrel_mor(cat89_category *category,
-    const cat89_openopt *relation, cat89_mor **out)
+                               const cat89_openopt *relation, cat89_mor **out)
 {
     context *c = get_context(category);
     const cat89_obj *a;
@@ -350,15 +353,15 @@ cat89_status cat89_polyrel_mor(cat89_category *category,
     }
     if (s == CAT89_OK)
     {
-        s = cat89_polyrel_new(cat89_openopt_problem(relation), n,
-            cat89_openopt_inputs(relation), m, cat89_openopt_outputs(relation),
-            &c->allocator, &g);
+        s = cat89_polyrel_new(
+            cat89_openopt_problem(relation), n, cat89_openopt_inputs(relation),
+            m, cat89_openopt_outputs(relation), &c->allocator, &g);
     }
     return s == CAT89_OK ? finish(c, a, b, g, out) : s;
 }
 
 const cat89_openopt *cat89_polyrel_graph(const cat89_category *category,
-    const cat89_mor *mor)
+                                         const cat89_mor *mor)
 {
     if (!get_context(category) || !cat89_owns_mor(category, mor))
     {
@@ -368,7 +371,8 @@ const cat89_openopt *cat89_polyrel_graph(const cat89_category *category,
 }
 
 cat89_status cat89_polyrel_direct_sum(cat89_category *category,
-    const cat89_mor *a, const cat89_mor *b, cat89_mor **out)
+                                      const cat89_mor *a, const cat89_mor *b,
+                                      cat89_mor **out)
 {
     context *c = get_context(category);
     const arrow *x;
@@ -391,11 +395,11 @@ cat89_status cat89_polyrel_direct_sum(cat89_category *category,
     x = read_mor(a);
     y = read_mor(b);
     s = cat89_extension_size_add(read_obj(x->dom)->dimension,
-        read_obj(y->dom)->dimension, &n);
+                                 read_obj(y->dom)->dimension, &n);
     if (s == CAT89_OK)
     {
         s = cat89_extension_size_add(read_obj(x->cod)->dimension,
-            read_obj(y->cod)->dimension, &m);
+                                     read_obj(y->cod)->dimension, &m);
     }
     if (s == CAT89_OK)
     {

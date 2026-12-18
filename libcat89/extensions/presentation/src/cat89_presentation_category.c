@@ -1,5 +1,5 @@
-#include <cat89/presentation.h>
 #include <cat89/extension.h>
+#include <cat89/presentation.h>
 #include <string.h>
 
 struct object
@@ -156,8 +156,9 @@ static void destroy(void *ctx)
 }
 
 static cat89_status make(struct backend *b, const struct object *source,
-    const struct object *target, const size_t *left, size_t n,
-    const size_t *right, size_t k, cat89_mor **out)
+                         const struct object *target, const size_t *left,
+                         size_t n, const size_t *right, size_t k,
+                         cat89_mor **out)
 {
     size_t count;
     size_t bytes;
@@ -213,22 +214,23 @@ static cat89_status identity(void *ctx, const cat89_obj *obj, cat89_mor **out)
     return make(ctx, o, o, NULL, 0, NULL, 0, out);
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-    const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     const struct arrow *a = as_arrow(f);
     const struct arrow *b = as_arrow(g);
 
-    return make(ctx, a->source, b->target, a->word, a->length,
-                b->word, b->length, out);
+    return make(ctx, a->source, b->target, a->word, a->length, b->word,
+                b->length, out);
 }
 
-static const cat89_category_ops ops = {
-    dom, cod, identity, compose, same, retain, release, owns_obj,
-    owns_mor, destroy};
+static const cat89_category_ops ops = {dom,      cod,    identity, compose,
+                                       same,     retain, release,  owns_obj,
+                                       owns_mor, destroy};
 
 cat89_status cat89_presentation_category_new(cat89_presentation *p,
-    const cat89_allocator *allocator, cat89_category **out)
+                                             const cat89_allocator *allocator,
+                                             cat89_category **out)
 {
     struct backend *b;
     size_t bytes;
@@ -289,7 +291,7 @@ cat89_status cat89_presentation_category_new(cat89_presentation *p,
 }
 
 cat89_status cat89_presentation_obj(cat89_category *c, size_t index,
-    const cat89_obj **out)
+                                    const cat89_obj **out)
 {
     struct backend *b = context(c);
 
@@ -307,7 +309,8 @@ cat89_status cat89_presentation_obj(cat89_category *c, size_t index,
 }
 
 cat89_status cat89_presentation_mor(cat89_category *c,
-    const cat89_presentation_path *path, cat89_mor **out)
+                                    const cat89_presentation_path *path,
+                                    cat89_mor **out)
 {
     struct backend *b = context(c);
     size_t target;
@@ -327,12 +330,13 @@ cat89_status cat89_presentation_mor(cat89_category *c,
     {
         return st;
     }
-    return make(b, &b->objects[path->source], &b->objects[target],
-                path->edges, path->length, NULL, 0, out);
+    return make(b, &b->objects[path->source], &b->objects[target], path->edges,
+                path->length, NULL, 0, out);
 }
 
 cat89_status cat89_presentation_mor_path(const cat89_category *c,
-    const cat89_mor *mor, cat89_presentation_path *out)
+                                         const cat89_mor *mor,
+                                         cat89_presentation_path *out)
 {
     const struct arrow *m;
 

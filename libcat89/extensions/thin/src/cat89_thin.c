@@ -1,9 +1,9 @@
 /* cat89_thin.c - thin category derived from a preorder. */
 
 #include <cat89/extension.h>
+#include <cat89/thin.h>
 #include <limits.h>
 #include <string.h>
-#include <cat89/thin.h>
 
 static const char thin_token = 0;
 
@@ -330,7 +330,8 @@ cat89_status cat89_thin_obj(cat89_category *category, const void *value,
     {
         void *ctx = NULL;
         if (cat89_extension_category_context(category, &thin_token, &ctx) !=
-            CAT89_OK || ctx == NULL)
+                CAT89_OK ||
+            ctx == NULL)
         {
             return CAT89_INVALID;
         }
@@ -377,7 +378,8 @@ cat89_status cat89_thin_mor(cat89_category *category, const cat89_obj *a,
     {
         void *ctx = NULL;
         if (cat89_extension_category_context(category, &thin_token, &ctx) !=
-            CAT89_OK || ctx == NULL)
+                CAT89_OK ||
+            ctx == NULL)
         {
             return CAT89_INVALID;
         }

@@ -1,5 +1,5 @@
-#include <cat89/rewrite_opt.h>
 #include <cat89/acset.h>
+#include <cat89/rewrite_opt.h>
 #ifdef CAT89_TEST_HIGHS
 #include <cat89/solver_highs.h>
 #endif
@@ -34,9 +34,9 @@ static void test_delete_use(void)
     cat89_opt_result result;
 #endif
     T_STATUS(cat89_presentation_new(1, 0, NULL, 0, NULL, NULL, &schema),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_acset_category_new(schema, NULL, NULL, 1, NULL, &c, NULL),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_acset_obj(c, sizes, 1, NULL, 0, &empty), CAT89_OK);
     sizes[0] = 1;
     T_STATUS(cat89_acset_obj(c, sizes, 1, NULL, 0, &one), CAT89_OK);
@@ -59,14 +59,16 @@ static void test_delete_use(void)
     cand[2].right = keep;
     cand[2].match = m0;
     T_STATUS(cat89_rewriting_check(c, &cand[0], NULL), CAT89_OK);
-    T_STATUS(cat89_rewriting_parallel_independent(c, &cand[0], &cand[1],
-        NULL, &valid), CAT89_OK);
+    T_STATUS(cat89_rewriting_parallel_independent(c, &cand[0], &cand[1], NULL,
+                                                  &valid),
+             CAT89_OK);
     T_ASSERT(valid);
-    T_STATUS(cat89_rewriting_parallel_independent(c, &cand[0], &cand[2],
-        NULL, &valid), CAT89_OK);
+    T_STATUS(cat89_rewriting_parallel_independent(c, &cand[0], &cand[2], NULL,
+                                                  &valid),
+             CAT89_OK);
     T_ASSERT(!valid);
     T_STATUS(cat89_rewrite_opt_model(c, 3, cand, weights, 0, NULL, NULL, &p),
-        CAT89_OK);
+             CAT89_OK);
     T_EQ_UL(cat89_opt_row_count(p), 1);
     T_STATUS(cat89_opt_validate(p, x, 3, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(valid && value == 5.0);
@@ -74,9 +76,11 @@ static void test_delete_use(void)
     T_STATUS(cat89_opt_validate(p, x, 3, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(!valid);
 #ifdef CAT89_TEST_HIGHS
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        x, 3, &result, &value), CAT89_OK);
-    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 5.999999 && value < 6.000001);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, x, 3,
+                             &result, &value),
+             CAT89_OK);
+    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 5.999999 &&
+             value < 6.000001);
     T_ASSERT(x[0] < 1e-6 && x[1] > 0.999999 && x[2] > 0.999999);
 #endif
     T_STATUS(cat89_rewriting_batch(c, two, 2, cand, NULL, &after), CAT89_OK);
@@ -84,7 +88,8 @@ static void test_delete_use(void)
     T_EQ_UL(remaining, 0);
     T_STATUS(cat89_acset_size(c, two, 0, &remaining), CAT89_OK);
     T_EQ_UL(remaining, 2);
-    T_STATUS(cat89_rewriting_batch(c, two, 2, cand + 1, NULL, &after), CAT89_OK);
+    T_STATUS(cat89_rewriting_batch(c, two, 2, cand + 1, NULL, &after),
+             CAT89_OK);
     T_STATUS(cat89_acset_size(c, after, 0, &remaining), CAT89_OK);
     T_EQ_UL(remaining, 1);
     bad[0] = cand[0];
@@ -153,9 +158,9 @@ static void test_index(void)
     size_t expected = 0;
     int independent;
     T_STATUS(cat89_presentation_new(1, 0, NULL, 0, NULL, NULL, &schema),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_acset_category_new(schema, NULL, NULL, 1, NULL, &c, NULL),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_acset_obj(c, &size, 1, NULL, 0, &empty), CAT89_OK);
     size = 2;
     T_STATUS(cat89_acset_obj(c, &size, 1, NULL, 0, &two), CAT89_OK);
@@ -173,25 +178,27 @@ static void test_index(void)
             pair[0] = i;
             pair[1] = j;
             T_STATUS(cat89_acset_mor(c, two, host, pair, 2, &matches[n]),
-                CAT89_OK);
-            cand[2*n].left = drop;
-            cand[2*n].right = zero;
-            cand[2*n].match = matches[n];
-            cand[2*n+1].left = keep;
-            cand[2*n+1].right = keep;
-            cand[2*n+1].match = matches[n];
+                     CAT89_OK);
+            cand[2 * n].left = drop;
+            cand[2 * n].right = zero;
+            cand[2 * n].match = matches[n];
+            cand[2 * n + 1].left = keep;
+            cand[2 * n + 1].right = keep;
+            cand[2 * n + 1].match = matches[n];
             ++n;
         }
     }
     T_EQ_UL(n, 6);
     T_STATUS(cat89_rewriting_conflicts(c, host, 12, cand, record_conflict,
-        &actual, NULL), CAT89_OK);
+                                       &actual, NULL),
+             CAT89_OK);
     for (i = 0; i < 12; ++i)
     {
         for (j = i + 1; j < 12; ++j)
         {
-            T_STATUS(cat89_rewriting_parallel_independent(c, &cand[i],
-                &cand[j], NULL, &independent), CAT89_OK);
+            T_STATUS(cat89_rewriting_parallel_independent(c, &cand[i], &cand[j],
+                                                          NULL, &independent),
+                     CAT89_OK);
             T_ASSERT(actual.seen[i][j] == (unsigned char)!independent);
             expected += independent ? 0U : 1U;
         }
@@ -199,13 +206,16 @@ static void test_index(void)
     T_EQ_UL(actual.count, expected);
     T_ASSERT(expected > 0);
     T_STATUS(cat89_rewriting_conflicts(c, NULL, 12, cand, stop_conflict,
-        &stopped, NULL), CAT89_NOT_FOUND);
+                                       &stopped, NULL),
+             CAT89_NOT_FOUND);
     T_EQ_UL(stopped, 1);
     T_STATUS(cat89_rewriting_conflicts(c, foreign, 12, cand, stop_conflict,
-        &stopped, NULL), CAT89_DOMAIN);
+                                       &stopped, NULL),
+             CAT89_DOMAIN);
     T_EQ_UL(stopped, 1);
     T_STATUS(cat89_rewriting_conflicts(c, host, 0, NULL, stop_conflict,
-        &stopped, NULL), CAT89_OK);
+                                       &stopped, NULL),
+             CAT89_OK);
     T_EQ_UL(stopped, 1);
     for (i = 0; i < n; ++i)
     {

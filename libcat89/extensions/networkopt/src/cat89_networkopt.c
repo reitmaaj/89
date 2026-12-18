@@ -1,5 +1,5 @@
-#include <cat89/networkopt.h>
 #include <cat89/extension.h>
+#include <cat89/networkopt.h>
 
 #include <float.h>
 
@@ -12,7 +12,7 @@ typedef struct incidence
 } incidence;
 
 static cat89_status allocate_array(const cat89_allocator *a, size_t count,
-    size_t width, void **out)
+                                   size_t width, void **out)
 {
     size_t bytes;
     cat89_status s;
@@ -34,8 +34,8 @@ static void incidence_clear(incidence *m, const cat89_allocator *a)
     cat89_extension_free(a, m->values);
 }
 
-static cat89_status incidence_allocate(incidence *m, size_t nodes,
-    size_t arcs, const cat89_allocator *a)
+static cat89_status incidence_allocate(incidence *m, size_t nodes, size_t arcs,
+                                       const cat89_allocator *a)
 {
     size_t starts;
     size_t entries;
@@ -78,7 +78,7 @@ static void put_entry(incidence *m, size_t node, size_t column, double value)
 }
 
 static void incidence_fill(incidence *m, size_t nodes, size_t arcs,
-    const cat89_networkopt_arc *arc)
+                           const cat89_networkopt_arc *arc)
 {
     size_t i;
     for (i = 0; i <= nodes; ++i)
@@ -109,7 +109,7 @@ static void incidence_fill(incidence *m, size_t nodes, size_t arcs,
 }
 
 static cat89_status add_balances(cat89_opt_problem *p, const incidence *m,
-    size_t nodes, const double *balance)
+                                 size_t nodes, const double *balance)
 {
     size_t i;
     cat89_status s;
@@ -136,8 +136,10 @@ static int valid_allocator(const cat89_allocator *a)
 }
 
 cat89_status cat89_networkopt_model(size_t nodes, const double *balance,
-    size_t arcs, const cat89_networkopt_arc *arc,
-    const cat89_allocator *allocator, cat89_opt_problem **out)
+                                    size_t arcs,
+                                    const cat89_networkopt_arc *arc,
+                                    const cat89_allocator *allocator,
+                                    cat89_opt_problem **out)
 {
     incidence m = {NULL, NULL, NULL, NULL};
     cat89_opt_problem *p = NULL;
@@ -190,8 +192,8 @@ cat89_status cat89_networkopt_model(size_t nodes, const double *balance,
 }
 
 static void assignment_fill(size_t left, size_t right, size_t edges,
-    const cat89_networkopt_choice *choice, size_t sink,
-    cat89_networkopt_arc *arc, double *balance)
+                            const cat89_networkopt_choice *choice, size_t sink,
+                            cat89_networkopt_arc *arc, double *balance)
 {
     size_t i;
     const cat89_opt_variable unit = {{1, 1, 0.0, 1.0}, 0.0, 1};
@@ -217,8 +219,10 @@ static void assignment_fill(size_t left, size_t right, size_t edges,
 }
 
 cat89_status cat89_networkopt_assignment(size_t left, size_t right,
-    size_t edges, const cat89_networkopt_choice *choice,
-    const cat89_allocator *allocator, cat89_opt_problem **out)
+                                         size_t edges,
+                                         const cat89_networkopt_choice *choice,
+                                         const cat89_allocator *allocator,
+                                         cat89_opt_problem **out)
 {
     size_t i;
     size_t sink;

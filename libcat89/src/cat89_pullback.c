@@ -11,9 +11,9 @@ struct cat89_pullback
 };
 
 cat89_status cat89_pullback_new(cat89_category *category,
-                               const cat89_pullback_ops *ops, void *ctx,
-                               const cat89_allocator *allocator,
-                               cat89_pullback **out)
+                                const cat89_pullback_ops *ops, void *ctx,
+                                const cat89_allocator *allocator,
+                                cat89_pullback **out)
 {
     cat89_pullback *p;
     cat89_status st;
@@ -74,8 +74,8 @@ void cat89_pullback_release(cat89_pullback *p)
     }
 }
 
-static cat89_status shared_codomain(const cat89_pullback *p,
-                                    cat89_mor *f, cat89_mor *g)
+static cat89_status shared_codomain(const cat89_pullback *p, cat89_mor *f,
+                                    cat89_mor *g)
 {
     const cat89_obj *a;
     const cat89_obj *b;
@@ -94,12 +94,11 @@ static cat89_status shared_codomain(const cat89_pullback *p,
     return cat89_obj_same(p->category, a, b) ? CAT89_OK : CAT89_DOMAIN;
 }
 
-cat89_status cat89_pullback_make(const cat89_pullback *p,
-                                cat89_mor *f, cat89_mor *g,
-                                cat89_limit **out_limit,
-                                const cat89_obj **out_a,
-                                const cat89_obj **out_b,
-                                const cat89_obj **out_c)
+cat89_status cat89_pullback_make(const cat89_pullback *p, cat89_mor *f,
+                                 cat89_mor *g, cat89_limit **out_limit,
+                                 const cat89_obj **out_a,
+                                 const cat89_obj **out_b,
+                                 const cat89_obj **out_c)
 {
     cat89_limit *limit = NULL;
     const cat89_obj *a = NULL;

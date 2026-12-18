@@ -1,5 +1,5 @@
-#include <cat89/gat.h>
 #include <cat89/extension.h>
+#include <cat89/gat.h>
 
 /* Substitution closures avoid allocating temporary substituted trees.
  * A variable under an environment refers to one argument in its
@@ -34,8 +34,8 @@ static int term_shape(const cat89_gat_term *t)
            (t->arity == 0 || t->args != NULL);
 }
 
-static cat89_status resolve(const cat89_gat_term **t,
-                             const struct env **e, size_t *depth)
+static cat89_status resolve(const cat89_gat_term **t, const struct env **e,
+                            size_t *depth)
 {
     while (*e != NULL && *t != NULL && (*t)->kind == CAT89_GAT_VARIABLE)
     {
@@ -55,7 +55,8 @@ static cat89_status resolve(const cat89_gat_term **t,
 }
 
 static cat89_status terms_equal(const cat89_gat_term *a, const struct env *ae,
-    const cat89_gat_term *b, const struct env *be, size_t depth)
+                                const cat89_gat_term *b, const struct env *be,
+                                size_t depth)
 {
     size_t i;
     cat89_status st;
@@ -92,9 +93,9 @@ static cat89_status terms_equal(const cat89_gat_term *a, const struct env *ae,
     return CAT89_OK;
 }
 
-static cat89_status types_equal(const cat89_gat_type *a,
-    const struct env *ae, const cat89_gat_type *b, const struct env *be,
-    size_t depth)
+static cat89_status types_equal(const cat89_gat_type *a, const struct env *ae,
+                                const cat89_gat_type *b, const struct env *be,
+                                size_t depth)
 {
     size_t i;
     cat89_status st;
@@ -120,12 +121,14 @@ static cat89_status types_equal(const cat89_gat_type *a,
 }
 
 static cat89_status check_term(const struct scope *s,
-    const cat89_gat_term *term, const cat89_gat_type *expected,
-    const struct env *expected_env, size_t depth);
+                               const cat89_gat_term *term,
+                               const cat89_gat_type *expected,
+                               const struct env *expected_env, size_t depth);
 
 static cat89_status check_arguments(const struct scope *s,
-    const cat89_gat_context *parameters, const cat89_gat_term *const *args,
-    size_t count, size_t depth)
+                                    const cat89_gat_context *parameters,
+                                    const cat89_gat_term *const *args,
+                                    size_t count, size_t depth)
 {
     struct env e;
     size_t i;
@@ -157,8 +160,8 @@ static cat89_status check_arguments(const struct scope *s,
  * required substitution into that type. The caller owns the env slot.
  */
 static cat89_status infer(const struct scope *s, const cat89_gat_term *term,
-    size_t depth, const cat89_gat_type **type, struct env *storage,
-    const struct env **environment)
+                          size_t depth, const cat89_gat_type **type,
+                          struct env *storage, const struct env **environment)
 {
     const cat89_gat_decl *d;
     cat89_status st;
@@ -190,8 +193,7 @@ static cat89_status infer(const struct scope *s, const cat89_gat_term *term,
     {
         return CAT89_DOMAIN;
     }
-    st = check_arguments(s, &d->parameters, term->args, term->arity,
-                          depth - 1);
+    st = check_arguments(s, &d->parameters, term->args, term->arity, depth - 1);
     if (st != CAT89_OK)
     {
         return st;
@@ -205,8 +207,9 @@ static cat89_status infer(const struct scope *s, const cat89_gat_term *term,
 }
 
 static cat89_status check_term(const struct scope *s,
-    const cat89_gat_term *term, const cat89_gat_type *expected,
-    const struct env *expected_env, size_t depth)
+                               const cat89_gat_term *term,
+                               const cat89_gat_type *expected,
+                               const struct env *expected_env, size_t depth)
 {
     const cat89_gat_type *actual;
     struct env e;
@@ -222,7 +225,7 @@ static cat89_status check_term(const struct scope *s,
 }
 
 static cat89_status check_type(const struct scope *s,
-    const cat89_gat_type *type, size_t depth)
+                               const cat89_gat_type *type, size_t depth)
 {
     const cat89_gat_decl *d;
 
@@ -244,11 +247,11 @@ static cat89_status check_type(const struct scope *s,
         return CAT89_DOMAIN;
     }
     return check_arguments(s, &d->parameters, type->args, type->arity,
-                            depth - 1);
+                           depth - 1);
 }
 
-static cat89_status check_context(struct scope *s,
-    const cat89_gat_context *context, size_t depth)
+static cat89_status
+check_context(struct scope *s, const cat89_gat_context *context, size_t depth)
 {
     size_t i;
     cat89_status st;
@@ -272,7 +275,8 @@ static cat89_status check_context(struct scope *s,
 }
 
 static cat89_status check_equation(struct scope *s,
-    const cat89_gat_equation *equation, size_t depth)
+                                   const cat89_gat_equation *equation,
+                                   size_t depth)
 {
     const cat89_gat_type *type;
     struct env e;
@@ -337,8 +341,9 @@ cat89_status cat89_gat_validate(const cat89_gat_signature *signature,
 }
 
 cat89_status cat89_gat_check(const cat89_gat_signature *signature,
-    const cat89_gat_context *context, const cat89_gat_term *term,
-    const cat89_gat_type *expected, size_t depth)
+                             const cat89_gat_context *context,
+                             const cat89_gat_term *term,
+                             const cat89_gat_type *expected, size_t depth)
 {
     struct scope s;
     cat89_status st;
@@ -371,7 +376,7 @@ struct evaluation
 };
 
 static cat89_status evaluate(struct evaluation *e, const cat89_gat_term *t,
-    size_t depth, const void **out)
+                             size_t depth, const void **out)
 {
     const void **args = NULL;
     size_t bytes;
@@ -417,11 +422,12 @@ static cat89_status evaluate(struct evaluation *e, const cat89_gat_term *t,
     return st;
 }
 
-cat89_status cat89_gat_evaluate(const cat89_gat_signature *signature,
-    const cat89_gat_context *context, const cat89_gat_term *term,
-    const cat89_gat_type *expected, const void *const *valuation,
-    size_t count, cat89_gat_apply apply, void *ctx, size_t depth,
-    const cat89_allocator *allocator, const void **out)
+cat89_status
+cat89_gat_evaluate(const cat89_gat_signature *signature,
+                   const cat89_gat_context *context, const cat89_gat_term *term,
+                   const cat89_gat_type *expected, const void *const *valuation,
+                   size_t count, cat89_gat_apply apply, void *ctx, size_t depth,
+                   const cat89_allocator *allocator, const void **out)
 {
     struct evaluation e;
     cat89_status st;

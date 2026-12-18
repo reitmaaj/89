@@ -9,13 +9,10 @@ static const size_t zero[] = {0};
 static const size_t one[] = {1};
 static const size_t two[] = {2};
 static const cat89_wiring_interface i = {1, type, 1, type};
-static const cat89_wiring_box serial[] = {
-    {{1, type, 1, type}, zero},
-    {{1, type, 1, type}, one}};
-static const cat89_wiring_box bad_type[] = {
-    {{1, other, 1, type}, zero}};
-static const cat89_wiring_box feedback[] = {
-    {{1, type, 1, type}, one}};
+static const cat89_wiring_box serial[] = {{{1, type, 1, type}, zero},
+                                          {{1, type, 1, type}, one}};
+static const cat89_wiring_box bad_type[] = {{{1, other, 1, type}, zero}};
+static const cat89_wiring_box feedback[] = {{{1, type, 1, type}, one}};
 
 int main(void)
 {
@@ -60,17 +57,16 @@ int main(void)
     T_STATUS(cat89_operad_identity(ops, NULL, &i, &op), CAT89_OK);
     T_ASSERT(cat89_wiring_equal(id, (const cat89_wiring *)(const void *)op));
     cat89_operad_release(ops, NULL, op);
-    T_STATUS(cat89_operad_insert(ops, NULL,
-        (const cat89_operad_operation *)(const void *)id, 0,
-        (const cat89_operad_operation *)(const void *)d, &op), CAT89_OK);
+    T_STATUS(cat89_operad_insert(
+                 ops, NULL, (const cat89_operad_operation *)(const void *)id, 0,
+                 (const cat89_operad_operation *)(const void *)d, &op),
+             CAT89_OK);
     T_ASSERT(cat89_wiring_equal(d, (const cat89_wiring *)(const void *)op));
     cat89_operad_release(ops, NULL, op);
 
-    T_STATUS(cat89_wiring_new(&i, bad_type, 1, one, NULL, &x),
-             CAT89_DOMAIN);
+    T_STATUS(cat89_wiring_new(&i, bad_type, 1, one, NULL, &x), CAT89_DOMAIN);
     T_ASSERT(x == NULL);
-    T_STATUS(cat89_wiring_new(&i, feedback, 1, one, NULL, &x),
-             CAT89_DOMAIN);
+    T_STATUS(cat89_wiring_new(&i, feedback, 1, one, NULL, &x), CAT89_DOMAIN);
     T_ASSERT(x == NULL);
     cat89_wiring_release(wire);
     cat89_wiring_release(id);

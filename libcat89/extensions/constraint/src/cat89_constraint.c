@@ -34,8 +34,7 @@ cat89_status cat89_constraint_new(const cat89_allocator *allocator,
     }
     p->allocator = *allocator;
     cat89_extension_vec_init(&p->domains, sizeof(size_t));
-    cat89_extension_vec_init(&p->relations,
-                             sizeof(cat89_constraint_relation));
+    cat89_extension_vec_init(&p->relations, sizeof(cat89_constraint_relation));
     *out = p;
     return CAT89_OK;
 }
@@ -119,9 +118,9 @@ cat89_status cat89_constraint_domain(const cat89_constraint_problem *p,
     return CAT89_OK;
 }
 
-cat89_status cat89_constraint_relation_at(
-    const cat89_constraint_problem *p, size_t index,
-    cat89_constraint_relation *out)
+cat89_status cat89_constraint_relation_at(const cat89_constraint_problem *p,
+                                          size_t index,
+                                          cat89_constraint_relation *out)
 {
     const cat89_constraint_relation *r;
     static const cat89_constraint_relation empty = {0};
@@ -145,7 +144,7 @@ cat89_status cat89_constraint_relation_at(
 }
 
 static cat89_status copy_array(const cat89_allocator *a, const size_t *src,
-                                size_t count, const size_t **out)
+                               size_t count, const size_t **out)
 {
     size_t bytes;
     size_t *copy;
@@ -176,8 +175,8 @@ static cat89_status copy_array(const cat89_allocator *a, const size_t *src,
 }
 
 static cat89_status check_relation(const cat89_constraint_problem *p,
-                                    size_t arity, const size_t *vars,
-                                    size_t cells, const size_t *values)
+                                   size_t arity, const size_t *vars,
+                                   size_t cells, const size_t *values)
 {
     size_t i;
     const size_t *domain;
@@ -205,9 +204,9 @@ static cat89_status check_relation(const cat89_constraint_problem *p,
 }
 
 static cat89_status append(cat89_constraint_problem *p,
-                            cat89_constraint_kind kind, size_t arity,
-                            const size_t *vars, size_t rows,
-                            const size_t *values)
+                           cat89_constraint_kind kind, size_t arity,
+                           const size_t *vars, size_t rows,
+                           const size_t *values)
 {
     cat89_constraint_relation r;
     size_t cells;
@@ -259,7 +258,7 @@ static cat89_status append(cat89_constraint_problem *p,
 }
 
 static cat89_status binary(cat89_constraint_problem *p,
-                            cat89_constraint_kind kind, size_t a, size_t b)
+                           cat89_constraint_kind kind, size_t a, size_t b)
 {
     size_t vars[2];
 
@@ -268,21 +267,21 @@ static cat89_status binary(cat89_constraint_problem *p,
     return append(p, kind, 2, vars, 0, NULL);
 }
 
-cat89_status cat89_constraint_equal(cat89_constraint_problem *p,
-                                    size_t a, size_t b)
+cat89_status cat89_constraint_equal(cat89_constraint_problem *p, size_t a,
+                                    size_t b)
 {
     return binary(p, CAT89_CONSTRAINT_EQUAL, a, b);
 }
 
-cat89_status cat89_constraint_unequal(cat89_constraint_problem *p,
-                                      size_t a, size_t b)
+cat89_status cat89_constraint_unequal(cat89_constraint_problem *p, size_t a,
+                                      size_t b)
 {
     return binary(p, CAT89_CONSTRAINT_UNEQUAL, a, b);
 }
 
-cat89_status cat89_constraint_table(cat89_constraint_problem *p,
-                                    size_t arity, const size_t *vars,
-                                    size_t rows, const size_t *values)
+cat89_status cat89_constraint_table(cat89_constraint_problem *p, size_t arity,
+                                    const size_t *vars, size_t rows,
+                                    const size_t *values)
 {
     return append(p, CAT89_CONSTRAINT_TABLE, arity, vars, rows, values);
 }
@@ -327,8 +326,7 @@ static int accepts(const cat89_constraint_relation *r, const size_t *a)
 }
 
 cat89_status cat89_constraint_validate(const cat89_constraint_problem *p,
-                                       const size_t *a, size_t count,
-                                       int *out)
+                                       const size_t *a, size_t count, int *out)
 {
     size_t i;
     const size_t *domain;
@@ -363,10 +361,11 @@ cat89_status cat89_constraint_validate(const cat89_constraint_problem *p,
     return CAT89_OK;
 }
 
-cat89_status cat89_constraint_solve(
-    const cat89_constraint_problem *p, cat89_constraint_solver solver,
-    void *ctx, const cat89_constraint_options *options, size_t *a,
-    size_t count, cat89_constraint_result *out)
+cat89_status cat89_constraint_solve(const cat89_constraint_problem *p,
+                                    cat89_constraint_solver solver, void *ctx,
+                                    const cat89_constraint_options *options,
+                                    size_t *a, size_t count,
+                                    cat89_constraint_result *out)
 {
     static const cat89_constraint_options unlimited = {0, 0};
     cat89_constraint_result result = CAT89_CONSTRAINT_UNKNOWN;

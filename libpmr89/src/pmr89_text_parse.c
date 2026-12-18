@@ -23,8 +23,8 @@ typedef struct atoms
     size_t capacity;
 } atoms;
 
-static pmr89_status fail(parser *p, pmr89_status st, size_t start,
-                         size_t end, const char *code, const char *message)
+static pmr89_status fail(parser *p, pmr89_status st, size_t start, size_t end,
+                         const char *code, const char *message)
 {
     pmr89_text_diagnostic *d;
     size_t i;
@@ -174,13 +174,13 @@ static pmr89_status identifier(parser *p, string89 *out)
     first = 1;
     while (p->pos < p->size)
     {
-        if (unicode89_utf8_decode(p->source, p->size, p->pos, &cp, &next)
-            != UNICODE89_OK)
+        if (unicode89_utf8_decode(p->source, p->size, p->pos, &cp, &next) !=
+            UNICODE89_OK)
         {
             return PMR89_EUTF8;
         }
-        if (first ? !unicode89_identifier_xid_start(cp) :
-                    !unicode89_identifier_xid_continue(cp))
+        if (first ? !unicode89_identifier_xid_start(cp)
+                  : !unicode89_identifier_xid_continue(cp))
         {
             break;
         }
@@ -196,9 +196,12 @@ static pmr89_status identifier(parser *p, string89 *out)
 
 static int hex(unsigned char c)
 {
-    if (c >= '0' && c <= '9') return (int)(c - '0');
-    if (c >= 'a' && c <= 'f') return (int)(c - 'a') + 10;
-    if (c >= 'A' && c <= 'F') return (int)(c - 'A') + 10;
+    if (c >= '0' && c <= '9')
+        return (int)(c - '0');
+    if (c >= 'a' && c <= 'f')
+        return (int)(c - 'a') + 10;
+    if (c >= 'A' && c <= 'F')
+        return (int)(c - 'A') + 10;
     return -1;
 }
 
@@ -236,15 +239,30 @@ static pmr89_status escape(parser *p, unicode89_cp *cp)
     c = p->source[p->pos++];
     switch (c)
     {
-    case '"': case '\\': case '/': *cp = c; return PMR89_OK;
-    case 'b': *cp = 8; return PMR89_OK;
-    case 'f': *cp = 12; return PMR89_OK;
-    case 'n': *cp = 10; return PMR89_OK;
-    case 'r': *cp = 13; return PMR89_OK;
-    case 't': *cp = 9; return PMR89_OK;
+    case '"':
+    case '\\':
+    case '/':
+        *cp = c;
+        return PMR89_OK;
+    case 'b':
+        *cp = 8;
+        return PMR89_OK;
+    case 'f':
+        *cp = 12;
+        return PMR89_OK;
+    case 'n':
+        *cp = 10;
+        return PMR89_OK;
+    case 'r':
+        *cp = 13;
+        return PMR89_OK;
+    case 't':
+        *cp = 9;
+        return PMR89_OK;
     case 'u':
         st = u4(p, &a);
-        if (st != PMR89_OK) return st;
+        if (st != PMR89_OK)
+            return st;
         if (unicode89_utf16_is_high_surrogate(a))
         {
             if (p->size - p->pos < 2 || p->source[p->pos] != '\\' ||
@@ -254,7 +272,8 @@ static pmr89_status escape(parser *p, unicode89_cp *cp)
             }
             p->pos += 2;
             st = u4(p, &b);
-            if (st != PMR89_OK) return st;
+            if (st != PMR89_OK)
+                return st;
             if (!unicode89_utf16_decode_pair(a, b, cp))
             {
                 return syntax(p, "invalid-surrogate", "invalid surrogate pair");
@@ -301,8 +320,8 @@ static pmr89_status string_literal(parser *p, string89 *out)
         }
         else
         {
-            if (unicode89_utf8_decode(p->source, p->size, p->pos, &cp, &next)
-                != UNICODE89_OK)
+            if (unicode89_utf8_decode(p->source, p->size, p->pos, &cp, &next) !=
+                UNICODE89_OK)
             {
                 st = PMR89_EUTF8;
                 break;
@@ -316,22 +335,21 @@ static pmr89_status string_literal(parser *p, string89 *out)
         }
         if (st == PMR89_OK)
         {
-            st = pmr89_priv_string_status(string89_buf_append_cp(&buf, NULL, cp));
+            st = pmr89_priv_string_status(
+                string89_buf_append_cp(&buf, NULL, cp));
         }
     }
     if (st == PMR89_OK)
     {
-        st = closed ? pmr89_priv_string_status(string89_take(out, &buf)) :
-            syntax(p, "unterminated-string", "expected closing quote");
+        st = closed
+                 ? pmr89_priv_string_status(string89_take(out, &buf))
+                 : syntax(p, "unterminated-string", "expected closing quote");
     }
     string89_buf_free(&buf, NULL);
     return st;
 }
 
-static int digit(unsigned char c)
-{
-    return c >= '0' && c <= '9';
-}
+static int digit(unsigned char c) { return c >= '0' && c <= '9'; }
 
 static pmr89_status integer_literal(parser *p, string89 *out)
 {
@@ -342,15 +360,19 @@ static pmr89_status integer_literal(parser *p, string89 *out)
     pmr89_status st;
 
     negative = p->source[p->pos] == '-';
-    if (negative || p->source[p->pos] == '+') ++p->pos;
+    if (negative || p->source[p->pos] == '+')
+        ++p->pos;
     start = p->pos;
-    while (p->pos < p->size && digit(p->source[p->pos])) ++p->pos;
+    while (p->pos < p->size && digit(p->source[p->pos]))
+        ++p->pos;
     if (start == p->pos)
     {
         return syntax(p, "expected-integer", "expected decimal digits");
     }
-    while (p->pos - start > 1 && p->source[start] == '0') ++start;
-    if (p->source[start] == '0') negative = 0;
+    while (p->pos - start > 1 && p->source[start] == '0')
+        ++start;
+    if (p->source[start] == '0')
+        negative = 0;
     string89_buf_init(&buf);
     st = negative ? pmr89_priv_append_ascii(&buf, "-") : PMR89_OK;
     v.data = p->source + start;
@@ -401,8 +423,10 @@ static pmr89_status term(parser *p, int rhs, pmr89_term *out)
         table = kind == PMR89_PRIV_NAME ? &p->vars : &p->symbols->constants;
         old = table->count;
         st = pmr89_priv_intern(table, kind, 0, string89_view_of(&name),
-                               kind == PMR89_PRIV_NAME ? (unsigned long)(-(LONG_MIN + 1)) :
-                               (unsigned long)LONG_MAX, &index);
+                               kind == PMR89_PRIV_NAME
+                                   ? (unsigned long)(-(LONG_MIN + 1))
+                                   : (unsigned long)LONG_MAX,
+                               &index);
         if (st == PMR89_OK)
         {
             if (kind == PMR89_PRIV_NAME && rhs && index >= old)
@@ -447,9 +471,12 @@ static pmr89_status atom(parser *p, int rhs, pmr89_atom *out)
         do
         {
             st = term(p, rhs, &value);
-            if (st != PMR89_OK) break;
-            st = pmr89_priv_reserve(terms, count, sizeof(*terms), &capacity, &mem);
-            if (st != PMR89_OK) break;
+            if (st != PMR89_OK)
+                break;
+            st = pmr89_priv_reserve(terms, count, sizeof(*terms), &capacity,
+                                    &mem);
+            if (st != PMR89_OK)
+                break;
             terms = mem;
             terms[count++] = value;
         } while (take(p, ','));
@@ -482,11 +509,13 @@ static pmr89_status multiset(parser *p, int rhs, atoms *side)
     do
     {
         st = pmr89_priv_reserve(side->items, side->count, sizeof(*side->items),
-                                 &side->capacity, &mem);
-        if (st != PMR89_OK) return st;
+                                &side->capacity, &mem);
+        if (st != PMR89_OK)
+            return st;
         side->items = mem;
         st = atom(p, rhs, &side->items[side->count]);
-        if (st != PMR89_OK) return st;
+        if (st != PMR89_OK)
+            return st;
         ++side->count;
     } while (take(p, ','));
     return PMR89_OK;
@@ -494,8 +523,8 @@ static pmr89_status multiset(parser *p, int rhs, atoms *side)
 
 static pmr89_status statement(parser *p, pmr89_text_document *doc, atoms *facts)
 {
-    atoms lhs = { NULL, 0, 0 };
-    atoms rhs = { NULL, 0, 0 };
+    atoms lhs = {NULL, 0, 0};
+    atoms rhs = {NULL, 0, 0};
     pmr89_status st;
     int is_rule;
     void *mem;
@@ -505,7 +534,8 @@ static pmr89_status statement(parser *p, pmr89_text_document *doc, atoms *facts)
     start = p->pos;
     is_rule = arrow(p);
     st = is_rule ? PMR89_OK : multiset(p, 0, &lhs);
-    if (st == PMR89_OK && !is_rule) is_rule = arrow(p);
+    if (st == PMR89_OK && !is_rule)
+        is_rule = arrow(p);
     if (st == PMR89_OK && is_rule)
     {
         if (!take(p, '.'))
@@ -516,7 +546,7 @@ static pmr89_status statement(parser *p, pmr89_text_document *doc, atoms *facts)
         }
         if (st == PMR89_OK)
             st = pmr89_priv_reserve(doc->rules, doc->count, sizeof(*doc->rules),
-                                     &doc->capacity, &mem);
+                                    &doc->capacity, &mem);
         if (st == PMR89_OK)
         {
             doc->rules = mem;
@@ -543,7 +573,8 @@ static pmr89_status statement(parser *p, pmr89_text_document *doc, atoms *facts)
                       "standalone facts must be ground");
         if (st == PMR89_OK)
             st = pmr89_priv_reserve(facts->items, facts->count,
-                                     sizeof(*facts->items), &facts->capacity, &mem);
+                                    sizeof(*facts->items), &facts->capacity,
+                                    &mem);
         if (st == PMR89_OK)
         {
             facts->items = mem;
@@ -569,7 +600,7 @@ pmr89_status pmr89_text_parse(pmr89_text_symbols *symbols,
     size_t nc;
     size_t i;
     size_t next;
-    atoms facts = { NULL, 0, 0 };
+    atoms facts = {NULL, 0, 0};
     pmr89_fact *initial;
 
     p.source = source;
@@ -581,7 +612,8 @@ pmr89_status pmr89_text_parse(pmr89_text_symbols *symbols,
     p.vars.capacity = 0;
     p.diagnostic = diagnostic;
     if (symbols == NULL || out == NULL || (source == NULL && size != 0))
-        return fail(&p, PMR89_EINVAL, 0, 0, "invalid-argument", "invalid argument");
+        return fail(&p, PMR89_EINVAL, 0, 0, "invalid-argument",
+                    "invalid argument");
     if (diagnostic != NULL)
         diagnostic->status = PMR89_OK;
     /* Validate the entire source, including text after a syntax error. */
@@ -589,12 +621,14 @@ pmr89_status pmr89_text_parse(pmr89_text_symbols *symbols,
     while (i < size)
     {
         if (unicode89_utf8_decode(source, size, i, NULL, &next) != UNICODE89_OK)
-            return fail(&p, PMR89_EUTF8, i, i + 1, "invalid-utf8", "malformed UTF-8");
+            return fail(&p, PMR89_EUTF8, i, i + 1, "invalid-utf8",
+                        "malformed UTF-8");
         i = next;
     }
     doc = malloc(sizeof(*doc));
     if (doc == NULL)
-        return fail(&p, PMR89_ENOMEM, 0, 0, "out-of-memory", "allocation failed");
+        return fail(&p, PMR89_ENOMEM, 0, 0, "out-of-memory",
+                    "allocation failed");
     doc->state = NULL;
     doc->rules = NULL;
     doc->count = 0;
@@ -616,7 +650,8 @@ pmr89_status pmr89_text_parse(pmr89_text_symbols *symbols,
         else
         {
             initial = malloc(facts.count * sizeof(*initial));
-            if (initial == NULL) st = PMR89_ENOMEM;
+            if (initial == NULL)
+                st = PMR89_ENOMEM;
         }
     }
     if (st == PMR89_OK)
@@ -637,7 +672,8 @@ pmr89_status pmr89_text_parse(pmr89_text_symbols *symbols,
         pmr89_priv_table_truncate(&symbols->predicates, np);
         pmr89_priv_table_truncate(&symbols->constants, nc);
         if (diagnostic != NULL && diagnostic->status == PMR89_OK)
-            fail(&p, st, p.pos, p.pos, "parse-failure", "could not construct document");
+            fail(&p, st, p.pos, p.pos, "parse-failure",
+                 "could not construct document");
         return st;
     }
     *out = doc;

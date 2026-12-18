@@ -199,7 +199,8 @@ static void release(void *ctx, cat89_mor *m)
 }
 
 static cat89_status new_mor(struct schema *s, const struct instance *a,
-    const struct instance *b, struct transformation **out)
+                            const struct instance *b,
+                            struct transformation **out)
 {
     struct transformation *t;
     cat89_status st;
@@ -223,8 +224,7 @@ static cat89_status new_mor(struct schema *s, const struct instance *a,
     return CAT89_OK;
 }
 
-static void publish(struct schema *s, struct transformation *t,
-                     cat89_mor **out)
+static void publish(struct schema *s, struct transformation *t, cat89_mor **out)
 {
     t->next = s->morphisms;
     s->morphisms = t;
@@ -256,8 +256,8 @@ static cat89_status identity(void *ctx, const cat89_obj *o, cat89_mor **out)
     return CAT89_OK;
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-    const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     struct schema *s = ctx;
     const struct transformation *a = mor(f);
@@ -285,16 +285,16 @@ static cat89_status compose(void *ctx, const cat89_mor *g,
     return CAT89_OK;
 }
 
-static cat89_status obj_equal(void *ctx, const cat89_obj *a,
-    const cat89_obj *b, int *out)
+static cat89_status obj_equal(void *ctx, const cat89_obj *a, const cat89_obj *b,
+                              int *out)
 {
     (void)ctx;
     *out = a == b;
     return CAT89_OK;
 }
 
-static cat89_status mor_equal(void *ctx, const cat89_mor *f,
-    const cat89_mor *g, int *out)
+static cat89_status mor_equal(void *ctx, const cat89_mor *f, const cat89_mor *g,
+                              int *out)
 {
     const struct transformation *a = mor(f);
     const struct transformation *b = mor(g);
@@ -317,14 +317,15 @@ static cat89_status mor_equal(void *ctx, const cat89_mor *f,
     return CAT89_OK;
 }
 
-static const cat89_category_ops ops = {
-    dom, cod, identity, compose, same, retain, release, owns_obj,
-    owns_mor, destroy};
+static const cat89_category_ops ops = {dom,      cod,    identity, compose,
+                                       same,     retain, release,  owns_obj,
+                                       owns_mor, destroy};
 static const cat89_eq_ops equality = {obj_equal, mor_equal, NULL};
 
-cat89_status cat89_acset_category_new(cat89_presentation *p,
-    const int *fixed, const size_t *sizes, size_t count,
-    const cat89_allocator *allocator, cat89_category **out, cat89_eq **eq)
+cat89_status cat89_acset_category_new(cat89_presentation *p, const int *fixed,
+                                      const size_t *sizes, size_t count,
+                                      const cat89_allocator *allocator,
+                                      cat89_category **out, cat89_eq **eq)
 {
     struct schema *s;
     cat89_category *category = NULL;
@@ -384,8 +385,8 @@ cat89_status cat89_acset_category_new(cat89_presentation *p,
             s->fixed[2 * i] = fixed != NULL && fixed[i] != 0 ? 1 : 0;
             s->fixed[2 * i + 1] = s->fixed[2 * i] ? sizes[i] : 0;
         }
-        st = cat89_extension_category_new(&ops, s, &token, allocator,
-                                           &category);
+        st =
+            cat89_extension_category_new(&ops, s, &token, allocator, &category);
     }
     if (st != CAT89_OK)
     {
@@ -413,7 +414,7 @@ const cat89_presentation *cat89_acset_schema(const cat89_category *c)
 }
 
 cat89_status cat89_acset_fixed(const cat89_category *c, size_t sort,
-    int *out_fixed, size_t *out_size)
+                               int *out_fixed, size_t *out_size)
 {
     struct schema *s = context(c);
 
@@ -433,7 +434,7 @@ cat89_status cat89_acset_fixed(const cat89_category *c, size_t sort,
 }
 
 static cat89_status dimensions(struct schema *s, struct instance *o,
-    const size_t *sizes, size_t cells)
+                               const size_t *sizes, size_t cells)
 {
     size_t i;
     size_t offset = 0;
@@ -497,7 +498,7 @@ static cat89_status valid_columns(struct schema *s, struct instance *o)
 }
 
 static size_t evaluate(const struct instance *o,
-    const cat89_presentation_path *path, size_t value)
+                       const cat89_presentation_path *path, size_t value)
 {
     size_t i;
 
@@ -535,8 +536,8 @@ static cat89_status equations(struct schema *s, struct instance *o)
 }
 
 cat89_status cat89_acset_obj(cat89_category *c, const size_t *sizes,
-    size_t count, const size_t *columns, size_t cells,
-    const cat89_obj **out)
+                             size_t count, const size_t *columns, size_t cells,
+                             const cat89_obj **out)
 {
     struct schema *s = context(c);
     struct instance *o;
@@ -603,7 +604,7 @@ cat89_status cat89_acset_obj(cat89_category *c, const size_t *sizes,
 }
 
 cat89_status cat89_acset_size(const cat89_category *c, const cat89_obj *o,
-    size_t sort, size_t *out)
+                              size_t sort, size_t *out)
 {
     struct schema *s = context(c);
 
@@ -621,7 +622,7 @@ cat89_status cat89_acset_size(const cat89_category *c, const cat89_obj *o,
 }
 
 cat89_status cat89_acset_apply(const cat89_category *c, const cat89_obj *o,
-    size_t edge, size_t element, size_t *out)
+                               size_t edge, size_t element, size_t *out)
 {
     struct schema *s = context(c);
     cat89_presentation_edge e;
@@ -649,8 +650,9 @@ cat89_status cat89_acset_apply(const cat89_category *c, const cat89_obj *o,
     return CAT89_OK;
 }
 
-static cat89_status check_components(struct schema *s,
-    const struct instance *a, const struct instance *b, const size_t *map)
+static cat89_status check_components(struct schema *s, const struct instance *a,
+                                     const struct instance *b,
+                                     const size_t *map)
 {
     size_t i;
     size_t j;
@@ -690,8 +692,8 @@ static cat89_status check_components(struct schema *s,
 }
 
 cat89_status cat89_acset_mor(cat89_category *c, const cat89_obj *source,
-    const cat89_obj *target, const size_t *components, size_t cells,
-    cat89_mor **out)
+                             const cat89_obj *target, const size_t *components,
+                             size_t cells, cat89_mor **out)
 {
     struct schema *s = context(c);
     const struct instance *a;
@@ -704,8 +706,8 @@ cat89_status cat89_acset_mor(cat89_category *c, const cat89_obj *source,
         return CAT89_INVALID;
     }
     *out = NULL;
-    if (s == NULL || !cat89_owns_obj(c, source) ||
-        !cat89_owns_obj(c, target) || (cells != 0 && components == NULL))
+    if (s == NULL || !cat89_owns_obj(c, source) || !cat89_owns_obj(c, target) ||
+        (cells != 0 && components == NULL))
     {
         return CAT89_INVALID;
     }
@@ -732,8 +734,8 @@ cat89_status cat89_acset_mor(cat89_category *c, const cat89_obj *source,
     return CAT89_OK;
 }
 
-cat89_status cat89_acset_component(const cat89_category *c,
-    const cat89_mor *m, size_t sort, size_t element, size_t *out)
+cat89_status cat89_acset_component(const cat89_category *c, const cat89_mor *m,
+                                   size_t sort, size_t element, size_t *out)
 {
     struct schema *s = context(c);
     const struct transformation *t;

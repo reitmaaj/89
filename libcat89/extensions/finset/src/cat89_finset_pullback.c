@@ -1,9 +1,9 @@
 #include <cat89/extension.h>
-#include <limits.h>
-#include <string.h>
 #include <cat89/finset.h>
 #include <cat89/shape.h>
+#include <limits.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct pair
 {
@@ -176,8 +176,7 @@ static int pair_compare(const void *left, const void *right)
     return 0;
 }
 
-static size_t lower(const struct pair *pairs, size_t n,
-                    const struct pair *key)
+static size_t lower(const struct pair *pairs, size_t n, const struct pair *key)
 {
     size_t lo = 0;
     size_t hi = n;
@@ -250,8 +249,8 @@ static cat89_status index_right(struct pb *p, size_t n, struct pair **out)
     return CAT89_OK;
 }
 
-static cat89_status match_left(struct pb *p, size_t i,
-                               const struct pair *index, size_t n)
+static cat89_status match_left(struct pb *p, size_t i, const struct pair *index,
+                               size_t n)
 {
     struct pair key;
     struct pair match;
@@ -280,7 +279,7 @@ static cat89_status match_left(struct pb *p, size_t i,
 }
 
 static cat89_status ensure_index(struct provider *provider, struct pb *p,
-                                  size_t n)
+                                 size_t n)
 {
     struct pair *index = NULL;
     cat89_status st;
@@ -522,8 +521,8 @@ static cat89_status points(struct pb *p, cat89_enum *enumeration)
     return st;
 }
 
-static cat89_status setup(struct pb *p, struct provider *provider,
-                          cat89_mor *f, cat89_mor *g)
+static cat89_status setup(struct pb *p, struct provider *provider, cat89_mor *f,
+                          cat89_mor *g)
 {
     cat89_status st;
 
@@ -558,8 +557,8 @@ static cat89_status build_limit(struct pb *p, cat89_limit **out)
     cat89_cone *cone = NULL;
     cat89_status st;
 
-    st = cat89_shape_category_new(CAT89_SHAPE_SPAN, &p->allocator,
-                                  &p->shape, NULL, &enumeration);
+    st = cat89_shape_category_new(CAT89_SHAPE_SPAN, &p->allocator, &p->shape,
+                                  NULL, &enumeration);
     if (st == CAT89_OK)
     {
         st = points(p, enumeration);
@@ -632,8 +631,8 @@ static void provider_destroy(void *ctx)
 static const cat89_pullback_ops provider_ops = {make, provider_destroy};
 
 cat89_status cat89_finset_pullback_new(cat89_category *category,
-                                      const cat89_allocator *allocator,
-                                      cat89_pullback **out)
+                                       const cat89_allocator *allocator,
+                                       cat89_pullback **out)
 {
     struct provider *p;
     cat89_status st;

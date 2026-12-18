@@ -1,6 +1,6 @@
 #include <cat89/extension.h>
-#include <test.h>
 #include <limits.h>
+#include <test.h>
 
 int cat89_test_failures = 0;
 
@@ -24,8 +24,8 @@ static cat89_status identity(void *ctx, const cat89_obj *o, cat89_mor **out)
     return CAT89_INVALID;
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-                            const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     (void)g;
     (void)f;
@@ -74,9 +74,9 @@ static void destroy(void *ctx)
     }
 }
 
-static const cat89_category_ops ops = {
-    endpoint, endpoint, identity, compose, same,
-    retain, release, owns_obj, owns_mor, destroy};
+static const cat89_category_ops ops = {endpoint, endpoint, identity, compose,
+                                       same,     retain,   release,  owns_obj,
+                                       owns_mor, destroy};
 
 static void test_tokens(void)
 {
@@ -96,8 +96,7 @@ static void test_tokens(void)
     T_ASSERT(ctx == &x);
     T_STATUS(cat89_extension_category_context(b, &token_a, &ctx), CAT89_OK);
     T_ASSERT(ctx == &y);
-    T_STATUS(cat89_extension_category_context(a, &token_b, &ctx),
-             CAT89_DOMAIN);
+    T_STATUS(cat89_extension_category_context(a, &token_b, &ctx), CAT89_DOMAIN);
     T_ASSERT(ctx == NULL);
     ctx = &x;
     T_STATUS(cat89_extension_category_context(plain, &token_a, &ctx),
@@ -158,11 +157,9 @@ static void test_storage(void)
     T_STATUS(cat89_extension_ref_inc(&refs), CAT89_INVALID);
     T_EQ_UL(refs, ULONG_MAX);
 
-    T_STATUS(cat89_extension_size_add((size_t)-1, 1, &result),
-             CAT89_NOMEM);
+    T_STATUS(cat89_extension_size_add((size_t)-1, 1, &result), CAT89_NOMEM);
     T_EQ_UL(result, 123);
-    T_STATUS(cat89_extension_size_mul((size_t)-1, 2, &result),
-             CAT89_NOMEM);
+    T_STATUS(cat89_extension_size_mul((size_t)-1, 2, &result), CAT89_NOMEM);
     T_EQ_UL(result, 123);
     T_STATUS(cat89_extension_size_add(3, 5, &result), CAT89_OK);
     T_EQ_UL(result, 8);

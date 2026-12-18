@@ -1,8 +1,8 @@
+#include "cat89_finset_priv.h"
 #include <cat89/extension.h>
+#include <cat89/finset.h>
 #include <limits.h>
 #include <string.h>
-#include <cat89/finset.h>
-#include "cat89_finset_priv.h"
 
 static const char finset_token = 0;
 
@@ -89,16 +89,14 @@ static int same(void *ctx, const cat89_obj *a, const cat89_obj *b)
     return ordinal_of(a)->size == ordinal_of(b)->size;
 }
 
-static cat89_status dom(void *ctx, const cat89_mor *mor,
-                        const cat89_obj **out)
+static cat89_status dom(void *ctx, const cat89_mor *mor, const cat89_obj **out)
 {
     (void)ctx;
     *out = (const cat89_obj *)(const void *)function_of(mor)->dom;
     return CAT89_OK;
 }
 
-static cat89_status cod(void *ctx, const cat89_mor *mor,
-                        const cat89_obj **out)
+static cat89_status cod(void *ctx, const cat89_mor *mor, const cat89_obj **out)
 {
     (void)ctx;
     *out = (const cat89_obj *)(const void *)function_of(mor)->cod;
@@ -150,19 +148,18 @@ static void dispose(struct finset_ctx *fs, struct function *f)
     cat89_extension_free(&fs->allocator, f);
 }
 
-static cat89_status function_new(struct finset_ctx *fs,
-                                const struct ordinal *a,
-                                const struct ordinal *b,
-                                int is_identity, struct function **out)
+static cat89_status function_new(struct finset_ctx *fs, const struct ordinal *a,
+                                 const struct ordinal *b, int is_identity,
+                                 struct function **out)
 {
     struct function *f;
     size_t bytes;
     cat89_status st;
 
     *out = NULL;
-    st = cat89_extension_size_mul(is_identity ? 0 : (b->size == 2 ? words(a->size) : a->size),
-                             b->size == 2 ? sizeof(unsigned long) : sizeof(size_t),
-                             &bytes);
+    st = cat89_extension_size_mul(
+        is_identity ? 0 : (b->size == 2 ? words(a->size) : a->size),
+        b->size == 2 ? sizeof(unsigned long) : sizeof(size_t), &bytes);
     if (st != CAT89_OK)
     {
         return st;
@@ -201,8 +198,7 @@ static cat89_status function_new(struct finset_ctx *fs,
     return CAT89_OK;
 }
 
-static void publish(struct finset_ctx *fs, struct function *f,
-                    cat89_mor **out)
+static void publish(struct finset_ctx *fs, struct function *f, cat89_mor **out)
 {
     f->next = fs->morphisms;
     f->prev = &fs->morphisms;
@@ -214,8 +210,7 @@ static void publish(struct finset_ctx *fs, struct function *f,
     *out = (cat89_mor *)(void *)f;
 }
 
-static cat89_status identity(void *ctx, const cat89_obj *obj,
-                             cat89_mor **out)
+static cat89_status identity(void *ctx, const cat89_obj *obj, cat89_mor **out)
 {
     struct finset_ctx *fs = ctx;
     struct function *f;
@@ -230,8 +225,8 @@ static cat89_status identity(void *ctx, const cat89_obj *obj,
     return CAT89_OK;
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-                            const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     struct finset_ctx *fs = ctx;
     const struct function *left = function_of(f);
@@ -312,19 +307,19 @@ static void destroy(void *ctx)
     cat89_extension_free(&fs->allocator, fs);
 }
 
-static const cat89_category_ops ops = {
-    dom, cod, identity, compose, same, retain, release, owns_obj, owns_mor,
-    destroy};
+static const cat89_category_ops ops = {dom,      cod,    identity, compose,
+                                       same,     retain, release,  owns_obj,
+                                       owns_mor, destroy};
 
-static cat89_status obj_equal(void *ctx, const cat89_obj *a,
-                              const cat89_obj *b, int *out)
+static cat89_status obj_equal(void *ctx, const cat89_obj *a, const cat89_obj *b,
+                              int *out)
 {
     *out = same(ctx, a, b);
     return CAT89_OK;
 }
 
-static cat89_status mor_equal(void *ctx, const cat89_mor *a,
-                              const cat89_mor *b, int *out)
+static cat89_status mor_equal(void *ctx, const cat89_mor *a, const cat89_mor *b,
+                              int *out)
 {
     const struct function *f = function_of(a);
     const struct function *g = function_of(b);
@@ -370,8 +365,8 @@ static struct finset_ctx *context(const cat89_category *category)
 }
 
 cat89_status cat89_finset_category_new(const cat89_allocator *allocator,
-                                      cat89_category **out_category,
-                                      cat89_eq **out_eq)
+                                       cat89_category **out_category,
+                                       cat89_eq **out_eq)
 {
     struct finset_ctx *fs;
     cat89_category *category;
@@ -426,7 +421,7 @@ cat89_status cat89_finset_category_new(const cat89_allocator *allocator,
 }
 
 cat89_status cat89_finset_obj(cat89_category *category, size_t cardinality,
-                             const cat89_obj **out_obj)
+                              const cat89_obj **out_obj)
 {
     struct finset_ctx *fs = context(category);
     struct ordinal *o;
@@ -461,8 +456,8 @@ cat89_status cat89_finset_obj(cat89_category *category, size_t cardinality,
 }
 
 cat89_status cat89_finset_mor(cat89_category *category, const cat89_obj *a,
-                             const cat89_obj *b, const size_t *mapping,
-                             size_t length, cat89_mor **out_mor)
+                              const cat89_obj *b, const size_t *mapping,
+                              size_t length, cat89_mor **out_mor)
 {
     struct finset_ctx *fs = context(category);
     struct function *f;
@@ -504,7 +499,7 @@ cat89_status cat89_finset_mor(cat89_category *category, const cat89_obj *a,
 }
 
 cat89_status cat89_finset_cardinality(const cat89_category *category,
-                                     const cat89_obj *obj, size_t *out_size)
+                                      const cat89_obj *obj, size_t *out_size)
 {
     if (out_size == NULL)
     {
@@ -520,8 +515,8 @@ cat89_status cat89_finset_cardinality(const cat89_category *category,
 }
 
 cat89_status cat89_finset_apply(const cat89_category *category,
-                               const cat89_mor *mor, size_t index,
-                               size_t *out_index)
+                                const cat89_mor *mor, size_t index,
+                                size_t *out_index)
 {
     const struct function *f;
 
@@ -550,9 +545,9 @@ int cat89_finset_is_category(const cat89_category *category)
 
 /* Backend-private kernels: validate all handles before touching payloads. */
 static cat89_status truth_result(struct finset_ctx *fs,
-                                  const struct ordinal *domain,
-                                  const struct ordinal *truth,
-                                  struct function **out)
+                                 const struct ordinal *domain,
+                                 const struct ordinal *truth,
+                                 struct function **out)
 {
     return function_new(fs, domain, truth, 0, out);
 }
@@ -611,8 +606,8 @@ cat89_status cat89_priv_finset_boolean(cat89_category *c, cat89_mor *p,
     {
         b = function_of(q);
     }
-    if (a->cod->size != 2 || (b != NULL &&
-        (b->cod->size != 2 || a->dom->size != b->dom->size)))
+    if (a->cod->size != 2 ||
+        (b != NULL && (b->cod->size != 2 || a->dom->size != b->dom->size)))
     {
         return CAT89_DOMAIN;
     }
@@ -625,8 +620,9 @@ cat89_status cat89_priv_finset_boolean(cat89_category *c, cat89_mor *p,
     {
         for (i = 0; i < words(a->dom->size); ++i)
         {
-            r->bits[i] = op == 0 ? ~a->bits[i] :
-                (op == 1 ? a->bits[i] & b->bits[i] : a->bits[i] | b->bits[i]);
+            r->bits[i] = op == 0 ? ~a->bits[i]
+                                 : (op == 1 ? a->bits[i] & b->bits[i]
+                                            : a->bits[i] | b->bits[i]);
         }
         mask_tail(r);
     }

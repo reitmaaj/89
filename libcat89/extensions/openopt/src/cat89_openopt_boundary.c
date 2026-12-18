@@ -1,5 +1,5 @@
-#include <cat89/openopt.h>
 #include <cat89/extension.h>
+#include <cat89/openopt.h>
 
 struct cat89_openopt
 {
@@ -11,8 +11,7 @@ struct cat89_openopt
     size_t *out;
 };
 
-static cat89_status ports_new(const cat89_allocator *a, size_t n,
-    size_t **out)
+static cat89_status ports_new(const cat89_allocator *a, size_t n, size_t **out)
 {
     size_t bytes;
     cat89_status s;
@@ -58,8 +57,8 @@ void cat89_openopt_release(cat89_openopt *p)
     }
 }
 
-static cat89_status shell_new(const cat89_allocator *a, size_t ni,
-    size_t no, cat89_openopt **out)
+static cat89_status shell_new(const cat89_allocator *a, size_t ni, size_t no,
+                              cat89_openopt **out)
 {
     cat89_openopt *p;
     cat89_status s;
@@ -107,7 +106,8 @@ static void copy_ports(size_t *dst, const size_t *src, size_t n, size_t shift)
 }
 
 static cat89_status clone_model(const cat89_opt_problem *model,
-    const cat89_allocator *a, cat89_opt_problem **out)
+                                const cat89_allocator *a,
+                                cat89_opt_problem **out)
 {
     cat89_opt_problem *empty;
     cat89_opt_sense sense;
@@ -126,9 +126,11 @@ static cat89_status clone_model(const cat89_opt_problem *model,
     return s;
 }
 
-cat89_status cat89_openopt_new(const cat89_opt_problem *model,
-    size_t inputs, const size_t *input, size_t outputs, const size_t *output,
-    const cat89_allocator *allocator, cat89_openopt **out)
+cat89_status cat89_openopt_new(const cat89_opt_problem *model, size_t inputs,
+                               const size_t *input, size_t outputs,
+                               const size_t *output,
+                               const cat89_allocator *allocator,
+                               cat89_openopt **out)
 {
     cat89_openopt *p;
     cat89_status s;
@@ -195,7 +197,8 @@ const size_t *cat89_openopt_outputs(const cat89_openopt *p)
 }
 
 cat89_status cat89_openopt_identity(size_t n, cat89_opt_sense sense,
-    const cat89_allocator *allocator, cat89_openopt **out)
+                                    const cat89_allocator *allocator,
+                                    cat89_openopt **out)
 {
     cat89_openopt *p;
     const cat89_opt_variable v = {{0, 0, 0.0, 0.0}, 0.0, 0};
@@ -229,7 +232,8 @@ cat89_status cat89_openopt_identity(size_t n, cat89_opt_sense sense,
 }
 
 static cat89_status combine(const cat89_openopt *a, const cat89_openopt *b,
-    int tensor, const cat89_allocator *allocator, cat89_openopt **out)
+                            int tensor, const cat89_allocator *allocator,
+                            cat89_openopt **out)
 {
     cat89_openopt *p;
     size_t ni = a->ni;
@@ -258,8 +262,8 @@ static cat89_status combine(const cat89_openopt *a, const cat89_openopt *b,
     {
         return s;
     }
-    s = cat89_openopt_glue(a->problem, b->problem, tensor ? 0 : a->no,
-        a->out, b->in, allocator, &p->problem);
+    s = cat89_openopt_glue(a->problem, b->problem, tensor ? 0 : a->no, a->out,
+                           b->in, allocator, &p->problem);
     if (s != CAT89_OK)
     {
         cat89_openopt_release(p);
@@ -287,8 +291,9 @@ static cat89_status combine(const cat89_openopt *a, const cat89_openopt *b,
 }
 
 cat89_status cat89_openopt_compose(const cat89_openopt *g,
-    const cat89_openopt *f, const cat89_allocator *allocator,
-    cat89_openopt **out)
+                                   const cat89_openopt *f,
+                                   const cat89_allocator *allocator,
+                                   cat89_openopt **out)
 {
     if (!out)
     {
@@ -299,8 +304,9 @@ cat89_status cat89_openopt_compose(const cat89_openopt *g,
 }
 
 cat89_status cat89_openopt_tensor(const cat89_openopt *a,
-    const cat89_openopt *b, const cat89_allocator *allocator,
-    cat89_openopt **out)
+                                  const cat89_openopt *b,
+                                  const cat89_allocator *allocator,
+                                  cat89_openopt **out)
 {
     if (!out)
     {

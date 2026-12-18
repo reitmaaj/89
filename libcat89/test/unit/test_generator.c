@@ -1,7 +1,7 @@
 #include <cat89/finset.h>
 #include <cat89/generator.h>
-#include <test.h>
 #include <stdlib.h>
+#include <test.h>
 
 int cat89_test_failures = 0;
 
@@ -27,8 +27,7 @@ static cat89_status open_iter(void *ctx, const cat89_obj *source, void **out)
     return CAT89_OK;
 }
 
-static cat89_status next_iter(void *ctx, void *iter, cat89_mor **out,
-                               int *done)
+static cat89_status next_iter(void *ctx, void *iter, cat89_mor **out, int *done)
 {
     struct iter *i = iter;
     cat89_status st;

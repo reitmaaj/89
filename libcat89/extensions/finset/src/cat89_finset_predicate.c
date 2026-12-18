@@ -1,8 +1,8 @@
+#include "cat89_finset_priv.h"
 #include <cat89/extension.h>
+#include <cat89/finset.h>
 #include <limits.h>
 #include <string.h>
-#include <cat89/finset.h>
-#include "cat89_finset_priv.h"
 
 struct logic
 {
@@ -29,14 +29,14 @@ static cat89_status meet(void *ctx, cat89_mor *p, cat89_mor *q, cat89_mor **out)
     return cat89_priv_finset_boolean(l->category, p, q, 1, out);
 }
 
-static cat89_status join(void *ctx, cat89_mor *p, cat89_mor *q,
-                          cat89_mor **out)
+static cat89_status join(void *ctx, cat89_mor *p, cat89_mor *q, cat89_mor **out)
 {
     struct logic *l = ctx;
     return cat89_priv_finset_boolean(l->category, p, q, 2, out);
 }
 
-static cat89_status exists(void *ctx, cat89_mor *f, cat89_mor *p, cat89_mor **out)
+static cat89_status exists(void *ctx, cat89_mor *f, cat89_mor *p,
+                           cat89_mor **out)
 {
     struct logic *l = ctx;
     return cat89_priv_finset_exists(l->category, f, p, out);
@@ -52,8 +52,8 @@ static void destroy(void *ctx)
 static const cat89_predicate_ops ops = {top, negate, meet, exists, destroy};
 
 cat89_status cat89_finset_predicate_new(cat89_category *category,
-                                       const cat89_allocator *allocator,
-                                       cat89_predicate_doctrine **out)
+                                        const cat89_allocator *allocator,
+                                        cat89_predicate_doctrine **out)
 {
     struct logic *l;
     const cat89_obj *truth;

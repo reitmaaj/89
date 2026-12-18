@@ -1,14 +1,14 @@
-#include <cat89/optimization.h>
-#include <cat89/openopt.h>
-#include <cat89/polyrel.h>
 #include <cat89/networkopt.h>
+#include <cat89/openopt.h>
+#include <cat89/optimization.h>
+#include <cat89/polyrel.h>
 #include <cat89/rewrite_opt.h>
 #ifdef CAT89_TEST_HIGHS
 #include <cat89/solver_highs.h>
 #endif
-#include <test.h>
-#include <stdlib.h>
 #include <float.h>
+#include <stdlib.h>
+#include <test.h>
 
 int cat89_test_failures = 0;
 
@@ -80,7 +80,7 @@ static cat89_allocator allocator_for(struct fault *f)
 }
 
 static cat89_opt_problem *two_variables(const cat89_allocator *a,
-    cat89_opt_sense sense)
+                                        cat89_opt_sense sense)
 {
     cat89_opt_problem *p = NULL;
     const cat89_opt_variable v = {{0, 0, 0.0, 0.0}, 0.0, 0};
@@ -130,8 +130,7 @@ static void factor_faults(void)
             T_EQ_UL(id, 2);
             T_EQ_UL(cat89_opt_variable_count(p), 3);
             T_EQ_UL(cat89_opt_row_count(p), 1);
-            T_STATUS(cat89_opt_validate(p, x, 3, 0.0, &valid, &obj),
-                CAT89_OK);
+            T_STATUS(cat89_opt_validate(p, x, 3, 0.0, &valid, &obj), CAT89_OK);
             T_ASSERT(valid && obj == 0.0);
         }
         else
@@ -142,7 +141,7 @@ static void factor_faults(void)
             T_EQ_UL(cat89_opt_row_count(p), 0);
             tracker.fail = 0;
             T_STATUS(cat89_opt_add_square(p, 2, cols, vals, 1.0, 2.0, &id),
-                CAT89_OK);
+                     CAT89_OK);
             T_EQ_UL(id, 2);
         }
         cat89_opt_release(p);
@@ -179,18 +178,18 @@ static void factor_values(void)
             return;
         }
         T_STATUS(cat89_opt_add_square(p, 2, bad_cols, vals, 1.0, 1.0, &id),
-            CAT89_INVALID);
+                 CAT89_INVALID);
         T_STATUS(cat89_opt_add_square(p, 2, cols, bad_vals, 1.0, 1.0, &id),
-            CAT89_INVALID);
+                 CAT89_INVALID);
         T_STATUS(cat89_opt_add_square(p, 2, cols, vals, 1.0, 0.0, &id),
-            CAT89_INVALID);
+                 CAT89_INVALID);
         T_EQ_UL(id, 999);
         T_EQ_UL(cat89_opt_variable_count(p), 2);
         T_STATUS(cat89_opt_add_square(p, 2, cols, vals, 1.0, 2.0, &id),
-            CAT89_OK);
+                 CAT89_OK);
         T_EQ_UL(id, 2);
         T_STATUS(cat89_opt_add_square(p, 0, NULL, NULL, 3.0, 4.0, &id),
-            CAT89_OK);
+                 CAT89_OK);
         T_EQ_UL(id, 3);
         for (i = -5; i <= 5; ++i)
         {
@@ -198,19 +197,19 @@ static void factor_values(void)
             {
                 x[0] = (double)i;
                 x[1] = (double)j;
-                x[2] = 2.0*x[0] - 3.0*x[1] + 1.0;
+                x[2] = 2.0 * x[0] - 3.0 * x[1] + 1.0;
                 x[3] = 3.0;
-                want = x[2]*x[2] + 18.0;
+                want = x[2] * x[2] + 18.0;
                 if (k)
                 {
                     want = -want;
                 }
                 T_STATUS(cat89_opt_validate(p, x, 4, 0.0, &valid, &obj),
-                    CAT89_OK);
+                         CAT89_OK);
                 T_ASSERT(valid && obj == want);
                 x[2] += 0.25;
                 T_STATUS(cat89_opt_validate(p, x, 4, 0.0, &valid, &obj),
-                    CAT89_OK);
+                         CAT89_OK);
                 T_ASSERT(!valid);
             }
         }
@@ -279,8 +278,7 @@ static void composition_faults(void)
     {
         return;
     }
-    T_STATUS(cat89_opt_add_square(p, 2, cols, vals, 0.0, 1.0, &id),
-        CAT89_OK);
+    T_STATUS(cat89_opt_add_square(p, 2, cols, vals, 0.0, 1.0, &id), CAT89_OK);
     for (i = 1; i < 128; ++i)
     {
         struct fault tracker = {0, 0, 0};
@@ -318,11 +316,9 @@ static void composition_faults(void)
 static void flow_faults(void)
 {
     const double balance[3] = {-2.0, 0.0, 2.0};
-    const cat89_networkopt_arc arc[3] = {
-        {0, 1, {{1, 1, 0.0, 4.0}, 1.0, 0}},
-        {1, 2, {{1, 1, 0.0, 4.0}, 2.0, 0}},
-        {0, 2, {{1, 1, 0.0, 4.0}, 4.0, 0}}
-    };
+    const cat89_networkopt_arc arc[3] = {{0, 1, {{1, 1, 0.0, 4.0}, 1.0, 0}},
+                                         {1, 2, {{1, 1, 0.0, 4.0}, 2.0, 0}},
+                                         {0, 2, {{1, 1, 0.0, 4.0}, 4.0, 0}}};
     size_t i;
     for (i = 1; i < 128; ++i)
     {
@@ -364,7 +360,8 @@ struct answer
 };
 
 static cat89_status fake_solver(void *ctx, const cat89_opt_problem *p,
-    const cat89_opt_options *o, double *x, cat89_opt_result *out)
+                                const cat89_opt_options *o, double *x,
+                                cat89_opt_result *out)
 {
     struct answer *a = ctx;
     (void)o;
@@ -395,8 +392,8 @@ static void callback_contract(void)
         a.outcome = (cat89_opt_result)k;
         x = 777.0;
         obj = 888.0;
-        T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1,
-            &result, &obj), CAT89_OK);
+        T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1, &result, &obj),
+                 CAT89_OK);
         T_ASSERT(result == a.outcome);
         if (result == CAT89_OPT_OPTIMAL || result == CAT89_OPT_FEASIBLE)
         {
@@ -411,18 +408,18 @@ static void callback_contract(void)
     a.error = CAT89_CALLBACK;
     x = 777.0;
     obj = 888.0;
-    T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1,
-        &result, &obj), CAT89_CALLBACK);
+    T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1, &result, &obj),
+             CAT89_CALLBACK);
     T_ASSERT(result == CAT89_OPT_UNKNOWN && x == 777.0 && obj == 888.0);
     a.error = CAT89_OK;
     a.value = 2.5;
-    T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1,
-        &result, &obj), CAT89_CALLBACK);
+    T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1, &result, &obj),
+             CAT89_CALLBACK);
     T_ASSERT(result == CAT89_OPT_UNKNOWN && x == 777.0 && obj == 888.0);
     a.invoked = 0;
     o.tolerance = 0.5;
-    T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1,
-        &result, &obj), CAT89_INVALID);
+    T_STATUS(cat89_opt_solve(p, fake_solver, &a, &o, &x, 1, &result, &obj),
+             CAT89_INVALID);
     T_EQ_UL(a.invoked, 0);
     cat89_opt_release(p);
 }
@@ -443,12 +440,11 @@ static void coupled_qp(void)
     {
         return;
     }
-    T_STATUS(cat89_opt_add_square(p, 2, cols, a, -6.0, 2.0, &id),
-        CAT89_OK);
-    T_STATUS(cat89_opt_add_square(p, 2, cols, b, -2.0, 4.0, &id),
-        CAT89_OK);
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        x, 4, &result, &obj), CAT89_OK);
+    T_STATUS(cat89_opt_add_square(p, 2, cols, a, -6.0, 2.0, &id), CAT89_OK);
+    T_STATUS(cat89_opt_add_square(p, 2, cols, b, -2.0, 4.0, &id), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, x, 4,
+                             &result, &obj),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL);
     T_ASSERT(x[0] > 3.99999 && x[0] < 4.00001);
     T_ASSERT(x[1] > 1.99999 && x[1] < 2.00001);
@@ -459,8 +455,7 @@ static void coupled_qp(void)
 static void assignment_family(void)
 {
     cat89_networkopt_choice edge[4] = {
-        {0, 0, 0.0}, {0, 1, 0.0}, {1, 0, 0.0}, {1, 1, 0.0}
-    };
+        {0, 0, 0.0}, {0, 1, 0.0}, {1, 0, 0.0}, {1, 1, 0.0}};
     cat89_networkopt_choice subset[4];
     unsigned mask;
     size_t n;
@@ -488,9 +483,10 @@ static void assignment_family(void)
         }
         p = NULL;
         T_STATUS(cat89_networkopt_assignment(2, 2, n, subset, NULL, &p),
-            CAT89_OK);
-        T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-            x, n+2, &result, &obj), CAT89_OK);
+                 CAT89_OK);
+        T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, x,
+                                 n + 2, &result, &obj),
+                 CAT89_OK);
         direct = (mask & 9U) == 9U;
         cross = (mask & 6U) == 6U;
         if (!direct && !cross)
@@ -501,7 +497,7 @@ static void assignment_family(void)
         {
             expected = cross ? 1.0 : 4.0;
             T_ASSERT(result == CAT89_OPT_OPTIMAL);
-            T_ASSERT(obj > expected-1e-6 && obj < expected+1e-6);
+            T_ASSERT(obj > expected - 1e-6 && obj < expected + 1e-6);
         }
         cat89_opt_release(p);
     }

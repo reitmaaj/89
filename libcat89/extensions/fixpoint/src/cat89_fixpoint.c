@@ -33,9 +33,9 @@ static cat89_status parallel(cat89_category *c, cat89_mor *a, cat89_mor *b)
 }
 
 cat89_status cat89_fixpoint_iterate(cat89_category *c, const cat89_eq *eq,
-                                   cat89_mor *seed, cat89_fixpoint_step step,
-                                   void *ctx, size_t budget,
-                                   cat89_mor **out, size_t *out_steps)
+                                    cat89_mor *seed, cat89_fixpoint_step step,
+                                    void *ctx, size_t budget, cat89_mor **out,
+                                    size_t *out_steps)
 {
     cat89_mor *current;
     cat89_mor *next;
@@ -52,8 +52,8 @@ cat89_status cat89_fixpoint_iterate(cat89_category *c, const cat89_eq *eq,
         return CAT89_INVALID;
     }
     *out = NULL;
-    if (c == NULL || cat89_eq_category(eq) != c ||
-        !cat89_owns_mor(c, seed) || step == NULL)
+    if (c == NULL || cat89_eq_category(eq) != c || !cat89_owns_mor(c, seed) ||
+        step == NULL)
     {
         return CAT89_INVALID;
     }

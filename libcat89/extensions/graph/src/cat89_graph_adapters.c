@@ -1,11 +1,11 @@
-#include <cat89/graph.h>
+#include <cat89/acset.h>
 #include <cat89/extension.h>
 #include <cat89/finset.h>
-#include <cat89/acset.h>
+#include <cat89/graph.h>
 
-static cat89_status specs_new(size_t edges, const double *costs,
-    size_t count, const cat89_allocator *allocator,
-    cat89_graph_edge_spec **out)
+static cat89_status specs_new(size_t edges, const double *costs, size_t count,
+                              const cat89_allocator *allocator,
+                              cat89_graph_edge_spec **out)
 {
     size_t bytes, i;
     cat89_graph_edge_spec *spec;
@@ -26,8 +26,11 @@ static cat89_status specs_new(size_t edges, const double *costs,
 }
 
 cat89_status cat89_graph_from_span(const cat89_category *category,
-    const cat89_mor *source, const cat89_mor *target, const double *costs,
-    size_t cost_count, const cat89_allocator *allocator, cat89_graph **out)
+                                   const cat89_mor *source,
+                                   const cat89_mor *target, const double *costs,
+                                   size_t cost_count,
+                                   const cat89_allocator *allocator,
+                                   cat89_graph **out)
 {
     const cat89_obj *se, *te, *sv, *tv;
     size_t vertices, edges, i;
@@ -52,8 +55,7 @@ cat89_status cat89_graph_from_span(const cat89_category *category,
     status = cat89_cod(category, target, &tv);
     if (status != CAT89_OK)
         return status;
-    if (!cat89_obj_same(category, se, te) ||
-        !cat89_obj_same(category, sv, tv))
+    if (!cat89_obj_same(category, se, te) || !cat89_obj_same(category, sv, tv))
         return CAT89_DOMAIN;
     status = cat89_finset_cardinality(category, sv, &vertices);
     if (status != CAT89_OK)
@@ -80,9 +82,11 @@ cat89_status cat89_graph_from_span(const cat89_category *category,
 }
 
 cat89_status cat89_graph_from_acset(const cat89_category *category,
-    const cat89_obj *instance, size_t source_column, size_t target_column,
-    const double *costs, size_t cost_count,
-    const cat89_allocator *allocator, cat89_graph **out)
+                                    const cat89_obj *instance,
+                                    size_t source_column, size_t target_column,
+                                    const double *costs, size_t cost_count,
+                                    const cat89_allocator *allocator,
+                                    cat89_graph **out)
 {
     const cat89_presentation *schema;
     cat89_presentation_edge se, te;

@@ -1,8 +1,8 @@
 #include <cat89/extension.h>
+#include <cat89/finset.h>
+#include <cat89/finset_reachability.h>
 #include <limits.h>
 #include <string.h>
-#include <cat89/finset_reachability.h>
-#include <cat89/finset.h>
 
 #define INF ((size_t)-1)
 
@@ -85,8 +85,7 @@ static cat89_status arrays(cat89_finset_reachability *r)
         {
             continue;
         }
-        count = i < 5 || i == 10 ? r->m :
-                (i < 8 ? r->cells : r->n);
+        count = i < 5 || i == 10 ? r->m : (i < 8 ? r->cells : r->n);
         if (i == 9)
         {
             st = cat89_extension_size_add(count, 1, &count);
@@ -126,8 +125,8 @@ static void index_edges(cat89_finset_reachability *r)
     }
 }
 
-static cat89_status setup(cat89_finset_reachability *r,
-                          const cat89_mor *s, const cat89_mor *t)
+static cat89_status setup(cat89_finset_reachability *r, const cat89_mor *s,
+                          const cat89_mor *t)
 {
     const cat89_obj *a, *b;
     cat89_status st;
@@ -163,10 +162,10 @@ static cat89_status setup(cat89_finset_reachability *r,
     return st;
 }
 
-static cat89_status create(
-    cat89_category *category, const cat89_mor *source,
-    const cat89_mor *target, size_t families,
-    const cat89_allocator *allocator, cat89_finset_reachability **out)
+static cat89_status create(cat89_category *category, const cat89_mor *source,
+                           const cat89_mor *target, size_t families,
+                           const cat89_allocator *allocator,
+                           cat89_finset_reachability **out)
 {
     cat89_finset_reachability *r;
     cat89_status st;
@@ -207,18 +206,19 @@ static cat89_status create(
     return CAT89_OK;
 }
 
-cat89_status cat89_finset_reachability_new(
-    cat89_category *category, const cat89_mor *source,
-    const cat89_mor *target, const cat89_allocator *allocator,
-    cat89_finset_reachability **out)
+cat89_status cat89_finset_reachability_new(cat89_category *category,
+                                           const cat89_mor *source,
+                                           const cat89_mor *target,
+                                           const cat89_allocator *allocator,
+                                           cat89_finset_reachability **out)
 {
     return create(category, source, target, 1, allocator, out);
 }
 
 cat89_status cat89_finset_reachability_new_family(
-    cat89_category *category, const cat89_obj *family,
-    const cat89_mor *source, const cat89_mor *target,
-    const cat89_allocator *allocator, cat89_finset_reachability **out)
+    cat89_category *category, const cat89_obj *family, const cat89_mor *source,
+    const cat89_mor *target, const cat89_allocator *allocator,
+    cat89_finset_reachability **out)
 {
     size_t count;
     cat89_status st;
@@ -235,9 +235,9 @@ cat89_status cat89_finset_reachability_new_family(
     return create(category, source, target, count, allocator, out);
 }
 
-static cat89_status predicate(cat89_finset_reachability *r,
-                              const cat89_mor *m, const cat89_obj *domain,
-                              size_t *values, size_t count)
+static cat89_status predicate(cat89_finset_reachability *r, const cat89_mor *m,
+                              const cat89_obj *domain, size_t *values,
+                              size_t count)
 {
     const cat89_obj *a, *b;
     cat89_status st = cat89_dom(r->category, m, &a);
@@ -327,8 +327,7 @@ static void solve_row(cat89_finset_reachability *r, size_t row, int reset)
     size_t i, offset = row * r->n;
     size_t *distance = r->distance + offset;
     const size_t *seed = r->next_seed + offset;
-    reset = reset || memcmp(r->seed + offset, seed,
-                            r->n * sizeof(size_t)) != 0;
+    reset = reset || memcmp(r->seed + offset, seed, r->n * sizeof(size_t)) != 0;
     if (!reset && r->additions == 0)
     {
         return;
@@ -384,9 +383,10 @@ static void solve(cat89_finset_reachability *r)
     r->valid = 1;
 }
 
-cat89_status cat89_finset_reachability_update(
-    cat89_finset_reachability *r, const cat89_mor *seed,
-    const cat89_mor *enabled, size_t *distance, size_t length)
+cat89_status cat89_finset_reachability_update(cat89_finset_reachability *r,
+                                              const cat89_mor *seed,
+                                              const cat89_mor *enabled,
+                                              size_t *distance, size_t length)
 {
     cat89_status st;
     if (r == NULL)

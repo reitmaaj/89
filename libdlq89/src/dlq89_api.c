@@ -4,16 +4,19 @@
 
 static int db_valid(const dlq89_db *db)
 {
-    if (db == NULL || db->ops == NULL) return 0;
-    if (db->ops->snapshot_open == NULL || db->ops->snapshot_close == NULL) return 0;
-    if (db->ops->relation == NULL || db->ops->scan_open == NULL) return 0;
-    if (db->ops->scan_next == NULL || db->ops->scan_close == NULL) return 0;
+    if (db == NULL || db->ops == NULL)
+        return 0;
+    if (db->ops->snapshot_open == NULL || db->ops->snapshot_close == NULL)
+        return 0;
+    if (db->ops->relation == NULL || db->ops->scan_open == NULL)
+        return 0;
+    if (db->ops->scan_next == NULL || db->ops->scan_close == NULL)
+        return 0;
     return 1;
 }
 
 dlq89_status dlq89_parse(const unsigned char *source, size_t source_size,
-                          dlq89_document **out,
-                          dlq89_diagnostic *diagnostic)
+                         dlq89_document **out, dlq89_diagnostic *diagnostic)
 {
     dlq89_document *document;
     dlq89_priv_parser parser;
@@ -30,8 +33,8 @@ dlq89_status dlq89_parse(const unsigned char *source, size_t source_size,
     }
     if (unicode89_utf8_valid(source, source_size) == 0)
     {
-        dlq89_priv_diag(diagnostic, DLQ89_EUTF8, 0, 0, 1, 1, 0,
-                        "invalid-utf8", "source is not valid UTF-8");
+        dlq89_priv_diag(diagnostic, DLQ89_EUTF8, 0, 0, 1, 1, 0, "invalid-utf8",
+                        "source is not valid UTF-8");
         return DLQ89_EUTF8;
     }
     document = (dlq89_document *)dlq89_priv_malloc(sizeof(*document));
@@ -60,7 +63,8 @@ void dlq89_document_destroy(dlq89_document *document)
 {
     size_t i;
 
-    if (document == NULL) return;
+    if (document == NULL)
+        return;
     for (i = 0; i < document->query_count; ++i)
     {
         dlq89_priv_query_destroy(&document->queries[i]);
@@ -69,9 +73,8 @@ void dlq89_document_destroy(dlq89_document *document)
     dlq89_priv_free(document);
 }
 
-dlq89_status dlq89_execute(const dlq89_document *document,
-                            const dlq89_db *db, dlq89_cursor **out,
-                            dlq89_diagnostic *diagnostic)
+dlq89_status dlq89_execute(const dlq89_document *document, const dlq89_db *db,
+                           dlq89_cursor **out, dlq89_diagnostic *diagnostic)
 {
     dlq89_cursor *cursor;
     int rc;
@@ -108,7 +111,8 @@ dlq89_status dlq89_execute(const dlq89_document *document,
 
 void dlq89_cursor_destroy(dlq89_cursor *cursor)
 {
-    if (cursor == NULL) return;
+    if (cursor == NULL)
+        return;
     dlq89_priv_result_reset(&cursor->result);
     if (cursor->snapshot != NULL)
     {
@@ -118,7 +122,7 @@ void dlq89_cursor_destroy(dlq89_cursor *cursor)
 }
 
 dlq89_status dlq89_cursor_next_result(dlq89_cursor *cursor,
-                                       dlq89_result **result)
+                                      dlq89_result **result)
 {
     dlq89_priv_query *q;
     dlq89_status st;
@@ -167,18 +171,20 @@ dlq89_status dlq89_cursor_next_result(dlq89_cursor *cursor,
 
 int dlq89_result_kindof(const dlq89_result *result)
 {
-    if (result == NULL) return 0;
+    if (result == NULL)
+        return 0;
     return result->kind;
 }
 
 size_t dlq89_result_column_count(const dlq89_result *result)
 {
-    if (result == NULL || result->kind != DLQ89_TABLE) return 0;
+    if (result == NULL || result->kind != DLQ89_TABLE)
+        return 0;
     return result->query->var_count;
 }
 
 const unsigned char *dlq89_result_column_name(const dlq89_result *result,
-                                               size_t column, size_t *size)
+                                              size_t column, size_t *size)
 {
     if (result == NULL || result->kind != DLQ89_TABLE ||
         column >= result->query->var_count)
@@ -193,7 +199,7 @@ const unsigned char *dlq89_result_column_name(const dlq89_result *result,
 }
 
 dlq89_status dlq89_result_next_row(dlq89_result *result,
-                                    const dlq89_value **values)
+                                   const dlq89_value **values)
 {
     size_t c;
     size_t base;

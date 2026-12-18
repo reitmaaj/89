@@ -7,7 +7,8 @@ static int complete(const cat89_operad_ops *ops)
 }
 
 static cat89_status profile(const cat89_operad_ops *ops, void *ctx,
-    const cat89_operad_operation *op, cat89_operad_profile *out)
+                            const cat89_operad_operation *op,
+                            cat89_operad_profile *out)
 {
     cat89_status st;
 
@@ -28,7 +29,7 @@ static cat89_status profile(const cat89_operad_ops *ops, void *ctx,
 }
 
 void cat89_operad_release(const cat89_operad_ops *ops, void *ctx,
-                           cat89_operad_operation *op)
+                          cat89_operad_operation *op)
 {
     if (op != NULL && ops != NULL && ops->release != NULL)
     {
@@ -37,7 +38,8 @@ void cat89_operad_release(const cat89_operad_ops *ops, void *ctx,
 }
 
 cat89_status cat89_operad_identity(const cat89_operad_ops *ops, void *ctx,
-    const void *color, cat89_operad_operation **out)
+                                   const void *color,
+                                   cat89_operad_operation **out)
 {
     cat89_operad_operation *op = NULL;
     cat89_operad_profile p;
@@ -57,10 +59,9 @@ cat89_status cat89_operad_identity(const cat89_operad_ops *ops, void *ctx,
     {
         st = profile(ops, ctx, op, &p);
     }
-    if (st == CAT89_OK &&
-        (p.count != 1 || p.inputs[0] == NULL ||
-         !ops->same_color(ctx, color, p.output) ||
-         !ops->same_color(ctx, color, p.inputs[0])))
+    if (st == CAT89_OK && (p.count != 1 || p.inputs[0] == NULL ||
+                           !ops->same_color(ctx, color, p.output) ||
+                           !ops->same_color(ctx, color, p.inputs[0])))
     {
         st = CAT89_CALLBACK;
     }
@@ -74,8 +75,10 @@ cat89_status cat89_operad_identity(const cat89_operad_ops *ops, void *ctx,
 }
 
 static cat89_status check_insert(const cat89_operad_ops *ops, void *ctx,
-    const cat89_operad_profile *outer, const cat89_operad_profile *inner,
-    size_t slot, const cat89_operad_profile *result, size_t count)
+                                 const cat89_operad_profile *outer,
+                                 const cat89_operad_profile *inner, size_t slot,
+                                 const cat89_operad_profile *result,
+                                 size_t count)
 {
     size_t i;
     const void *expected;
@@ -109,8 +112,10 @@ static cat89_status check_insert(const cat89_operad_ops *ops, void *ctx,
 }
 
 cat89_status cat89_operad_insert(const cat89_operad_ops *ops, void *ctx,
-    const cat89_operad_operation *outer, size_t slot,
-    const cat89_operad_operation *inner, cat89_operad_operation **out)
+                                 const cat89_operad_operation *outer,
+                                 size_t slot,
+                                 const cat89_operad_operation *inner,
+                                 cat89_operad_operation **out)
 {
     cat89_operad_profile a;
     cat89_operad_profile b;

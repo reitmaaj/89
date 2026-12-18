@@ -13,8 +13,8 @@ cat89_status cat89_game_validate(const cat89_game *g)
     return CAT89_OK;
 }
 
-cat89_status cat89_game_player(const cat89_game *g,
-    const cat89_game_state *s, size_t *p)
+cat89_status cat89_game_player(const cat89_game *g, const cat89_game_state *s,
+                               size_t *p)
 {
     cat89_status st;
     if (!s || !p)
@@ -28,8 +28,8 @@ cat89_status cat89_game_player(const cat89_game *g,
     return *p <= g->player_count ? CAT89_OK : CAT89_CALLBACK;
 }
 
-cat89_status cat89_game_actions(const cat89_game *g,
-    const cat89_game_state *s, cat89_game_action *a, size_t cap, size_t *n)
+cat89_status cat89_game_actions(const cat89_game *g, const cat89_game_state *s,
+                                cat89_game_action *a, size_t cap, size_t *n)
 {
     size_t p, i;
     cat89_status st;
@@ -47,13 +47,13 @@ cat89_status cat89_game_actions(const cat89_game *g,
         return CAT89_CALLBACK;
     if (a)
         for (i = 0; i < *n; ++i)
-            if (a[i] >= g->action_count || (i && a[i-1] >= a[i]))
+            if (a[i] >= g->action_count || (i && a[i - 1] >= a[i]))
                 return CAT89_CALLBACK;
     return CAT89_OK;
 }
 
-cat89_status cat89_game_child(const cat89_game *g,
-    const cat89_game_state *s, cat89_game_action a, cat89_game_state **out)
+cat89_status cat89_game_child(const cat89_game *g, const cat89_game_state *s,
+                              cat89_game_action a, cat89_game_state **out)
 {
     cat89_status st;
     size_t p;
@@ -77,8 +77,8 @@ cat89_status cat89_game_child(const cat89_game *g,
     return *out ? CAT89_OK : CAT89_CALLBACK;
 }
 
-cat89_status cat89_game_returns(const cat89_game *g,
-    const cat89_game_state *s, double *v, size_t n)
+cat89_status cat89_game_returns(const cat89_game *g, const cat89_game_state *s,
+                                double *v, size_t n)
 {
     cat89_status st;
     size_t p, i;

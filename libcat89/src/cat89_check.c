@@ -1252,9 +1252,8 @@ static cat89_status exc_left_right(cat89_category *cat, cat89_eq *eq,
 }
 
 static cat89_status exc_triple(cat89_category *cat, cat89_eq *eq,
-                               const struct exc *cs, size_t i,
-                               size_t j, size_t k,
-                               cat89_check_result *res)
+                               const struct exc *cs, size_t i, size_t j,
+                               size_t k, cat89_check_result *res)
 {
     cat89_status st;
     int valid;
@@ -1365,8 +1364,8 @@ cat89_status cat89_check_category_exhaustive(cat89_category *category,
  * pairs and non-isomorphic reverse pairs are skipped (never a false failure).
  */
 static cat89_status iso_pair_count(cat89_category *category, cat89_eq *eq,
-                                   const struct exc *cs, size_t i,
-                                   size_t j, cat89_check_result *res)
+                                   const struct exc *cs, size_t i, size_t j,
+                                   cat89_check_result *res)
 {
     cat89_status st;
     int e1;
@@ -1467,9 +1466,8 @@ cat89_status cat89_check_iso_exhaustive(cat89_category *category, cat89_eq *eq,
 }
 
 static cat89_status split_pair_count(cat89_category *category, cat89_eq *eq,
-                                     const struct exc *cs, size_t i,
-                                     size_t j, int epi,
-                                     cat89_check_result *res)
+                                     const struct exc *cs, size_t i, size_t j,
+                                     int epi, cat89_check_result *res)
 {
     cat89_status st;
     int equal;

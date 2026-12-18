@@ -10,24 +10,26 @@
 #include <cat89.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-enum cat89_shape_kind
-{
-    CAT89_SHAPE_EMPTY = 0,
-    CAT89_SHAPE_DISCRETE2,
-    CAT89_SHAPE_PARALLEL,
-    CAT89_SHAPE_SPAN,
-    CAT89_SHAPE_COSPAN
-};
+    enum cat89_shape_kind
+    {
+        CAT89_SHAPE_EMPTY = 0,
+        CAT89_SHAPE_DISCRETE2,
+        CAT89_SHAPE_PARALLEL,
+        CAT89_SHAPE_SPAN,
+        CAT89_SHAPE_COSPAN
+    };
 
-/* Build the named shape category plus its eq and enum capabilities. Any of
- * out_eq / out_enum may be NULL to skip. */
-cat89_status cat89_shape_category_new(enum cat89_shape_kind kind,
-                                      const cat89_allocator *allocator,
-                                      cat89_category **out_category,
-                                      cat89_eq **out_eq, cat89_enum **out_enum);
+    /* Build the named shape category plus its eq and enum capabilities. Any of
+     * out_eq / out_enum may be NULL to skip. */
+    cat89_status cat89_shape_category_new(enum cat89_shape_kind kind,
+                                          const cat89_allocator *allocator,
+                                          cat89_category **out_category,
+                                          cat89_eq **out_eq,
+                                          cat89_enum **out_enum);
 
 #ifdef __cplusplus
 }

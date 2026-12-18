@@ -56,12 +56,12 @@ static int path_shape(const cat89_graph_query *query,
     sum = 0.0;
     for (i = 0; i < r->path_count; ++i)
     {
-        if (r->path[i].source != current ||
-            !finite_cost(r->path[i].arc.cost))
+        if (r->path[i].source != current || !finite_cost(r->path[i].arc.cost))
             return 0;
         weight = query->algorithm == CAT89_GRAPH_BFS ||
-                 query->algorithm == CAT89_GRAPH_DFS ? 1.0 :
-                 r->path[i].arc.cost;
+                         query->algorithm == CAT89_GRAPH_DFS
+                     ? 1.0
+                     : r->path[i].arc.cost;
         if (weight < 0.0 || sum > DBL_MAX - weight)
             return 0;
         sum += weight;
@@ -70,10 +70,11 @@ static int path_shape(const cat89_graph_query *query,
     return current == r->goal && sum == r->cost;
 }
 
-cat89_status cat89_graph_search(const cat89_graph_view *view,
-    const cat89_graph_query *query, const cat89_graph_options *options,
-    cat89_graph_search_provider provider, void *provider_ctx,
-    const cat89_allocator *allocator, cat89_graph_result **out)
+cat89_status
+cat89_graph_search(const cat89_graph_view *view, const cat89_graph_query *query,
+                   const cat89_graph_options *options,
+                   cat89_graph_search_provider provider, void *provider_ctx,
+                   const cat89_allocator *allocator, cat89_graph_result **out)
 {
     cat89_graph_options defaults;
     cat89_graph_result *r;
@@ -116,16 +117,16 @@ static cat89_status replay_emit(void *ctx, const cat89_graph_arc *arc)
     replay_ctx *r = ctx;
     if (arc == NULL)
         return CAT89_INVALID;
-    if (arc->edge == r->step->arc.edge &&
-        arc->target == r->step->arc.target &&
+    if (arc->edge == r->step->arc.edge && arc->target == r->step->arc.target &&
         arc->cost == r->step->arc.cost)
         r->matched = 1;
     return CAT89_OK;
 }
 
 cat89_status cat89_graph_path_validate(const cat89_graph_view *view,
-    const cat89_graph_query *query, const cat89_graph_result *result,
-    int *valid)
+                                       const cat89_graph_query *query,
+                                       const cat89_graph_result *result,
+                                       int *valid)
 {
     size_t i;
     replay_ctx r;
@@ -143,10 +144,9 @@ cat89_status cat89_graph_path_validate(const cat89_graph_view *view,
         r.step = &result->path[i];
         r.matched = 0;
         if (view->finite && (r.step->source >= view->vertices ||
-                            r.step->arc.target >= view->vertices))
+                             r.step->arc.target >= view->vertices))
             return CAT89_OK;
-        status = view->successors(view->ctx, r.step->source,
-                                  replay_emit, &r);
+        status = view->successors(view->ctx, r.step->source, replay_emit, &r);
         if (status != CAT89_OK)
             return status;
         if (!r.matched)
@@ -160,8 +160,10 @@ cat89_status cat89_graph_path_validate(const cat89_graph_view *view,
 }
 
 cat89_status cat89_graph_path_morphism(const cat89_category *category,
-    const cat89_graph_result *result, cat89_graph_object_fn object_at,
-    cat89_graph_morphism_fn morphism_at, void *ctx, cat89_mor **out)
+                                       const cat89_graph_result *result,
+                                       cat89_graph_object_fn object_at,
+                                       cat89_graph_morphism_fn morphism_at,
+                                       void *ctx, cat89_mor **out)
 {
     const cat89_obj *start, *expected, *actual;
     cat89_mor *path, *edge, *next;
@@ -194,9 +196,8 @@ cat89_status cat89_graph_path_morphism(const cat89_category *category,
             status = object_at(ctx, result->path[i].arc.target, &expected);
         if (status == CAT89_OK)
             status = cat89_cod(category, edge, &actual);
-        if (status == CAT89_OK &&
-            (!cat89_owns_obj(category, expected) ||
-             !cat89_obj_same(category, expected, actual)))
+        if (status == CAT89_OK && (!cat89_owns_obj(category, expected) ||
+                                   !cat89_obj_same(category, expected, actual)))
             status = CAT89_DOMAIN;
         if (status == CAT89_OK)
             status = cat89_compose(category, edge, path, &next);
@@ -219,9 +220,12 @@ cat89_status cat89_graph_path_morphism(const cat89_category *category,
 }
 
 cat89_status cat89_graph_analyze(const cat89_graph_view *view,
-    cat89_graph_analysis analysis, const cat89_graph_options *options,
-    cat89_graph_analysis_provider provider, void *provider_ctx,
-    const cat89_allocator *allocator, cat89_graph_analysis_result **out)
+                                 cat89_graph_analysis analysis,
+                                 const cat89_graph_options *options,
+                                 cat89_graph_analysis_provider provider,
+                                 void *provider_ctx,
+                                 const cat89_allocator *allocator,
+                                 cat89_graph_analysis_result **out)
 {
     cat89_graph_options defaults;
     cat89_graph_analysis_result *r;
@@ -249,8 +253,8 @@ cat89_status cat89_graph_analyze(const cat89_graph_view *view,
          r->outcome != CAT89_GRAPH_LIMIT &&
          r->outcome != CAT89_GRAPH_CANCELLED) ||
         (r->count != 0 && r->values == NULL) ||
-        (r->outcome == CAT89_GRAPH_COMPLETE &&
-         !r->cyclic && r->count != view->vertices))
+        (r->outcome == CAT89_GRAPH_COMPLETE && !r->cyclic &&
+         r->count != view->vertices))
     {
         cat89_graph_analysis_result_release(r);
         return CAT89_CALLBACK;

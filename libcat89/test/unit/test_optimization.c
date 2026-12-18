@@ -1,15 +1,16 @@
-#include <cat89/optimization.h>
 #include <cat89/openopt.h>
+#include <cat89/optimization.h>
 #ifdef CAT89_TEST_HIGHS
 #include <cat89/solver_highs.h>
 #endif
-#include <test.h>
 #include <float.h>
+#include <test.h>
 
 int cat89_test_failures = 0;
 
 static cat89_status provider(void *ctx, const cat89_opt_problem *p,
-    const cat89_opt_options *o, double *x, cat89_opt_result *result)
+                             const cat89_opt_options *o, double *x,
+                             cat89_opt_result *result)
 {
     (void)p;
     (void)o;
@@ -43,12 +44,14 @@ static void test_validation(void)
     x = 1.5;
     T_STATUS(cat89_opt_validate(p, &x, 1, 1e-6, &valid, &value), CAT89_OK);
     T_ASSERT(!valid);
-    T_STATUS(cat89_opt_solve(p, provider, &candidate, NULL, &x, 1,
-        &result, &value), CAT89_OK);
+    T_STATUS(
+        cat89_opt_solve(p, provider, &candidate, NULL, &x, 1, &result, &value),
+        CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL && x == 3.0 && value == 11.0);
     candidate = 4.0;
-    T_STATUS(cat89_opt_solve(p, provider, &candidate, NULL, &x, 1,
-        &result, &value), CAT89_CALLBACK);
+    T_STATUS(
+        cat89_opt_solve(p, provider, &candidate, NULL, &x, 1, &result, &value),
+        CAT89_CALLBACK);
     T_ASSERT(result == CAT89_OPT_UNKNOWN && x == 3.0 && value == 11.0);
     col = 1;
     T_STATUS(cat89_opt_add_row(p, &row), CAT89_INVALID);
@@ -140,8 +143,9 @@ static void test_highs_family(void)
                 best = score;
             }
         }
-        T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-            x, 4, &result, &value), CAT89_OK);
+        T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, x, 4,
+                                 &result, &value),
+                 CAT89_OK);
         T_ASSERT(result == CAT89_OPT_OPTIMAL);
         T_ASSERT(value >= best - 1e-6 && value <= best + 1e-6);
         cat89_opt_release(p);
@@ -162,20 +166,23 @@ static void test_highs_lp(void)
     r.values = &coefficient;
     T_STATUS(cat89_opt_new(NULL, CAT89_OPT_MAXIMIZE, 0.0, &p), CAT89_OK);
     T_STATUS(cat89_opt_add_variable(p, &v, &id), CAT89_OK);
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        &x, 1, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, &x, 1,
+                             &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_UNBOUNDED ||
              result == CAT89_OPT_INFEASIBLE_OR_UNBOUNDED);
     T_STATUS(cat89_opt_add_row(p, &r), CAT89_OK);
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        &x, 1, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, &x, 1,
+                             &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL && x > 2.499999 && x < 2.500001);
     r.bounds.has_lower = 1;
     r.bounds.has_upper = 0;
     r.bounds.lower = 6.0;
     T_STATUS(cat89_opt_add_row(p, &r), CAT89_OK);
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        &x, 1, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, &x, 1,
+                             &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_INFEASIBLE);
     cat89_opt_release(p);
 }
@@ -207,8 +214,9 @@ static void test_quadratic(void)
     T_STATUS(cat89_opt_validate(joined, x, 2, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(valid && value == -3.0);
 #ifdef CAT89_TEST_HIGHS
-    T_STATUS(cat89_opt_solve(joined, cat89_solver_highs_run, NULL, NULL,
-        x, 2, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(joined, cat89_solver_highs_run, NULL, NULL, x, 2,
+                             &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL);
     T_ASSERT(x[0] > 1.99999 && x[0] < 2.00001);
     T_ASSERT(x[1] > 1.99999 && x[1] < 2.00001);
@@ -238,15 +246,17 @@ static void test_diagnostics(void)
     T_STATUS(cat89_opt_new(NULL, CAT89_OPT_MINIMIZE, 0.0, &p), CAT89_OK);
     T_STATUS(cat89_opt_add_variable(p, &v, &id), CAT89_OK);
     T_STATUS(cat89_opt_add_row(p, &row), CAT89_OK);
-    T_STATUS(cat89_solver_highs_solve(p, NULL, &warm, 1, &x, 1,
-        &result, &value, &cd, 1, &rd, 1, &info), CAT89_OK);
+    T_STATUS(cat89_solver_highs_solve(p, NULL, &warm, 1, &x, 1, &result, &value,
+                                      &cd, 1, &rd, 1, &info),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL && info.has_dual);
     T_ASSERT(x > 2.999999 && x < 3.000001);
     T_ASSERT(cd > -1e-6 && cd < 1e-6);
     T_ASSERT(rd > 0.999999 && rd < 1.000001);
     warm = 2.0;
-    T_STATUS(cat89_solver_highs_solve(p, NULL, &warm, 1, &x, 1,
-        &result, &value, &cd, 1, &rd, 1, &info), CAT89_DOMAIN);
+    T_STATUS(cat89_solver_highs_solve(p, NULL, &warm, 1, &x, 1, &result, &value,
+                                      &cd, 1, &rd, 1, &info),
+             CAT89_DOMAIN);
     T_ASSERT(result == CAT89_OPT_UNKNOWN && !info.has_dual);
     T_ASSERT(x > 2.999999 && x < 3.000001);
     cat89_opt_release(p);
@@ -275,8 +285,9 @@ static void test_parameters(void)
     T_STATUS(cat89_opt_add_row(p, &r), CAT89_OK);
 #ifdef CAT89_TEST_HIGHS
     T_STATUS(cat89_solver_highs_session_new(&session), CAT89_OK);
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session,
-        NULL, &x, 1, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session, NULL,
+                             &x, 1, &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL && x > 4.999999 && x < 5.000001);
 #endif
     T_STATUS(cat89_opt_set_row_bounds(p, 0, bound), CAT89_OK);
@@ -286,16 +297,20 @@ static void test_parameters(void)
     T_STATUS(cat89_opt_validate(p, &x, 1, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(valid && value == 13.0);
 #ifdef CAT89_TEST_HIGHS
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session,
-        NULL, &x, 1, &result, &value), CAT89_OK);
-    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 12.999999 && value < 13.000001);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session, NULL,
+                             &x, 1, &result, &value),
+             CAT89_OK);
+    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 12.999999 &&
+             value < 13.000001);
     T_STATUS(cat89_opt_add_row(p, &r), CAT89_OK);
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session,
-        NULL, &x, 1, &result, &value), CAT89_DOMAIN);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session, NULL,
+                             &x, 1, &result, &value),
+             CAT89_DOMAIN);
     T_ASSERT(result == CAT89_OPT_UNKNOWN);
     cat89_solver_highs_session_reset(session);
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session,
-        NULL, &x, 1, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_session_run, session, NULL,
+                             &x, 1, &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL);
     cat89_solver_highs_session_release(session);
 #endif

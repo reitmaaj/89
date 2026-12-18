@@ -25,12 +25,10 @@ typedef struct fact
     const char *v1;
 } fact;
 
-static const fact facts[] = {
-    {1UL, 2, "a", "b"},
-    {1UL, 2, "a", "b"},
-    {1UL, 2, "b", "c"},
-    {2UL, 0, NULL, NULL}
-};
+static const fact facts[] = {{1UL, 2, "a", "b"},
+                             {1UL, 2, "a", "b"},
+                             {1UL, 2, "b", "c"},
+                             {2UL, 0, NULL, NULL}};
 
 static struct dlq89_snapshot snapshot;
 
@@ -164,13 +162,11 @@ static int same(const dlq89_value *v, const char *s)
 
 int main(void)
 {
-    static const dlq89_db_ops ops = {
-        snapshot_open, snapshot_close, relation, scan_open, scan_next, scan_close
-    };
-    static const unsigned char source[] =
-        "?- edge(X, Y), edge(Y, Z).\n"
-        "?- ready().\n"
-        "?- edge(X, \"b\").\n";
+    static const dlq89_db_ops ops = {snapshot_open, snapshot_close, relation,
+                                     scan_open,     scan_next,      scan_close};
+    static const unsigned char source[] = "?- edge(X, Y), edge(Y, Z).\n"
+                                          "?- ready().\n"
+                                          "?- edge(X, \"b\").\n";
     dlq89_db db;
     dlq89_document *doc;
     dlq89_cursor *cursor;
@@ -220,8 +216,7 @@ int main(void)
     {
         return 7;
     }
-    if (!same(&row[0], "a") || !same(&row[1], "b") ||
-        !same(&row[2], "c"))
+    if (!same(&row[0], "a") || !same(&row[1], "b") || !same(&row[2], "c"))
     {
         return 8;
     }

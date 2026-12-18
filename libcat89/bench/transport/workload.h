@@ -67,7 +67,8 @@ void transport_compare(const struct network *n, const struct world *a,
                        const struct inference *ib, size_t epoch);
 void reference_infer(const struct network *n, const struct world *w,
                      struct inference *out);
-struct categorical *categorical_new(const struct network *n, int indexed, int family);
+struct categorical *categorical_new(const struct network *n, int indexed,
+                                    int family);
 void categorical_infer(struct categorical *c, const struct world *w,
                        struct inference *out);
 struct counters categorical_free(struct categorical *c);

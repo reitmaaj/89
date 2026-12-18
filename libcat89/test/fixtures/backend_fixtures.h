@@ -9,7 +9,6 @@
  * Derived backends retain their base categories until teardown. Two independent
  * instances of each backend kind are built by cat89_backend_set_init. */
 
-
 enum cat89_bf_kind
 {
     CAT89_BF_FINITE = 0,

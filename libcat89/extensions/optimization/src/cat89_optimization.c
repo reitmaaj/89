@@ -1,5 +1,5 @@
-#include <cat89/optimization.h>
 #include <cat89/extension.h>
+#include <cat89/optimization.h>
 
 #include <float.h>
 #include <string.h>
@@ -118,7 +118,7 @@ void cat89_opt_release(cat89_opt_problem *p)
 }
 
 cat89_status cat89_opt_add_variable(cat89_opt_problem *p,
-    const cat89_opt_variable *v, size_t *out)
+                                    const cat89_opt_variable *v, size_t *out)
 {
     cat89_status s;
     variable entry;
@@ -137,8 +137,7 @@ cat89_status cat89_opt_add_variable(cat89_opt_problem *p,
     return s;
 }
 
-cat89_status cat89_opt_set_quadratic(cat89_opt_problem *p,
-    size_t i, double q)
+cat89_status cat89_opt_set_quadratic(cat89_opt_problem *p, size_t i, double q)
 {
     variable *v;
     if (!p || i >= p->variables.len || !finite_number(q))
@@ -155,8 +154,8 @@ cat89_status cat89_opt_set_quadratic(cat89_opt_problem *p,
     return CAT89_OK;
 }
 
-cat89_status cat89_opt_quadratic_at(const cat89_opt_problem *p,
-    size_t i, double *out)
+cat89_status cat89_opt_quadratic_at(const cat89_opt_problem *p, size_t i,
+                                    double *out)
 {
     const variable *v;
     if (!p || !out || i >= p->variables.len)
@@ -169,7 +168,7 @@ cat89_status cat89_opt_quadratic_at(const cat89_opt_problem *p,
 }
 
 static cat89_status copy_array(const cat89_allocator *a, const void *src,
-    size_t n, size_t width, void **out)
+                               size_t n, size_t width, void **out)
 {
     size_t bytes;
     cat89_status s;
@@ -192,8 +191,7 @@ static cat89_status copy_array(const cat89_allocator *a, const void *src,
     return CAT89_OK;
 }
 
-cat89_status cat89_opt_add_row(cat89_opt_problem *p,
-    const cat89_opt_row *r)
+cat89_status cat89_opt_add_row(cat89_opt_problem *p, const cat89_opt_row *r)
 {
     cat89_opt_row owned;
     void *columns = NULL;
@@ -214,12 +212,12 @@ cat89_status cat89_opt_add_row(cat89_opt_problem *p,
             return CAT89_INVALID;
         }
     }
-    s = copy_array(&p->allocator, r->columns, r->count,
-                   sizeof(size_t), &columns);
+    s = copy_array(&p->allocator, r->columns, r->count, sizeof(size_t),
+                   &columns);
     if (s == CAT89_OK)
     {
-        s = copy_array(&p->allocator, r->values, r->count,
-                       sizeof(double), &values);
+        s = copy_array(&p->allocator, r->values, r->count, sizeof(double),
+                       &values);
     }
     if (s == CAT89_OK)
     {
@@ -247,7 +245,7 @@ size_t cat89_opt_row_count(const cat89_opt_problem *p)
 }
 
 cat89_status cat89_opt_variable_at(const cat89_opt_problem *p, size_t i,
-    cat89_opt_variable *out)
+                                   cat89_opt_variable *out)
 {
     if (!p || !out || i >= p->variables.len)
     {
@@ -258,7 +256,7 @@ cat89_status cat89_opt_variable_at(const cat89_opt_problem *p, size_t i,
 }
 
 cat89_status cat89_opt_row_at(const cat89_opt_problem *p, size_t i,
-    cat89_opt_row *out)
+                              cat89_opt_row *out)
 {
     if (!p || !out || i >= p->rows.len)
     {
@@ -269,7 +267,7 @@ cat89_status cat89_opt_row_at(const cat89_opt_problem *p, size_t i,
 }
 
 cat89_status cat89_opt_objective(const cat89_opt_problem *p,
-    cat89_opt_sense *sense, double *offset)
+                                 cat89_opt_sense *sense, double *offset)
 {
     if (!p || !sense || !offset)
     {
@@ -302,8 +300,9 @@ static int validate_rows(const cat89_opt_problem *p, const double *x, double t)
     return 1;
 }
 
-cat89_status cat89_opt_validate(const cat89_opt_problem *p,
-    const double *x, size_t count, double t, int *valid, double *objective)
+cat89_status cat89_opt_validate(const cat89_opt_problem *p, const double *x,
+                                size_t count, double t, int *valid,
+                                double *objective)
 {
     size_t i;
     double sum;
@@ -342,8 +341,10 @@ cat89_status cat89_opt_validate(const cat89_opt_problem *p,
 }
 
 cat89_status cat89_opt_solve(const cat89_opt_problem *p,
-    cat89_opt_solver solver, void *ctx, const cat89_opt_options *options,
-    double *x, size_t count, cat89_opt_result *result, double *objective)
+                             cat89_opt_solver solver, void *ctx,
+                             const cat89_opt_options *options, double *x,
+                             size_t count, cat89_opt_result *result,
+                             double *objective)
 {
     const cat89_opt_options defaults = {1e-6, 0.0, 0};
     cat89_opt_result outcome = CAT89_OPT_UNKNOWN;
@@ -385,15 +386,15 @@ cat89_status cat89_opt_solve(const cat89_opt_problem *p,
     }
     s = solver(ctx, p, options, tmp, &outcome);
     if (s == CAT89_OK && (outcome < CAT89_OPT_UNKNOWN ||
-        outcome > CAT89_OPT_INFEASIBLE_OR_UNBOUNDED))
+                          outcome > CAT89_OPT_INFEASIBLE_OR_UNBOUNDED))
     {
         s = CAT89_CALLBACK;
     }
-    if (s == CAT89_OK && (outcome == CAT89_OPT_OPTIMAL ||
-        outcome == CAT89_OPT_FEASIBLE))
+    if (s == CAT89_OK &&
+        (outcome == CAT89_OPT_OPTIMAL || outcome == CAT89_OPT_FEASIBLE))
     {
-        s = cat89_opt_validate(p, tmp, count, options->tolerance,
-                               &valid, &value);
+        s = cat89_opt_validate(p, tmp, count, options->tolerance, &valid,
+                               &value);
         if (s == CAT89_OK && !valid)
         {
             s = CAT89_CALLBACK;
@@ -427,8 +428,8 @@ cat89_status cat89_opt_set_cost(cat89_opt_problem *p, size_t i, double cost)
     return CAT89_OK;
 }
 
-cat89_status cat89_opt_set_variable_bounds(cat89_opt_problem *p,
-    size_t i, cat89_opt_bounds bounds)
+cat89_status cat89_opt_set_variable_bounds(cat89_opt_problem *p, size_t i,
+                                           cat89_opt_bounds bounds)
 {
     variable *v;
     if (!p || i >= p->variables.len || !bounds_valid(bounds))
@@ -440,8 +441,8 @@ cat89_status cat89_opt_set_variable_bounds(cat89_opt_problem *p,
     return CAT89_OK;
 }
 
-cat89_status cat89_opt_set_row_bounds(cat89_opt_problem *p,
-    size_t i, cat89_opt_bounds bounds)
+cat89_status cat89_opt_set_row_bounds(cat89_opt_problem *p, size_t i,
+                                      cat89_opt_bounds bounds)
 {
     cat89_opt_row *r;
     if (!p || i >= p->rows.len || !bounds_valid(bounds))
@@ -463,9 +464,9 @@ cat89_status cat89_opt_set_offset(cat89_opt_problem *p, double offset)
     return CAT89_OK;
 }
 
-cat89_status cat89_opt_add_square(cat89_opt_problem *p,
-    size_t count, const size_t *columns, const double *values,
-    double offset, double weight, size_t *out)
+cat89_status cat89_opt_add_square(cat89_opt_problem *p, size_t count,
+                                  const size_t *columns, const double *values,
+                                  double offset, double weight, size_t *out)
 {
     size_t i;
     size_t n;
@@ -485,7 +486,7 @@ cat89_status cat89_opt_add_square(cat89_opt_problem *p,
     old_count = p->variables.len;
     for (i = 0; i < count; ++i)
     {
-        if (columns[i] >= old_count || (i && columns[i-1] >= columns[i]) ||
+        if (columns[i] >= old_count || (i && columns[i - 1] >= columns[i]) ||
             !finite_number(values[i]) || values[i] == 0.0)
         {
             return CAT89_INVALID;
@@ -531,8 +532,8 @@ cat89_status cat89_opt_add_square(cat89_opt_problem *p,
         s = cat89_opt_add_variable(p, &v, &id);
         if (s == CAT89_OK)
         {
-            s = cat89_opt_set_quadratic(p, id,
-                p->sense == CAT89_OPT_MINIMIZE ? weight : -weight);
+            s = cat89_opt_set_quadratic(
+                p, id, p->sense == CAT89_OPT_MINIMIZE ? weight : -weight);
         }
         if (s == CAT89_OK)
         {

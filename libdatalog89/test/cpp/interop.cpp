@@ -58,5 +58,7 @@ int main()
     datalog89_status second = datalog89_eval_add_fact(eval, 7, 1, &fact);
     datalog89_eval_destroy(eval);
     return first == DATALOG89_OK && second == DATALOG89_ESTORE &&
-           state.calls == 1 && state.value == fact ? 0 : 1;
+                   state.calls == 1 && state.value == fact
+               ? 0
+               : 1;
 }

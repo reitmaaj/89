@@ -44,8 +44,9 @@ static void test_affine_compose(void)
     T_STATUS(cat89_opt_validate(p, witness, 4, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(!valid);
 #ifdef CAT89_TEST_HIGHS
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        witness, 4, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, witness, 4,
+                             &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_OPTIMAL);
 #endif
     cat89_opt_release(p);
@@ -53,12 +54,14 @@ static void test_affine_compose(void)
     y = 18.0;
     T_STATUS(cat89_polyrel_membership(h, &x, 1, &y, 1, NULL, &p), CAT89_OK);
 #ifdef CAT89_TEST_HIGHS
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        witness, 4, &result, &value), CAT89_OK);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, witness, 4,
+                             &result, &value),
+             CAT89_OK);
     T_ASSERT(result == CAT89_OPT_INFEASIBLE);
 #endif
     cat89_opt_release(p);
-    T_STATUS(cat89_openopt_identity(1, CAT89_OPT_MINIMIZE, NULL, &id), CAT89_OK);
+    T_STATUS(cat89_openopt_identity(1, CAT89_OPT_MINIMIZE, NULL, &id),
+             CAT89_OK);
     T_STATUS(cat89_openopt_tensor(f, id, NULL, &tensor), CAT89_OK);
     T_EQ_UL(cat89_openopt_input_count(tensor), 2);
     T_EQ_UL(cat89_openopt_output_count(tensor), 2);
@@ -81,8 +84,10 @@ static void test_empty_and_repeated_ports(void)
     double y = 3.0;
     double value;
     int valid;
-    T_STATUS(cat89_openopt_identity(0, CAT89_OPT_MINIMIZE, NULL, &empty), CAT89_OK);
-    T_STATUS(cat89_openopt_identity(1, CAT89_OPT_MINIMIZE, NULL, &id), CAT89_OK);
+    T_STATUS(cat89_openopt_identity(0, CAT89_OPT_MINIMIZE, NULL, &empty),
+             CAT89_OK);
+    T_STATUS(cat89_openopt_identity(1, CAT89_OPT_MINIMIZE, NULL, &id),
+             CAT89_OK);
     T_STATUS(cat89_openopt_compose(id, empty, NULL, &p), CAT89_DOMAIN);
     T_ASSERT(p == NULL);
     T_STATUS(cat89_openopt_tensor(empty, id, NULL, &p), CAT89_OK);
@@ -122,15 +127,15 @@ static void test_category(void)
     r.columns = &col;
     r.values = &factor;
     T_STATUS(cat89_polyrel_category_new(CAT89_POLYREL_AFFINE, NULL, &c),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_polyrel_category_new(CAT89_POLYREL_LINEAR, NULL, &linear),
-        CAT89_OK);
+             CAT89_OK);
     T_STATUS(cat89_polyrel_obj(c, 1, &a), CAT89_OK);
     T_STATUS(cat89_polyrel_obj(c, 2, &b), CAT89_OK);
     T_STATUS(cat89_polyrel_obj(linear, 1, &foreign), CAT89_OK);
     T_ASSERT(!cat89_owns_obj(c, foreign));
     T_STATUS(cat89_polyrel_map(linear, foreign, foreign, &r, 1, &bad),
-        CAT89_DOMAIN);
+             CAT89_DOMAIN);
     T_ASSERT(bad == NULL);
     T_STATUS(cat89_polyrel_map(c, a, a, &r, 1, &f), CAT89_OK);
     T_STATUS(cat89_identity(c, a, &id), CAT89_OK);
@@ -138,8 +143,9 @@ static void test_category(void)
     T_STATUS(cat89_dom(c, g, &domain), CAT89_OK);
     T_STATUS(cat89_cod(c, g, &codomain), CAT89_OK);
     T_ASSERT(cat89_obj_same(c, domain, a) && cat89_obj_same(c, codomain, a));
-    T_STATUS(cat89_polyrel_membership(cat89_polyrel_graph(c, g), &x, 1,
-        &y, 1, NULL, &p), CAT89_OK);
+    T_STATUS(cat89_polyrel_membership(cat89_polyrel_graph(c, g), &x, 1, &y, 1,
+                                      NULL, &p),
+             CAT89_OK);
     T_STATUS(cat89_opt_validate(p, witness, 3, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(valid);
     T_STATUS(cat89_polyrel_direct_sum(c, f, id, &sum), CAT89_OK);

@@ -1,7 +1,7 @@
 #include <cat89/game_search_openspiel.h>
 
-#include "open_spiel/algorithms/minimax.h"
 #include "open_spiel/algorithms/mcts.h"
+#include "open_spiel/algorithms/minimax.h"
 #include <climits>
 #include <cmath>
 #include <cstring>
@@ -27,9 +27,8 @@ StatePtr own(const cat89_game *g, cat89_game_state *s)
 {
     if (!s)
         throw CAT89_CALLBACK;
-    return StatePtr(s, [g](const cat89_game_state *p) {
-        g->release(g->ctx, const_cast<cat89_game_state *>(p));
-    });
+    return StatePtr(s, [g](const cat89_game_state *p)
+                    { g->release(g->ctx, const_cast<cat89_game_state *>(p)); });
 }
 
 GameType type(const cat89_game *g)
@@ -40,8 +39,8 @@ GameType type(const cat89_game *g)
     t.dynamics = GameType::Dynamics::kSequential;
     t.chance_mode = GameType::ChanceMode::kDeterministic;
     t.information = GameType::Information::kPerfectInformation;
-    t.utility = g->zero_sum ? GameType::Utility::kZeroSum :
-                              GameType::Utility::kGeneralSum;
+    t.utility = g->zero_sum ? GameType::Utility::kZeroSum
+                            : GameType::Utility::kGeneralSum;
     t.reward_model = GameType::RewardModel::kTerminal;
     t.max_num_players = t.min_num_players = static_cast<int>(g->player_count);
     t.default_loadable = false;
@@ -50,19 +49,35 @@ GameType type(const cat89_game *g)
 
 class AdapterGame final : public Game
 {
-public:
+  public:
     const cat89_game *model;
-    explicit AdapterGame(const cat89_game *g) : Game(type(g), {}), model(g) {}
+    explicit AdapterGame(const cat89_game *g) : Game(type(g), {}), model(g)
+    {
+    }
     int NumDistinctActions() const override
-    { return static_cast<int>(model->action_count); }
+    {
+        return static_cast<int>(model->action_count);
+    }
     int NumPlayers() const override
-    { return static_cast<int>(model->player_count); }
+    {
+        return static_cast<int>(model->player_count);
+    }
     int MaxGameLength() const override
-    { return static_cast<int>(model->max_length); }
-    double MinUtility() const override { return model->min_utility; }
-    double MaxUtility() const override { return model->max_utility; }
+    {
+        return static_cast<int>(model->max_length);
+    }
+    double MinUtility() const override
+    {
+        return model->min_utility;
+    }
+    double MaxUtility() const override
+    {
+        return model->max_utility;
+    }
     absl::optional<double> UtilitySum() const override
-    { return model->zero_sum ? absl::optional<double>(0.0) : absl::nullopt; }
+    {
+        return model->zero_sum ? absl::optional<double>(0.0) : absl::nullopt;
+    }
     std::unique_ptr<State> NewInitialState() const override;
 };
 
@@ -71,21 +86,29 @@ class AdapterState final : public State
     const cat89_game *model_;
     StatePtr state_;
     size_t steps_;
-public:
+
+  public:
     AdapterState(std::shared_ptr<const Game> g, const cat89_game *model,
                  StatePtr state)
         : State(std::move(g)), model_(model), state_(std::move(state)),
-          steps_(0) {}
-    const cat89_game_state *raw() const { return state_.get(); }
+          steps_(0)
+    {
+    }
+    const cat89_game_state *raw() const
+    {
+        return state_.get();
+    }
     Player CurrentPlayer() const override
     {
         size_t p = 0;
         check(cat89_game_player(model_, raw(), &p));
-        return p == model_->player_count ? kTerminalPlayerId :
-                                          static_cast<Player>(p);
+        return p == model_->player_count ? kTerminalPlayerId
+                                         : static_cast<Player>(p);
     }
     bool IsTerminal() const override
-    { return CurrentPlayer() == kTerminalPlayerId; }
+    {
+        return CurrentPlayer() == kTerminalPlayerId;
+    }
     std::vector<Action> LegalActions() const override
     {
         size_t n = 0, count = 0;
@@ -97,19 +120,27 @@ public:
         return std::vector<Action>(ids.begin(), ids.end());
     }
     std::string ActionToString(Player, Action a) const override
-    { return std::to_string(a); }
+    {
+        return std::to_string(a);
+    }
     std::string ToString() const override
-    { return HistoryString(); }
+    {
+        return HistoryString();
+    }
     std::unique_ptr<State> Clone() const override
-    { return std::make_unique<AdapterState>(*this); }
+    {
+        return std::make_unique<AdapterState>(*this);
+    }
     std::vector<double> Returns() const override
     {
         std::vector<double> values(model_->player_count, 0.0);
         if (IsTerminal())
-            check(cat89_game_returns(model_, raw(), values.data(), values.size()));
+            check(cat89_game_returns(model_, raw(), values.data(),
+                                     values.size()));
         return values;
     }
-protected:
+
+  protected:
     void DoApplyAction(Action a) override
     {
         if (a < 0 || static_cast<size_t>(a) >= model_->action_count ||
@@ -128,24 +159,30 @@ std::unique_ptr<State> AdapterGame::NewInitialState() const
 {
     cat89_game_state *s = nullptr;
     check(model->initial(model->ctx, &s));
-    return std::make_unique<AdapterState>(shared_from_this(), model, own(model, s));
+    return std::make_unique<AdapterState>(shared_from_this(), model,
+                                          own(model, s));
 }
 
 std::vector<double> evaluate(const cat89_game_search_problem *p, const State &s)
 {
     std::vector<double> v(p->game->player_count);
-    check(cat89_game_search_evaluate(p, static_cast<const AdapterState &>(s).raw(),
-                              v.data(), v.size()));
+    check(cat89_game_search_evaluate(
+        p, static_cast<const AdapterState &>(s).raw(), v.data(), v.size()));
     return v;
 }
 
 class AdapterEvaluator final : public algorithms::Evaluator
 {
     const cat89_game_search_problem *problem_;
-public:
-    explicit AdapterEvaluator(const cat89_game_search_problem *p) : problem_(p) {}
+
+  public:
+    explicit AdapterEvaluator(const cat89_game_search_problem *p) : problem_(p)
+    {
+    }
     std::vector<double> Evaluate(const State &s) override
-    { return evaluate(problem_, s); }
+    {
+        return evaluate(problem_, s);
+    }
     ActionsAndProbs Prior(const State &s) override
     {
         ActionsAndProbs out;
@@ -154,9 +191,9 @@ public:
         {
             std::vector<cat89_game_action> ids(actions.begin(), actions.end());
             std::vector<double> probabilities(ids.size());
-            check(cat89_game_search_prior(problem_,
-                static_cast<const AdapterState &>(s).raw(), ids.data(),
-                ids.size(), probabilities.data()));
+            check(cat89_game_search_prior(
+                problem_, static_cast<const AdapterState &>(s).raw(),
+                ids.data(), ids.size(), probabilities.data()));
             for (size_t i = 0; i < ids.size(); ++i)
                 out.emplace_back(actions[i], probabilities[i]);
         }
@@ -165,7 +202,8 @@ public:
 };
 
 cat89_status run(void *ctx, const cat89_game_search_problem *p,
-    const cat89_game_search_options *o, cat89_game_search_result *r, bool mcts)
+                 const cat89_game_search_options *o,
+                 cat89_game_search_result *r, bool mcts)
 {
     if (!r)
         return CAT89_INVALID;
@@ -192,15 +230,15 @@ cat89_status run(void *ctx, const cat89_game_search_problem *p,
         }
         else
         {
-            if (g->player_count != 2 || !g->zero_sum ||
-                o->simulations || o->seed || o->mcts_puct ||
-                o->mcts_exploration != 0.0)
+            if (g->player_count != 2 || !g->zero_sum || o->simulations ||
+                o->seed || o->mcts_puct || o->mcts_exploration != 0.0)
                 return CAT89_NOT_SUPPORTED;
             if (!o->depth || o->depth > 128)
                 return CAT89_DOMAIN;
         }
         auto game = std::make_shared<AdapterGame>(g);
-        AdapterState root(game, g, StatePtr(p->root, [](const cat89_game_state *) {}));
+        AdapterState root(game, g,
+                          StatePtr(p->root, [](const cat89_game_state *) {}));
         if (root.IsTerminal())
             return CAT89_NOT_FOUND;
         auto player = root.CurrentPlayer();
@@ -211,13 +249,13 @@ cat89_status run(void *ctx, const cat89_game_search_problem *p,
         if (mcts)
         {
             auto evaluator = std::make_shared<AdapterEvaluator>(p);
-            double exploration = o->mcts_exploration > 0 ?
-                o->mcts_exploration : std::sqrt(2.0);
-            algorithms::MCTSBot bot(*game, evaluator, exploration,
-                static_cast<int>(o->simulations), 64, false,
-                static_cast<int>(o->seed), false,
-                o->mcts_puct ? algorithms::ChildSelectionPolicy::PUCT :
-                               algorithms::ChildSelectionPolicy::UCT);
+            double exploration =
+                o->mcts_exploration > 0 ? o->mcts_exploration : std::sqrt(2.0);
+            algorithms::MCTSBot bot(
+                *game, evaluator, exploration, static_cast<int>(o->simulations),
+                64, false, static_cast<int>(o->seed), false,
+                o->mcts_puct ? algorithms::ChildSelectionPolicy::PUCT
+                             : algorithms::ChildSelectionPolicy::UCT);
             auto tree = bot.MCTSearch(root);
             if (tree->children.empty())
                 return CAT89_CALLBACK;
@@ -231,11 +269,14 @@ cat89_status run(void *ctx, const cat89_game_search_problem *p,
         else
         {
             bool cutoff = false;
-            auto result = algorithms::AlphaBetaSearch(*game, &root,
-                [p, player, &cutoff](const State &s) {
+            auto result = algorithms::AlphaBetaSearch(
+                *game, &root,
+                [p, player, &cutoff](const State &s)
+                {
                     cutoff = true;
                     return evaluate(p, s).at(static_cast<size_t>(player));
-                }, static_cast<int>(o->depth), player, false);
+                },
+                static_cast<int>(o->depth), player, false);
             action = result.second;
             value = result.first;
             exact = !cutoff;
@@ -251,18 +292,32 @@ cat89_status run(void *ctx, const cat89_game_search_problem *p,
         r->simulations = simulations;
         return CAT89_OK;
     }
-    catch (cat89_status status) { return status; }
-    catch (const std::bad_alloc &) { return CAT89_NOMEM; }
-    catch (...) { return CAT89_CALLBACK; }
+    catch (cat89_status status)
+    {
+        return status;
+    }
+    catch (const std::bad_alloc &)
+    {
+        return CAT89_NOMEM;
+    }
+    catch (...)
+    {
+        return CAT89_CALLBACK;
+    }
 }
+} // namespace
+
+extern "C" cat89_status cat89_game_search_openspiel_alphabeta(
+    void *ctx, const cat89_game_search_problem *p,
+    const cat89_game_search_options *o, cat89_game_search_result *r)
+{
+    return run(ctx, p, o, r, false);
 }
 
-extern "C" cat89_status cat89_game_search_openspiel_alphabeta(void *ctx,
-    const cat89_game_search_problem *p, const cat89_game_search_options *o,
-    cat89_game_search_result *r)
-{ return run(ctx, p, o, r, false); }
-
-extern "C" cat89_status cat89_game_search_openspiel_mcts(void *ctx,
-    const cat89_game_search_problem *p, const cat89_game_search_options *o,
-    cat89_game_search_result *r)
-{ return run(ctx, p, o, r, true); }
+extern "C" cat89_status
+cat89_game_search_openspiel_mcts(void *ctx, const cat89_game_search_problem *p,
+                                 const cat89_game_search_options *o,
+                                 cat89_game_search_result *r)
+{
+    return run(ctx, p, o, r, true);
+}

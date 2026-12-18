@@ -11,9 +11,9 @@ typedef struct search
     int cutoff;
 } search;
 
-static cat89_status visit(search *q, const cat89_game_state *s,
-    size_t depth, double alpha, double beta, double *value,
-    cat89_game_action *best)
+static cat89_status visit(search *q, const cat89_game_state *s, size_t depth,
+                          double alpha, double beta, double *value,
+                          cat89_game_action *best)
 {
     const cat89_game *g = q->problem->game;
     cat89_game_action *a;
@@ -82,9 +82,9 @@ static cat89_status visit(search *q, const cat89_game_state *s,
     return st;
 }
 
-cat89_status cat89_game_search_native_alphabeta(void *ctx,
-    const cat89_game_search_problem *p, const cat89_game_search_options *o,
-    cat89_game_search_result *r)
+cat89_status cat89_game_search_native_alphabeta(
+    void *ctx, const cat89_game_search_problem *p,
+    const cat89_game_search_options *o, cat89_game_search_result *r)
 {
     search q;
     cat89_status st;
@@ -96,9 +96,8 @@ cat89_status cat89_game_search_native_alphabeta(void *ctx,
     st = cat89_game_validate(p->game);
     if (st != CAT89_OK)
         return st;
-    if (p->game->player_count != 2 || !p->game->zero_sum ||
-        o->simulations || o->node_limit || o->seed ||
-        o->mcts_puct || o->mcts_exploration != 0.0)
+    if (p->game->player_count != 2 || !p->game->zero_sum || o->simulations ||
+        o->node_limit || o->seed || o->mcts_puct || o->mcts_exploration != 0.0)
         return CAT89_NOT_SUPPORTED;
     if (!o->depth || o->depth > 128)
         return CAT89_DOMAIN;
@@ -110,8 +109,7 @@ cat89_status cat89_game_search_native_alphabeta(void *ctx,
     q.problem = p;
     q.nodes = 0;
     q.cutoff = 0;
-    st = visit(&q, p->root, o->depth, -DBL_MAX, DBL_MAX,
-               &r->value, &r->action);
+    st = visit(&q, p->root, o->depth, -DBL_MAX, DBL_MAX, &r->value, &r->action);
     if (st != CAT89_OK)
     {
         memset(r, 0, sizeof(*r));

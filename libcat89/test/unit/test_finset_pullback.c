@@ -1,5 +1,5 @@
-#include <cat89/finset.h>
 #include <cat89/check.h>
+#include <cat89/finset.h>
 #include <test.h>
 
 int cat89_test_failures = 0;
@@ -47,14 +47,16 @@ static void test_pullback(void)
     T_ASSERT(equal);
     T_STATUS(cat89_pullback_make(pb, f, g, &second, NULL, NULL, NULL),
              CAT89_OK);
-    T_STATUS(cat89_finset_cardinality(c,
-        cat89_cone_apex(cat89_limit_cone(second)), &n), CAT89_OK);
+    T_STATUS(cat89_finset_cardinality(
+                 c, cat89_cone_apex(cat89_limit_cone(second)), &n),
+             CAT89_OK);
     T_EQ_UL(n, 6);
     T_STATUS(cat89_finset_mor(c, b, z, hm, 4, &other), CAT89_OK);
     T_STATUS(cat89_pullback_make(pb, f, other, &third, NULL, NULL, NULL),
              CAT89_OK);
-    T_STATUS(cat89_finset_cardinality(c,
-        cat89_cone_apex(cat89_limit_cone(third)), &n), CAT89_OK);
+    T_STATUS(cat89_finset_cardinality(
+                 c, cat89_cone_apex(cat89_limit_cone(third)), &n),
+             CAT89_OK);
     T_EQ_UL(n, 4);
     T_STATUS(cat89_finset_apply(c, p, 4, &n), CAT89_OK);
     T_EQ_UL(n, 2);

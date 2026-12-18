@@ -7,7 +7,7 @@ void *cat89_extension_alloc(const cat89_allocator *allocator, size_t size)
 }
 
 void *cat89_extension_realloc(const cat89_allocator *allocator, void *ptr,
-                             size_t size)
+                              size_t size)
 {
     return cat89_priv_realloc(allocator, ptr, size);
 }

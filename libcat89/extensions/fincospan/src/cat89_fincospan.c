@@ -1,6 +1,6 @@
+#include <cat89/extension.h>
 #include <cat89/fincospan.h>
 #include <cat89/finset.h>
-#include <cat89/extension.h>
 
 #define ABSENT ((size_t)-1)
 
@@ -161,7 +161,7 @@ static void destroy(void *ctx)
 }
 
 static cat89_status new_mor(struct backend *b, const cat89_obj *source,
-    const cat89_obj *target, struct cospan **out)
+                            const cat89_obj *target, struct cospan **out)
 {
     struct cospan *m;
     size_t total;
@@ -251,7 +251,7 @@ static void join(size_t *parent, size_t a, size_t b)
 }
 
 static cat89_status normalize(struct backend *b, struct cospan *m,
-    size_t *parent, size_t total, size_t inherited)
+                              size_t *parent, size_t total, size_t inherited)
 {
     size_t *labels = NULL;
     size_t i;
@@ -294,8 +294,8 @@ static cat89_status normalize(struct backend *b, struct cospan *m,
     return st;
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-    const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     struct backend *b = ctx;
     const struct cospan *x = read_mor(f);
@@ -330,8 +330,7 @@ static cat89_status compose(void *ctx, const cat89_mor *g,
         }
         for (i = 0; i < x->b; ++i)
         {
-            join(parent, x->boundary[x->a + i],
-                         x->used + y->boundary[i]);
+            join(parent, x->boundary[x->a + i], x->used + y->boundary[i]);
         }
         for (i = 0; i < m->a; ++i)
         {
@@ -353,15 +352,15 @@ static cat89_status compose(void *ctx, const cat89_mor *g,
     return CAT89_OK;
 }
 
-static cat89_status obj_equal(void *ctx, const cat89_obj *a,
-    const cat89_obj *b, int *out)
+static cat89_status obj_equal(void *ctx, const cat89_obj *a, const cat89_obj *b,
+                              int *out)
 {
     *out = same(ctx, a, b);
     return CAT89_OK;
 }
 
-static cat89_status mor_equal(void *ctx, const cat89_mor *f,
-    const cat89_mor *g, int *out)
+static cat89_status mor_equal(void *ctx, const cat89_mor *f, const cat89_mor *g,
+                              int *out)
 {
     const struct cospan *a = read_mor(f);
     const struct cospan *b = read_mor(g);
@@ -384,13 +383,14 @@ static cat89_status mor_equal(void *ctx, const cat89_mor *f,
     return CAT89_OK;
 }
 
-static const cat89_category_ops ops = {
-    dom, cod, identity, compose, same, retain, release, owns_obj,
-    owns_mor, destroy};
+static const cat89_category_ops ops = {dom,      cod,    identity, compose,
+                                       same,     retain, release,  owns_obj,
+                                       owns_mor, destroy};
 static const cat89_eq_ops equality = {obj_equal, mor_equal, NULL};
 
 cat89_status cat89_fincospan_category_new(cat89_category *base,
-    const cat89_allocator *allocator, cat89_category **out, cat89_eq **eq)
+                                          const cat89_allocator *allocator,
+                                          cat89_category **out, cat89_eq **eq)
 {
     struct backend *b;
     cat89_category *c = NULL;
@@ -447,8 +447,8 @@ cat89_status cat89_fincospan_category_new(cat89_category *base,
 }
 
 static cat89_status endpoints(struct backend *b, const cat89_mor *left,
-    const cat89_mor *right, const cat89_obj **a, const cat89_obj **d,
-    size_t *n)
+                              const cat89_mor *right, const cat89_obj **a,
+                              const cat89_obj **d, size_t *n)
 {
     const cat89_obj *x;
     const cat89_obj *y;
@@ -479,7 +479,8 @@ static cat89_status endpoints(struct backend *b, const cat89_mor *left,
 }
 
 static cat89_status canonicalize(struct backend *b, struct cospan *m,
-    const cat89_mor *left, const cat89_mor *right, size_t n)
+                                 const cat89_mor *left, const cat89_mor *right,
+                                 size_t n)
 {
     /* Only boundary elements need storage, even if the apex is huge. */
     size_t i;
@@ -492,8 +493,8 @@ static cat89_status canonicalize(struct backend *b, struct cospan *m,
     st = array(b, total, &seen);
     for (i = 0; i < total && st == CAT89_OK; ++i)
     {
-        st = i < m->a ? cat89_finset_apply(b->base, left, i, &value) :
-            cat89_finset_apply(b->base, right, i - m->a, &value);
+        st = i < m->a ? cat89_finset_apply(b->base, left, i, &value)
+                      : cat89_finset_apply(b->base, right, i - m->a, &value);
         if (st != CAT89_OK)
         {
             break;
@@ -515,8 +516,8 @@ static cat89_status canonicalize(struct backend *b, struct cospan *m,
     return st;
 }
 
-cat89_status cat89_fincospan_mor_new(cat89_category *c,
-    const cat89_mor *left, const cat89_mor *right, cat89_mor **out)
+cat89_status cat89_fincospan_mor_new(cat89_category *c, const cat89_mor *left,
+                                     const cat89_mor *right, cat89_mor **out)
 {
     struct backend *b = context(c);
     struct cospan *m;
@@ -554,7 +555,8 @@ cat89_status cat89_fincospan_mor_new(cat89_category *c,
 }
 
 cat89_status cat89_fincospan_legs(cat89_category *c, const cat89_mor *mor,
-    const cat89_obj **apex, cat89_mor **left, cat89_mor **right)
+                                  const cat89_obj **apex, cat89_mor **left,
+                                  cat89_mor **right)
 {
     struct backend *b = context(c);
     const struct cospan *m;
@@ -589,7 +591,7 @@ cat89_status cat89_fincospan_legs(cat89_category *c, const cat89_mor *mor,
     if (st == CAT89_OK)
     {
         st = cat89_finset_mor(b->base, m->target, x,
-            m->b == 0 ? NULL : m->boundary + m->a, m->b, &r);
+                              m->b == 0 ? NULL : m->boundary + m->a, m->b, &r);
     }
     if (st != CAT89_OK)
     {

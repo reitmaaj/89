@@ -12,7 +12,7 @@ static unsigned int output_calls;
 static unsigned int normalize_calls;
 
 int unicode89_normalize_work_bound(const unsigned char *s, size_t n,
-                                  size_t *cp_bound)
+                                   size_t *cp_bound)
 {
     (void)s;
     (void)n;
@@ -24,7 +24,7 @@ int unicode89_normalize_work_bound(const unsigned char *s, size_t n,
 }
 
 int unicode89_normalize_out_bound(const unsigned char *s, size_t n,
-                                 size_t *byte_bound)
+                                  size_t *byte_bound)
 {
     (void)s;
     (void)n;
@@ -37,8 +37,8 @@ int unicode89_normalize_out_bound(const unsigned char *s, size_t n,
 }
 
 int unicode89_normalize_ex(int mode, const unsigned char *s, size_t n,
-                          unsigned char *dst, size_t dst_cap,
-                          unicode89_cp *work, size_t work_cap)
+                           unsigned char *dst, size_t dst_cap,
+                           unicode89_cp *work, size_t work_cap)
 {
     (void)mode;
     (void)s;

@@ -158,9 +158,12 @@ static dlq89_status identifier(dlq89_priv_parser *p, dlq89_priv_bytes *out)
 
 static int hex_value(unsigned char c)
 {
-    if (c >= '0' && c <= '9') return (int)(c - '0');
-    if (c >= 'a' && c <= 'f') return (int)(c - 'a') + 10;
-    if (c >= 'A' && c <= 'F') return (int)(c - 'A') + 10;
+    if (c >= '0' && c <= '9')
+        return (int)(c - '0');
+    if (c >= 'a' && c <= 'f')
+        return (int)(c - 'a') + 10;
+    if (c >= 'A' && c <= 'F')
+        return (int)(c - 'A') + 10;
     return -1;
 }
 
@@ -254,18 +257,25 @@ static dlq89_status string_escape(dlq89_priv_parser *p, unsigned char **buf,
     }
     c = p->s[p->p];
     step(p);
-    if (c == '"' || c == '\\' || c == '/') return append_byte(buf, n, cap, c);
-    if (c == 'b') return append_byte(buf, n, cap, 0x08);
-    if (c == 'f') return append_byte(buf, n, cap, 0x0c);
-    if (c == 'n') return append_byte(buf, n, cap, 0x0a);
-    if (c == 'r') return append_byte(buf, n, cap, 0x0d);
-    if (c == 't') return append_byte(buf, n, cap, 0x09);
+    if (c == '"' || c == '\\' || c == '/')
+        return append_byte(buf, n, cap, c);
+    if (c == 'b')
+        return append_byte(buf, n, cap, 0x08);
+    if (c == 'f')
+        return append_byte(buf, n, cap, 0x0c);
+    if (c == 'n')
+        return append_byte(buf, n, cap, 0x0a);
+    if (c == 'r')
+        return append_byte(buf, n, cap, 0x0d);
+    if (c == 't')
+        return append_byte(buf, n, cap, 0x09);
     if (c != 'u')
     {
         return syntax(p, "bad-escape", "invalid string escape");
     }
     st = parse_u4(p, &a);
-    if (st != DLQ89_OK) return st;
+    if (st != DLQ89_OK)
+        return st;
     if (a >= 0xd800U && a <= 0xdbffU)
     {
         if (p->n - p->p < 2 || p->s[p->p] != '\\' || p->s[p->p + 1] != 'u')
@@ -275,7 +285,8 @@ static dlq89_status string_escape(dlq89_priv_parser *p, unsigned char **buf,
         step(p);
         step(p);
         st = parse_u4(p, &b);
-        if (st != DLQ89_OK) return st;
+        if (st != DLQ89_OK)
+            return st;
         if (unicode89_utf16_decode_pair(a, b, &cp) == 0)
         {
             return syntax(p, "unpaired-surrogate", "invalid surrogate pair");
@@ -289,8 +300,7 @@ static dlq89_status string_escape(dlq89_priv_parser *p, unsigned char **buf,
     return append_cp(buf, n, cap, (unicode89_cp)a);
 }
 
-static dlq89_status string_literal(dlq89_priv_parser *p,
-                                   dlq89_priv_term *term)
+static dlq89_status string_literal(dlq89_priv_parser *p, dlq89_priv_term *term)
 {
     unsigned char *buf;
     size_t n;
@@ -337,7 +347,8 @@ static dlq89_status string_literal(dlq89_priv_parser *p,
         if (c < 0x20)
         {
             dlq89_priv_free(buf);
-            return syntax(p, "control-in-string", "unescaped control in string");
+            return syntax(p, "control-in-string",
+                          "unescaped control in string");
         }
         next = p->p;
         cp = 0;
@@ -420,8 +431,8 @@ static dlq89_status integer_literal(dlq89_priv_parser *p, dlq89_priv_term *out)
     return DLQ89_OK;
 }
 
-static dlq89_status variable_index(dlq89_priv_query *q,
-                                   dlq89_priv_bytes *name, size_t *out)
+static dlq89_status variable_index(dlq89_priv_query *q, dlq89_priv_bytes *name,
+                                   size_t *out)
 {
     size_t i;
     dlq89_priv_bytes *vars;
@@ -435,8 +446,8 @@ static dlq89_status variable_index(dlq89_priv_query *q,
             return DLQ89_OK;
         }
     }
-    vars = (dlq89_priv_bytes *)dlq89_priv_realloc(
-        q->vars, (q->var_count + 1) * sizeof(*vars));
+    vars = (dlq89_priv_bytes *)dlq89_priv_realloc(q->vars, (q->var_count + 1) *
+                                                               sizeof(*vars));
     if (vars == NULL)
     {
         return DLQ89_ENOMEM;
@@ -460,8 +471,7 @@ static dlq89_status term(dlq89_priv_parser *p, dlq89_priv_query *q,
     {
         return string_literal(p, out);
     }
-    if (p->p < p->n &&
-        (is_digit(p->s[p->p]) != 0 || p->s[p->p] == '-'))
+    if (p->p < p->n && (is_digit(p->s[p->p]) != 0 || p->s[p->p] == '-'))
     {
         return integer_literal(p, out);
     }
@@ -504,7 +514,8 @@ static dlq89_status atom(dlq89_priv_parser *p, dlq89_priv_query *q,
     memset(out, 0, sizeof(*out));
     skip_ws(p);
     st = identifier(p, &out->name);
-    if (st != DLQ89_OK) return st;
+    if (st != DLQ89_OK)
+        return st;
     skip_ws(p);
     if (p->p >= p->n || p->s[p->p] != '(')
     {
@@ -636,8 +647,7 @@ dlq89_status dlq89_priv_parse(dlq89_priv_parser *p, dlq89_document *document)
             return st;
         }
         queries = (dlq89_priv_query *)dlq89_priv_realloc(
-            document->queries,
-            (document->query_count + 1) * sizeof(*queries));
+            document->queries, (document->query_count + 1) * sizeof(*queries));
         if (queries == NULL)
         {
             dlq89_priv_query_destroy(&q);

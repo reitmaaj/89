@@ -16,8 +16,7 @@ static void release(cat89_category *c, cat89_iso **isos, size_t ni,
     }
 }
 
-static cat89_status start(const cat89_monoidal *m, const cat89_eq *eq,
-                            int *out)
+static cat89_status start(const cat89_monoidal *m, const cat89_eq *eq, int *out)
 {
     if (out == NULL)
     {
@@ -33,7 +32,9 @@ static cat89_status start(const cat89_monoidal *m, const cat89_eq *eq,
 }
 
 cat89_status cat89_monoidal_check_triangle(const cat89_monoidal *m,
-    const cat89_eq *eq, const cat89_obj *a, const cat89_obj *b, int *out)
+                                           const cat89_eq *eq,
+                                           const cat89_obj *a,
+                                           const cat89_obj *b, int *out)
 {
     cat89_category *c = cat89_monoidal_category(m);
     cat89_iso *i[3] = {NULL, NULL, NULL};
@@ -43,8 +44,7 @@ cat89_status cat89_monoidal_check_triangle(const cat89_monoidal *m,
     st = start(m, eq, out);
     if (st == CAT89_OK)
     {
-        st = cat89_monoidal_associate(m, a, cat89_monoidal_unit(m), b,
-                                      &i[0]);
+        st = cat89_monoidal_associate(m, a, cat89_monoidal_unit(m), b, &i[0]);
     }
     if (st == CAT89_OK)
     {
@@ -64,13 +64,11 @@ cat89_status cat89_monoidal_check_triangle(const cat89_monoidal *m,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_monoidal_tensor_mor(m, f[0], cat89_iso_forward(i[1]),
-                                       &f[2]);
+        st = cat89_monoidal_tensor_mor(m, f[0], cat89_iso_forward(i[1]), &f[2]);
     }
     if (st == CAT89_OK)
     {
-        st = cat89_monoidal_tensor_mor(m, cat89_iso_forward(i[2]), f[1],
-                                       &f[3]);
+        st = cat89_monoidal_tensor_mor(m, cat89_iso_forward(i[2]), f[1], &f[3]);
     }
     if (st == CAT89_OK)
     {
@@ -84,9 +82,10 @@ cat89_status cat89_monoidal_check_triangle(const cat89_monoidal *m,
     return st;
 }
 
-cat89_status cat89_monoidal_check_pentagon(const cat89_monoidal *m,
-    const cat89_eq *eq, const cat89_obj *a, const cat89_obj *b,
-    const cat89_obj *c, const cat89_obj *d, int *out)
+cat89_status
+cat89_monoidal_check_pentagon(const cat89_monoidal *m, const cat89_eq *eq,
+                              const cat89_obj *a, const cat89_obj *b,
+                              const cat89_obj *c, const cat89_obj *d, int *out)
 {
     cat89_category *category = cat89_monoidal_category(m);
     const cat89_obj *ab;
@@ -147,13 +146,11 @@ cat89_status cat89_monoidal_check_pentagon(const cat89_monoidal *m,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_monoidal_tensor_mor(m, cat89_iso_forward(i[2]), f[1],
-                                       &f[3]);
+        st = cat89_monoidal_tensor_mor(m, cat89_iso_forward(i[2]), f[1], &f[3]);
     }
     if (st == CAT89_OK)
     {
-        st = cat89_monoidal_tensor_mor(m, f[2], cat89_iso_forward(i[4]),
-                                       &f[4]);
+        st = cat89_monoidal_tensor_mor(m, f[2], cat89_iso_forward(i[4]), &f[4]);
     }
     if (st == CAT89_OK)
     {

@@ -10,7 +10,7 @@
 int cat89_test_failures = 0;
 
 static cat89_mor *map(cat89_category *c, size_t n, size_t m,
-                     const size_t *values)
+                      const size_t *values)
 {
     const cat89_obj *a = NULL, *b = NULL;
     cat89_mor *f = NULL;
@@ -21,9 +21,8 @@ static cat89_mor *map(cat89_category *c, size_t n, size_t m,
 }
 
 /* Independent synchronous distance relaxation. */
-static void reference(const size_t *s, const size_t *t,
-                      const size_t *seed, const size_t *enabled,
-                      size_t *distance)
+static void reference(const size_t *s, const size_t *t, const size_t *seed,
+                      const size_t *enabled, size_t *distance)
 {
     size_t i, j, pass, next[N];
     for (i = 0; i < N; ++i)
@@ -89,14 +88,15 @@ static void check_family(void)
     {
         enabled[j] = j < 4 ? 1U : 0U;
     }
-    T_STATUS(cat89_finset_reachability_new_family(c, foreign_f, s, t,
-                 NULL, &bad), CAT89_INVALID);
+    T_STATUS(
+        cat89_finset_reachability_new_family(c, foreign_f, s, t, NULL, &bad),
+        CAT89_INVALID);
     T_ASSERT(bad == NULL);
-    T_STATUS(cat89_finset_reachability_new_family(c, huge, s, t,
-                 NULL, &bad), CAT89_NOMEM);
+    T_STATUS(cat89_finset_reachability_new_family(c, huge, s, t, NULL, &bad),
+             CAT89_NOMEM);
     T_ASSERT(bad == NULL);
-    T_STATUS(cat89_finset_reachability_new_family(c, f, s, t,
-                 NULL, &family), CAT89_OK);
+    T_STATUS(cat89_finset_reachability_new_family(c, f, s, t, NULL, &family),
+             CAT89_OK);
     T_STATUS(cat89_finset_reachability_new(c, ps, pt, NULL, &product),
              CAT89_OK);
     for (epoch = 0; epoch < 128; ++epoch)
@@ -127,12 +127,15 @@ static void check_family(void)
         mask = map(c, M, 2, enabled);
         lifted = map(c, F * M, 2, op);
         wrong = map(c, N, 2, seeds);
-        T_STATUS(cat89_finset_reachability_update(family, wrong, mask,
-                     actual, F * N), CAT89_DOMAIN);
-        T_STATUS(cat89_finset_reachability_update(family, seed, mask,
-                     actual, F * N), CAT89_OK);
+        T_STATUS(cat89_finset_reachability_update(family, wrong, mask, actual,
+                                                  F * N),
+                 CAT89_DOMAIN);
+        T_STATUS(
+            cat89_finset_reachability_update(family, seed, mask, actual, F * N),
+            CAT89_OK);
         T_STATUS(cat89_finset_reachability_update(product, seed, lifted,
-                     explicit_result, F * N), CAT89_OK);
+                                                  explicit_result, F * N),
+                 CAT89_OK);
         for (i = 0; i < F; ++i)
         {
             reference(sm, tm, seeds + i * N, enabled, expected);

@@ -1,6 +1,6 @@
-#include <cat89/finset_construct.h>
-#include <cat89/finset.h>
 #include <cat89/extension.h>
+#include <cat89/finset.h>
+#include <cat89/finset_construct.h>
 
 struct point
 {
@@ -231,8 +231,8 @@ static cat89_status edges(struct construction *s, cat89_enum *enumeration)
 }
 
 static cat89_status collect(cat89_diagram *diagram, cat89_enum *enumeration,
-                             const cat89_allocator *allocator,
-                             struct construction **out)
+                            const cat89_allocator *allocator,
+                            struct construction **out)
 {
     struct construction *s;
     cat89_status st;
@@ -290,7 +290,7 @@ static cat89_status product_size(struct construction *s, size_t *out)
         }
     }
     *out = 1;
-    for (i = s->points.len; i != 0; )
+    for (i = s->points.len; i != 0;)
     {
         struct point *p = point_at(s, --i);
 
@@ -506,8 +506,8 @@ static cat89_status make_legs(struct construction *s, int dual)
         if (dual)
         {
             map = p->size == 0 ? NULL : s->quotient + p->offset;
-            st = cat89_finset_mor(s->category, p->image, s->apex,
-                                  map, p->size, &p->leg);
+            st = cat89_finset_mor(s->category, p->image, s->apex, map, p->size,
+                                  &p->leg);
         }
         else
         {
@@ -536,8 +536,7 @@ static cat89_status leg(void *ctx, const cat89_obj *obj, cat89_mor **out)
 }
 
 static cat89_status check_leg(struct construction *s, cat89_mor *m,
-                               const cat89_obj *source,
-                               const cat89_obj *target)
+                              const cat89_obj *source, const cat89_obj *target)
 {
     const cat89_obj *a;
     const cat89_obj *b;
@@ -548,9 +547,8 @@ static cat89_status check_leg(struct construction *s, cat89_mor *m,
     {
         st = cat89_cod(s->category, m, &b);
     }
-    if (st == CAT89_OK &&
-        (!cat89_obj_same(s->category, a, source) ||
-         !cat89_obj_same(s->category, b, target)))
+    if (st == CAT89_OK && (!cat89_obj_same(s->category, a, source) ||
+                           !cat89_obj_same(s->category, b, target)))
     {
         st = CAT89_DOMAIN;
     }
@@ -584,7 +582,7 @@ static size_t tuple_index(const struct construction *s, size_t code)
 }
 
 static cat89_status accumulate(struct construction *s, const cat89_cone *cone,
-                                size_t n, size_t *codes)
+                               size_t n, size_t *codes)
 {
     size_t i;
     size_t j;
@@ -620,7 +618,7 @@ static cat89_status accumulate(struct construction *s, const cat89_cone *cone,
 }
 
 static cat89_status limit_factor(void *ctx, const cat89_cone *cone,
-                                  cat89_mor **out)
+                                 cat89_mor **out)
 {
     struct construction *s = ctx;
     size_t n;
@@ -651,8 +649,8 @@ static cat89_status limit_factor(void *ctx, const cat89_cone *cone,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_finset_mor(s->category, cat89_cone_apex(cone),
-                              s->apex, map, n, out);
+        st = cat89_finset_mor(s->category, cat89_cone_apex(cone), s->apex, map,
+                              n, out);
     }
     if (map != NULL)
     {
@@ -662,7 +660,7 @@ static cat89_status limit_factor(void *ctx, const cat89_cone *cone,
 }
 
 static cat89_status assign_classes(struct construction *s,
-                                    const cat89_cocone *cone, size_t *map)
+                                   const cat89_cocone *cone, size_t *map)
 {
     size_t i;
     size_t j;
@@ -707,7 +705,7 @@ static cat89_status assign_classes(struct construction *s,
 }
 
 static cat89_status colimit_factor(void *ctx, const cat89_cocone *cone,
-                                    cat89_mor **out)
+                                   cat89_mor **out)
 {
     struct construction *s = ctx;
     size_t *map = NULL;
@@ -720,9 +718,8 @@ static cat89_status colimit_factor(void *ctx, const cat89_cocone *cone,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_finset_mor(s->category, s->apex,
-                              cat89_cocone_apex(cone), map,
-                              s->cardinality, out);
+        st = cat89_finset_mor(s->category, s->apex, cat89_cocone_apex(cone),
+                              map, s->cardinality, out);
     }
     if (map != NULL)
     {
@@ -736,9 +733,9 @@ static const cat89_limit_ops limit_ops = {limit_factor, NULL};
 static const cat89_colimit_ops colimit_ops = {colimit_factor, NULL};
 
 static cat89_status make_limit(void *ctx, cat89_diagram *diagram,
-                                 cat89_enum *shape,
-                                 const cat89_allocator *allocator,
-                                 cat89_limit **out)
+                               cat89_enum *shape,
+                               const cat89_allocator *allocator,
+                               cat89_limit **out)
 {
     struct construction *s = NULL;
     cat89_cone *cone = NULL;
@@ -762,8 +759,8 @@ static cat89_status make_limit(void *ctx, cat89_diagram *diagram,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_cone_new(diagram, s->apex, &cone_ops, s,
-                            &s->allocator, &cone);
+        st = cat89_cone_new(diagram, s->apex, &cone_ops, s, &s->allocator,
+                            &cone);
     }
     if (st != CAT89_OK)
     {
@@ -776,9 +773,9 @@ static cat89_status make_limit(void *ctx, cat89_diagram *diagram,
 }
 
 static cat89_status make_colimit(void *ctx, cat89_diagram *diagram,
-                                   cat89_enum *shape,
-                                   const cat89_allocator *allocator,
-                                   cat89_colimit **out)
+                                 cat89_enum *shape,
+                                 const cat89_allocator *allocator,
+                                 cat89_colimit **out)
 {
     struct construction *s = NULL;
     cat89_cocone *cone = NULL;
@@ -802,8 +799,8 @@ static cat89_status make_colimit(void *ctx, cat89_diagram *diagram,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_cocone_new(diagram, s->apex, &cone_ops, s,
-                              &s->allocator, &cone);
+        st = cat89_cocone_new(diagram, s->apex, &cone_ops, s, &s->allocator,
+                              &cone);
     }
     if (st != CAT89_OK)
     {

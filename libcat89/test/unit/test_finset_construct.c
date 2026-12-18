@@ -1,7 +1,7 @@
-#include <cat89/finset_construct.h>
-#include <cat89/finset.h>
-#include <cat89/shape.h>
 #include <cat89/check.h>
+#include <cat89/finset.h>
+#include <cat89/finset_construct.h>
+#include <cat89/shape.h>
 #include <test.h>
 
 int cat89_test_failures = 0;
@@ -32,7 +32,7 @@ static size_t index_of(struct data *d, const cat89_obj *obj)
 }
 
 static cat89_status map_obj(void *ctx, const cat89_obj *obj,
-                              const cat89_obj **out)
+                            const cat89_obj **out)
 {
     struct data *d = ctx;
     size_t i = index_of(d, obj);
@@ -77,8 +77,8 @@ static cat89_status map_mor(void *ctx, cat89_mor *mor, cat89_mor **out)
     return cat89_mor_retain(d->sets, *out);
 }
 
-static void check_identity(cat89_category *c, cat89_eq *eq,
-                            const cat89_obj *a, cat89_mor *mor)
+static void check_identity(cat89_category *c, cat89_eq *eq, const cat89_obj *a,
+                           cat89_mor *mor)
 {
     cat89_mor *id = NULL;
     int equal;
@@ -90,7 +90,7 @@ static void check_identity(cat89_category *c, cat89_eq *eq,
 }
 
 static void check_diagram(enum cat89_shape_kind kind, size_t count,
-                           size_t limit_size, size_t colimit_size)
+                          size_t limit_size, size_t colimit_size)
 {
     struct data d = {0};
     static const cat89_functor_ops ops = {map_obj, map_mor, NULL};
@@ -113,8 +113,8 @@ static void check_diagram(enum cat89_shape_kind kind, size_t count,
 
     d.count = count;
     T_STATUS(cat89_finset_category_new(NULL, &d.sets, &eq), CAT89_OK);
-    T_STATUS(cat89_shape_category_new(kind, NULL, &d.shape, NULL,
-                                      &enumeration), CAT89_OK);
+    T_STATUS(cat89_shape_category_new(kind, NULL, &d.shape, NULL, &enumeration),
+             CAT89_OK);
     T_STATUS(cat89_obj_iter_open(enumeration, &it), CAT89_OK);
     for (i = 0; i < count; ++i)
     {
@@ -126,16 +126,18 @@ static void check_diagram(enum cat89_shape_kind kind, size_t count,
     T_STATUS(cat89_finset_obj(d.sets, 3, &d.image[0]), CAT89_OK);
     T_STATUS(cat89_finset_obj(d.sets, 4, &d.image[1]), CAT89_OK);
     T_STATUS(cat89_finset_obj(d.sets, 2, &d.image[2]), CAT89_OK);
-    T_STATUS(cat89_finset_mor(d.sets, d.image[0], d.image[2], f, 3,
-                              &d.f), CAT89_OK);
-    T_STATUS(cat89_finset_mor(d.sets, d.image[1], d.image[2], g, 4,
-                              &d.g), CAT89_OK);
+    T_STATUS(cat89_finset_mor(d.sets, d.image[0], d.image[2], f, 3, &d.f),
+             CAT89_OK);
+    T_STATUS(cat89_finset_mor(d.sets, d.image[1], d.image[2], g, 4, &d.g),
+             CAT89_OK);
     T_STATUS(cat89_functor_new(d.shape, d.sets, &ops, &d, NULL, &diagram),
              CAT89_OK);
-    T_STATUS(cat89_construct_limit(provider, NULL, diagram, enumeration,
-                                    NULL, &limit), CAT89_OK);
-    T_STATUS(cat89_construct_colimit(provider, NULL, diagram, enumeration,
-                                      NULL, &colimit), CAT89_OK);
+    T_STATUS(cat89_construct_limit(provider, NULL, diagram, enumeration, NULL,
+                                   &limit),
+             CAT89_OK);
+    T_STATUS(cat89_construct_colimit(provider, NULL, diagram, enumeration, NULL,
+                                     &colimit),
+             CAT89_OK);
     cone = cat89_limit_cone(limit);
     cocone = cat89_colimit_cocone(colimit);
     T_STATUS(cat89_finset_cardinality(d.sets, cat89_cone_apex(cone), &n),

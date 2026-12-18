@@ -13,10 +13,9 @@ struct cat89_monoidal
     void *ctx;
 };
 
-cat89_status cat89_monoidal_new(cat89_functor *tensor,
-                               const cat89_obj *unit,
-                               const cat89_allocator *allocator,
-                               cat89_monoidal **out)
+cat89_status cat89_monoidal_new(cat89_functor *tensor, const cat89_obj *unit,
+                                const cat89_allocator *allocator,
+                                cat89_monoidal **out)
 {
     cat89_monoidal *m;
     cat89_category *c;
@@ -93,9 +92,8 @@ const cat89_obj *cat89_monoidal_unit(const cat89_monoidal *m)
 }
 
 cat89_status cat89_monoidal_tensor_obj(const cat89_monoidal *m,
-                                      const cat89_obj *a,
-                                      const cat89_obj *b,
-                                      const cat89_obj **out)
+                                       const cat89_obj *a, const cat89_obj *b,
+                                       const cat89_obj **out)
 {
     const cat89_obj *pair;
     cat89_status st;
@@ -117,9 +115,8 @@ cat89_status cat89_monoidal_tensor_obj(const cat89_monoidal *m,
     return cat89_functor_map_obj(m->tensor, pair, out);
 }
 
-cat89_status cat89_monoidal_tensor_mor(const cat89_monoidal *m,
-                                      cat89_mor *f, cat89_mor *g,
-                                      cat89_mor **out)
+cat89_status cat89_monoidal_tensor_mor(const cat89_monoidal *m, cat89_mor *f,
+                                       cat89_mor *g, cat89_mor **out)
 {
     cat89_category *source;
     cat89_mor *pair;
@@ -146,9 +143,8 @@ cat89_status cat89_monoidal_tensor_mor(const cat89_monoidal *m,
 }
 
 cat89_status cat89_monoidal_check_obj(const cat89_monoidal *m,
-                                     const cat89_obj *a,
-                                     const cat89_obj *b,
-                                     const cat89_obj *c, int *out)
+                                      const cat89_obj *a, const cat89_obj *b,
+                                      const cat89_obj *c, int *out)
 {
     const cat89_obj *left;
     const cat89_obj *right;
@@ -236,8 +232,8 @@ static cat89_status unit_mor(const cat89_monoidal *m, const cat89_eq *eq,
 }
 
 cat89_status cat89_monoidal_check_mor(const cat89_monoidal *m,
-                                     const cat89_eq *eq, cat89_mor *f,
-                                     cat89_mor *g, cat89_mor *h, int *out)
+                                      const cat89_eq *eq, cat89_mor *f,
+                                      cat89_mor *g, cat89_mor *h, int *out)
 {
     cat89_category *c = cat89_monoidal_category(m);
     cat89_mor *fg = NULL;
@@ -251,9 +247,8 @@ cat89_status cat89_monoidal_check_mor(const cat89_monoidal *m,
         return CAT89_INVALID;
     }
     *out = 0;
-    if (c == NULL || cat89_eq_category(eq) != c ||
-        !cat89_owns_mor(c, f) || !cat89_owns_mor(c, g) ||
-        !cat89_owns_mor(c, h))
+    if (c == NULL || cat89_eq_category(eq) != c || !cat89_owns_mor(c, f) ||
+        !cat89_owns_mor(c, g) || !cat89_owns_mor(c, h))
     {
         return CAT89_INVALID;
     }
@@ -291,10 +286,11 @@ cat89_status cat89_monoidal_check_mor(const cat89_monoidal *m,
     return st;
 }
 
-cat89_status cat89_monoidal_new_coherent(
-    cat89_functor *tensor, const cat89_obj *unit,
-    const cat89_monoidal_coherence_ops *ops, void *ctx,
-    const cat89_allocator *allocator, cat89_monoidal **out)
+cat89_status
+cat89_monoidal_new_coherent(cat89_functor *tensor, const cat89_obj *unit,
+                            const cat89_monoidal_coherence_ops *ops, void *ctx,
+                            const cat89_allocator *allocator,
+                            cat89_monoidal **out)
 {
     cat89_status st;
 
@@ -324,8 +320,9 @@ int cat89_monoidal_is_strict(const cat89_monoidal *m)
 }
 
 static cat89_status checked_iso(const cat89_monoidal *m,
-    const cat89_obj *source, const cat89_obj *target, cat89_status st,
-    cat89_iso *iso, cat89_iso **out)
+                                const cat89_obj *source,
+                                const cat89_obj *target, cat89_status st,
+                                cat89_iso *iso, cat89_iso **out)
 {
     cat89_category *c = cat89_monoidal_category(m);
     const cat89_obj *a;
@@ -357,8 +354,8 @@ static cat89_status checked_iso(const cat89_monoidal *m,
     return CAT89_OK;
 }
 
-static cat89_status strict_iso(const cat89_monoidal *m,
-    const cat89_obj *source, const cat89_obj *target, cat89_iso **out)
+static cat89_status strict_iso(const cat89_monoidal *m, const cat89_obj *source,
+                               const cat89_obj *target, cat89_iso **out)
 {
     cat89_category *c = cat89_monoidal_category(m);
 
@@ -370,8 +367,8 @@ static cat89_status strict_iso(const cat89_monoidal *m,
 }
 
 cat89_status cat89_monoidal_associate(const cat89_monoidal *m,
-    const cat89_obj *a, const cat89_obj *b, const cat89_obj *c,
-    cat89_iso **out)
+                                      const cat89_obj *a, const cat89_obj *b,
+                                      const cat89_obj *c, cat89_iso **out)
 {
     const cat89_obj *ab;
     const cat89_obj *bc;
@@ -411,7 +408,7 @@ cat89_status cat89_monoidal_associate(const cat89_monoidal *m,
 }
 
 static cat89_status unitor(const cat89_monoidal *m, const cat89_obj *a,
-                             int left, cat89_iso **out)
+                           int left, cat89_iso **out)
 {
     const cat89_obj *source;
     cat89_iso *iso = NULL;
@@ -426,8 +423,8 @@ static cat89_status unitor(const cat89_monoidal *m, const cat89_obj *a,
     {
         return CAT89_INVALID;
     }
-    st = left ? cat89_monoidal_tensor_obj(m, m->unit, a, &source) :
-                cat89_monoidal_tensor_obj(m, a, m->unit, &source);
+    st = left ? cat89_monoidal_tensor_obj(m, m->unit, a, &source)
+              : cat89_monoidal_tensor_obj(m, a, m->unit, &source);
     if (st != CAT89_OK)
     {
         return st;
@@ -436,19 +433,19 @@ static cat89_status unitor(const cat89_monoidal *m, const cat89_obj *a,
     {
         return strict_iso(m, source, a, out);
     }
-    st = left ? m->coherence.left_unit(m->ctx, a, &iso) :
-                m->coherence.right_unit(m->ctx, a, &iso);
+    st = left ? m->coherence.left_unit(m->ctx, a, &iso)
+              : m->coherence.right_unit(m->ctx, a, &iso);
     return checked_iso(m, source, a, st, iso, out);
 }
 
 cat89_status cat89_monoidal_left_unit(const cat89_monoidal *m,
-    const cat89_obj *a, cat89_iso **out)
+                                      const cat89_obj *a, cat89_iso **out)
 {
     return unitor(m, a, 1, out);
 }
 
 cat89_status cat89_monoidal_right_unit(const cat89_monoidal *m,
-    const cat89_obj *a, cat89_iso **out)
+                                       const cat89_obj *a, cat89_iso **out)
 {
     return unitor(m, a, 0, out);
 }

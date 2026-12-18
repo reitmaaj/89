@@ -1,8 +1,8 @@
 /* The restored owned-value interface links to C and calls C++ allocators. */
-#include <json89/value.h>
-#include <json89.h>
 #include <cstdlib>
 #include <cstring>
+#include <json89.h>
+#include <json89/value.h>
 
 struct allocation_state
 {

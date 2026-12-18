@@ -11,8 +11,8 @@ hash_store *hash_store_new(void);
 void hash_store_free(hash_store *store);
 datalog89_store hash_store_datalog89(hash_store *store);
 
-int hash_store_has(const hash_store *store, datalog89_rel relation, size_t arity,
-                   const datalog89_const *tuple);
+int hash_store_has(const hash_store *store, datalog89_rel relation,
+                   size_t arity, const datalog89_const *tuple);
 size_t hash_store_count(const hash_store *store, datalog89_rel relation,
                         size_t arity);
 size_t hash_store_total(const hash_store *store);

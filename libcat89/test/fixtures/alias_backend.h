@@ -11,7 +11,6 @@
  * alternate representatives (f : A1 -> B1, g : B0 -> C1, h = g o f : A1 -> C1)
  * so pointer identity disagrees with categorical identity. */
 
-
 typedef struct cat89_alias cat89_alias;
 
 enum cat89_alias_obj

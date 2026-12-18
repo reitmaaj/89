@@ -1,5 +1,5 @@
-#include <cat89/acset_query.h>
 #include <cat89/acset.h>
+#include <cat89/acset_query.h>
 #include <cat89/extension.h>
 
 struct query
@@ -80,7 +80,7 @@ static cat89_status sort_variables(struct query *q, size_t sort)
             for (j = 0; st == CAT89_OK && j < i; ++j)
             {
                 st = cat89_constraint_unequal(q->problem, id,
-                                               q->offsets[sort] + j);
+                                              q->offsets[sort] + j);
             }
         }
     }
@@ -123,8 +123,7 @@ static cat89_status arrow_relation(struct query *q, size_t index)
     for (i = 0; st == CAT89_OK && i < b; ++i)
     {
         table[2 * i] = i;
-        st = cat89_acset_apply(q->c, q->target, index, i,
-                                &table[2 * i + 1]);
+        st = cat89_acset_apply(q->c, q->target, index, i, &table[2 * i + 1]);
     }
     for (i = 0; st == CAT89_OK && i < a; ++i)
     {
@@ -163,12 +162,11 @@ static cat89_status encode(struct query *q)
     return st;
 }
 
-cat89_status cat89_acset_query_match(cat89_category *category,
-    const cat89_obj *source, const cat89_obj *target, int injective,
-    cat89_constraint_solver solver, void *solver_ctx,
-    const cat89_constraint_options *options,
-    const cat89_allocator *allocator, cat89_constraint_result *result,
-    cat89_mor **out)
+cat89_status cat89_acset_query_match(
+    cat89_category *category, const cat89_obj *source, const cat89_obj *target,
+    int injective, cat89_constraint_solver solver, void *solver_ctx,
+    const cat89_constraint_options *options, const cat89_allocator *allocator,
+    cat89_constraint_result *result, cat89_mor **out)
 {
     struct query q = {0};
     size_t *assignment = NULL;
@@ -206,12 +204,12 @@ cat89_status cat89_acset_query_match(cat89_category *category,
     if (st == CAT89_OK)
     {
         st = cat89_constraint_solve(q.problem, solver, solver_ctx, options,
-                                     assignment, q.total, &solved);
+                                    assignment, q.total, &solved);
     }
     if (st == CAT89_OK && solved == CAT89_CONSTRAINT_SAT)
     {
-        st = cat89_acset_mor(category, source, target, assignment,
-                              q.total, out);
+        st =
+            cat89_acset_mor(category, source, target, assignment, q.total, out);
     }
     if (st == CAT89_OK)
     {

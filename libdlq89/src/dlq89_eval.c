@@ -105,8 +105,8 @@ static dlq89_status append_row(eval_state *s)
             return DLQ89_ENOMEM;
         }
         total = new_cap * s->query->var_count;
-        cells = (dlq89_priv_cell *)dlq89_priv_realloc(
-            s->result->cells, total * sizeof(*cells));
+        cells = (dlq89_priv_cell *)dlq89_priv_realloc(s->result->cells,
+                                                      total * sizeof(*cells));
         if (cells == NULL)
         {
             return DLQ89_ENOMEM;
@@ -243,8 +243,8 @@ static dlq89_status scan_atom(eval_state *s, size_t depth)
         rc = cursor->db.ops->scan_next(cursor->db.ctx, scan, s->tuple, &found);
         if (rc != DLQ89_DB_OK)
         {
-            dlq89_priv_diag(cursor->diagnostic, DLQ89_EDATABASE, 0, 0, 0, 0,
-                            rc, "scan-next", "database scan_next failed");
+            dlq89_priv_diag(cursor->diagnostic, DLQ89_EDATABASE, 0, 0, 0, 0, rc,
+                            "scan-next", "database scan_next failed");
             st = DLQ89_EDATABASE;
             break;
         }
@@ -300,20 +300,20 @@ dlq89_status dlq89_priv_resolve(dlq89_cursor *cursor, dlq89_priv_query *q)
 
     for (i = 0; i < q->atom_count; ++i)
     {
-        rc = cursor->db.ops->relation(cursor->db.ctx, cursor->snapshot,
-                                      q->atoms[i].name.data,
-                                      q->atoms[i].name.size, q->atoms[i].arity,
-                                      &q->atoms[i].relation);
+        rc = cursor->db.ops->relation(
+            cursor->db.ctx, cursor->snapshot, q->atoms[i].name.data,
+            q->atoms[i].name.size, q->atoms[i].arity, &q->atoms[i].relation);
         if (rc == DLQ89_DB_NOT_FOUND)
         {
             dlq89_priv_diag(cursor->diagnostic, DLQ89_EQUERY, 0, 0, 0, 0, rc,
-                            "unknown-relation", "relation name/arity not found");
+                            "unknown-relation",
+                            "relation name/arity not found");
             return DLQ89_EQUERY;
         }
         if (rc != DLQ89_DB_OK)
         {
-            dlq89_priv_diag(cursor->diagnostic, DLQ89_EDATABASE, 0, 0, 0, 0,
-                            rc, "relation-lookup",
+            dlq89_priv_diag(cursor->diagnostic, DLQ89_EDATABASE, 0, 0, 0, 0, rc,
+                            "relation-lookup",
                             "database relation lookup failed");
             return DLQ89_EDATABASE;
         }
@@ -335,20 +335,19 @@ dlq89_status dlq89_priv_materialize(dlq89_result *r)
     s.result = r;
     s.query = r->query;
     arity = max_arity(r->query);
-    s.env = (dlq89_value *)dlq89_priv_malloc(
-        r->query->var_count * sizeof(*s.env));
+    s.env =
+        (dlq89_value *)dlq89_priv_malloc(r->query->var_count * sizeof(*s.env));
     s.bound = (unsigned char *)dlq89_priv_malloc(r->query->var_count);
     s.log = (size_t *)dlq89_priv_malloc(arity * sizeof(*s.log));
-    s.scan_values = (dlq89_value *)dlq89_priv_malloc(
-        arity * sizeof(*s.scan_values));
+    s.scan_values =
+        (dlq89_value *)dlq89_priv_malloc(arity * sizeof(*s.scan_values));
     s.scan_bound = (unsigned char *)dlq89_priv_malloc(arity);
     s.tuple = (dlq89_value *)dlq89_priv_malloc(arity * sizeof(*s.tuple));
     if ((s.env == NULL && r->query->var_count != 0) ||
         (s.bound == NULL && r->query->var_count != 0) ||
         (s.log == NULL && arity != 0) ||
         (s.scan_values == NULL && arity != 0) ||
-        (s.scan_bound == NULL && arity != 0) ||
-        (s.tuple == NULL && arity != 0))
+        (s.scan_bound == NULL && arity != 0) || (s.tuple == NULL && arity != 0))
     {
         st = DLQ89_ENOMEM;
     }

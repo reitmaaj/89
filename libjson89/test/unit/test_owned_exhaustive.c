@@ -35,10 +35,7 @@ struct string_cell
 };
 
 static const struct string_cell strings_a[] = {
-    {"", 0},
-    {"a", 1},
-    {"\0", 1},
-    {"\xC3\xA9", 2}, /* é */
+    {"", 0}, {"a", 1}, {"\0", 1}, {"\xC3\xA9", 2}, /* é */
 };
 
 static const struct string_cell *keys_a = strings_a;

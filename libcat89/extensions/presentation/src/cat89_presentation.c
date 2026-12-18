@@ -1,5 +1,5 @@
-#include <cat89/presentation.h>
 #include <cat89/extension.h>
+#include <cat89/presentation.h>
 #include <string.h>
 
 struct cat89_presentation
@@ -11,8 +11,8 @@ struct cat89_presentation
     cat89_extension_vec relations;
 };
 
-static cat89_status copy_word(const cat89_allocator *a,
-    const size_t *edges, size_t n, const size_t **out)
+static cat89_status copy_word(const cat89_allocator *a, const size_t *edges,
+                              size_t n, const size_t **out)
 {
     size_t bytes;
     size_t *copy;
@@ -66,7 +66,8 @@ size_t cat89_presentation_equation_count(const cat89_presentation *p)
 }
 
 cat89_status cat89_presentation_edge_at(const cat89_presentation *p,
-    size_t index, cat89_presentation_edge *out)
+                                        size_t index,
+                                        cat89_presentation_edge *out)
 {
     const cat89_presentation_edge *edge;
 
@@ -90,11 +91,12 @@ cat89_status cat89_presentation_edge_at(const cat89_presentation *p,
 }
 
 cat89_status cat89_presentation_equation_at(const cat89_presentation *p,
-    size_t index, cat89_presentation_equation *out)
+                                            size_t index,
+                                            cat89_presentation_equation *out)
 {
     const cat89_presentation_equation *relation;
     static const cat89_presentation_equation empty = {{0, 0, NULL},
-                                                       {0, 0, NULL}};
+                                                      {0, 0, NULL}};
 
     if (out == NULL)
     {
@@ -115,7 +117,8 @@ cat89_status cat89_presentation_equation_at(const cat89_presentation *p,
 }
 
 cat89_status cat89_presentation_target(const cat89_presentation *p,
-    const cat89_presentation_path *path, size_t *out)
+                                       const cat89_presentation_path *path,
+                                       size_t *out)
 {
     size_t current;
     size_t i;
@@ -150,7 +153,7 @@ cat89_status cat89_presentation_target(const cat89_presentation *p,
 }
 
 static cat89_status append_equation(cat89_presentation *p,
-    const cat89_presentation_equation *input)
+                                    const cat89_presentation_equation *input)
 {
     cat89_presentation_equation eq = *input;
     size_t a;
@@ -205,8 +208,7 @@ cat89_status cat89_presentation_new(
         return CAT89_INVALID;
     }
     *out = NULL;
-    if ((edges != 0 && graph == NULL) ||
-        (equations != 0 && relations == NULL))
+    if ((edges != 0 && graph == NULL) || (equations != 0 && relations == NULL))
     {
         return CAT89_INVALID;
     }
@@ -353,7 +355,7 @@ static cat89_status admit(struct search *s, cat89_presentation_path word)
             else
             {
                 st = cat89_extension_vec_push(&s->words, &s->p->allocator,
-                                               &word);
+                                              &word);
                 if (st == CAT89_OK)
                 {
                     return st;
@@ -366,8 +368,9 @@ static cat89_status admit(struct search *s, cat89_presentation_path word)
 }
 
 static cat89_status replace_word(struct search *s,
-    const cat89_presentation_path *word, size_t pos, size_t remove,
-    const cat89_presentation_path *rhs)
+                                 const cat89_presentation_path *word,
+                                 size_t pos, size_t remove,
+                                 const cat89_presentation_path *rhs)
 {
     cat89_presentation_path next;
     size_t *edges = NULL;
@@ -414,9 +417,9 @@ static cat89_status replace_word(struct search *s,
 }
 
 static cat89_status apply_rule(struct search *s,
-    const cat89_presentation_path *word,
-    const cat89_presentation_path *lhs,
-    const cat89_presentation_path *rhs)
+                               const cat89_presentation_path *word,
+                               const cat89_presentation_path *lhs,
+                               const cat89_presentation_path *rhs)
 {
     size_t pos = 0;
     size_t i;
@@ -478,8 +481,10 @@ static cat89_status expand(struct search *s, cat89_presentation_path word)
 }
 
 cat89_status cat89_presentation_compare(const cat89_presentation *p,
-    const cat89_presentation_path *a, const cat89_presentation_path *b,
-    size_t max_length, size_t max_states, cat89_presentation_result *out)
+                                        const cat89_presentation_path *a,
+                                        const cat89_presentation_path *b,
+                                        size_t max_length, size_t max_states,
+                                        cat89_presentation_result *out)
 {
     size_t x;
     size_t y;

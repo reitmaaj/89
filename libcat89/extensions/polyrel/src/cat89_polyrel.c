@@ -1,5 +1,5 @@
-#include <cat89/polyrel.h>
 #include <cat89/extension.h>
+#include <cat89/polyrel.h>
 
 #include <float.h>
 
@@ -39,9 +39,11 @@ static cat89_status feasibility(const cat89_opt_problem *p)
     return CAT89_OK;
 }
 
-cat89_status cat89_polyrel_new(const cat89_opt_problem *p,
-    size_t inputs, const size_t *input, size_t outputs, const size_t *output,
-    const cat89_allocator *allocator, cat89_openopt **out)
+cat89_status cat89_polyrel_new(const cat89_opt_problem *p, size_t inputs,
+                               const size_t *input, size_t outputs,
+                               const size_t *output,
+                               const cat89_allocator *allocator,
+                               cat89_openopt **out)
 {
     cat89_status s;
     if (!out)
@@ -58,7 +60,7 @@ cat89_status cat89_polyrel_new(const cat89_opt_problem *p,
 }
 
 static cat89_status alloc_array(const cat89_allocator *a, size_t n,
-    size_t width, void **out)
+                                size_t width, void **out)
 {
     size_t bytes;
     cat89_status s;
@@ -73,8 +75,8 @@ static cat89_status alloc_array(const cat89_allocator *a, size_t n,
 }
 
 static cat89_status affine_row(cat89_opt_problem *p, size_t inputs,
-    size_t output, const cat89_polyrel_affine_row *r,
-    const cat89_allocator *a)
+                               size_t output, const cat89_polyrel_affine_row *r,
+                               const cat89_allocator *a)
 {
     size_t n;
     size_t i;
@@ -129,8 +131,9 @@ static cat89_status affine_row(cat89_opt_problem *p, size_t inputs,
 }
 
 cat89_status cat89_polyrel_affine(size_t inputs, size_t outputs,
-    const cat89_polyrel_affine_row *rows, const cat89_allocator *allocator,
-    cat89_openopt **out)
+                                  const cat89_polyrel_affine_row *rows,
+                                  const cat89_allocator *allocator,
+                                  cat89_openopt **out)
 {
     cat89_opt_problem *p = NULL;
     const cat89_opt_variable v = {{0, 0, 0.0, 0.0}, 0.0, 0};
@@ -145,7 +148,8 @@ cat89_status cat89_polyrel_affine(size_t inputs, size_t outputs,
     }
     *out = NULL;
     if ((outputs && !rows) ||
-        (allocator && (!allocator->alloc || !allocator->realloc || !allocator->free)))
+        (allocator &&
+         (!allocator->alloc || !allocator->realloc || !allocator->free)))
     {
         return CAT89_INVALID;
     }
@@ -172,7 +176,7 @@ cat89_status cat89_polyrel_affine(size_t inputs, size_t outputs,
     if (s == CAT89_OK)
     {
         s = cat89_polyrel_new(p, inputs, ports, outputs, ports + inputs,
-            allocator, out);
+                              allocator, out);
     }
     cat89_opt_release(p);
     cat89_extension_free(allocator, ports);
@@ -180,7 +184,7 @@ cat89_status cat89_polyrel_affine(size_t inputs, size_t outputs,
 }
 
 static cat89_status fix_ports(cat89_opt_problem *p, size_t n,
-    const size_t *ports, const double *values)
+                              const size_t *ports, const double *values)
 {
     size_t i;
     const double one = 1.0;
@@ -201,9 +205,10 @@ static cat89_status fix_ports(cat89_opt_problem *p, size_t n,
     return CAT89_OK;
 }
 
-cat89_status cat89_polyrel_membership(const cat89_openopt *r,
-    const double *x, size_t nx, const double *y, size_t ny,
-    const cat89_allocator *allocator, cat89_opt_problem **out)
+cat89_status cat89_polyrel_membership(const cat89_openopt *r, const double *x,
+                                      size_t nx, const double *y, size_t ny,
+                                      const cat89_allocator *allocator,
+                                      cat89_opt_problem **out)
 {
     const cat89_opt_problem *source;
     cat89_opt_problem *empty;

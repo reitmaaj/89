@@ -40,8 +40,7 @@ static void exhaustive(void)
                 ++n;
             }
         }
-        T_STATUS(cat89_finrel_mor_new(c, a, a, pairs, n, &r[mask]),
-                 CAT89_OK);
+        T_STATUS(cat89_finrel_mor_new(c, a, a, pairs, n, &r[mask]), CAT89_OK);
         T_EQ_UL(cat89_finrel_count(c, r[mask]), n);
     }
     T_STATUS(cat89_identity(c, a, &id), CAT89_OK);
@@ -73,8 +72,7 @@ static void exhaustive(void)
                 }
             }
             T_STATUS(cat89_compose(c, r[other], r[mask], &out), CAT89_OK);
-            T_STATUS(cat89_mor_equal(eq, out, r[expected], &equal),
-                     CAT89_OK);
+            T_STATUS(cat89_mor_equal(eq, out, r[expected], &equal), CAT89_OK);
             T_ASSERT(equal);
             cat89_mor_release(c, out);
         }

@@ -1,12 +1,11 @@
-#include <cat89/finset.h>
 #include <cat89/check.h>
+#include <cat89/finset.h>
 #include <test.h>
 
 int cat89_test_failures = 0;
 
-static cat89_status associate(void *ctx, const cat89_obj *a,
-                                const cat89_obj *b, const cat89_obj *c,
-                                cat89_iso **out)
+static cat89_status associate(void *ctx, const cat89_obj *a, const cat89_obj *b,
+                              const cat89_obj *c, cat89_iso **out)
 {
     return cat89_monoidal_associate(ctx, a, b, c, out);
 }
@@ -23,8 +22,8 @@ static cat89_status right(void *ctx, const cat89_obj *a, cat89_iso **out)
 
 int main(void)
 {
-    static const cat89_monoidal_coherence_ops ops = {
-        associate, left, right, NULL};
+    static const cat89_monoidal_coherence_ops ops = {associate, left, right,
+                                                     NULL};
     cat89_category *c = NULL;
     cat89_eq *eq = NULL;
     cat89_symmetric *s = NULL;
@@ -43,7 +42,8 @@ int main(void)
     strict = cat89_symmetric_monoidal(s);
     T_ASSERT(cat89_monoidal_is_strict(strict));
     T_STATUS(cat89_monoidal_new_coherent(cat89_monoidal_tensor(strict),
-               cat89_monoidal_unit(strict), &ops, strict, NULL, &general),
+                                         cat89_monoidal_unit(strict), &ops,
+                                         strict, NULL, &general),
              CAT89_OK);
     T_ASSERT(!cat89_monoidal_is_strict(general));
     T_STATUS(cat89_finset_obj(c, 2, &a), CAT89_OK);

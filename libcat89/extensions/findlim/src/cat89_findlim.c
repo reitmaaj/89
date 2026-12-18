@@ -18,16 +18,16 @@
  * per-element loops delegate to early-return step workers so no effectful call
  * sits inside a nested block, and every nested block holds at most one glue. */
 
-#include <cat89/extension.h>
-#include <limits.h>
-#include <string.h>
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>
+#include <cat89/extension.h>
 #include <cat89/find.h>
 #include <cat89/functor.h>
 #include <cat89/limit.h>
 #include <cat89/shape.h>
+#include <limits.h>
+#include <string.h>
 
 struct fmor
 {
@@ -294,7 +294,8 @@ static cat89_status census_objs_step(cat89_enum *en, cat89_obj_iter *it,
 }
 
 static void census_objs_abort(cat89_enum *en, cat89_obj_iter *it,
-                              cat89_extension_vec *vec, const cat89_allocator *alloc)
+                              cat89_extension_vec *vec,
+                              const cat89_allocator *alloc)
 {
     cat89_obj_iter_close(en, it);
     cat89_extension_vec_free(vec, alloc);
@@ -352,7 +353,8 @@ static void census_mors_vec_free(cat89_category *cat, cat89_extension_vec *vec,
 }
 
 static cat89_status census_mors_step(cat89_category *cat, cat89_enum *en,
-                                     cat89_mor_iter *it, cat89_extension_vec *vec,
+                                     cat89_mor_iter *it,
+                                     cat89_extension_vec *vec,
                                      const cat89_allocator *alloc,
                                      int *out_done)
 {

@@ -13,10 +13,10 @@ struct cat89_predicate_doctrine
 };
 
 cat89_status cat89_predicate_new(cat89_category *category,
-                                const cat89_obj *truth,
-                                const cat89_predicate_ops *ops, void *ctx,
-                                const cat89_allocator *allocator,
-                                cat89_predicate_doctrine **out)
+                                 const cat89_obj *truth,
+                                 const cat89_predicate_ops *ops, void *ctx,
+                                 const cat89_allocator *allocator,
+                                 cat89_predicate_doctrine **out)
 {
     cat89_predicate_doctrine *d;
     cat89_status st;
@@ -26,9 +26,8 @@ cat89_status cat89_predicate_new(cat89_category *category,
         return CAT89_INVALID;
     }
     *out = NULL;
-    if (!cat89_owns_obj(category, truth) || ops == NULL ||
-        ops->top == NULL || ops->negate == NULL || ops->meet == NULL ||
-        ops->exists == NULL)
+    if (!cat89_owns_obj(category, truth) || ops == NULL || ops->top == NULL ||
+        ops->negate == NULL || ops->meet == NULL || ops->exists == NULL)
     {
         return CAT89_INVALID;
     }
@@ -62,8 +61,7 @@ cat89_status cat89_predicate_new_with_join(
     cat89_category *category, const cat89_obj *truth,
     const cat89_predicate_ops *ops,
     cat89_status (*join)(void *, cat89_mor *, cat89_mor *, cat89_mor **),
-    void *ctx, const cat89_allocator *allocator,
-    cat89_predicate_doctrine **out)
+    void *ctx, const cat89_allocator *allocator, cat89_predicate_doctrine **out)
 {
     cat89_status st;
 
@@ -104,7 +102,7 @@ const cat89_obj *cat89_predicate_truth(const cat89_predicate_doctrine *d)
 }
 
 static cat89_status predicate_dom(const cat89_predicate_doctrine *d,
-                                   const cat89_mor *p, const cat89_obj **out)
+                                  const cat89_mor *p, const cat89_obj **out)
 {
     const cat89_obj *cod;
     cat89_status st;
@@ -126,8 +124,8 @@ static cat89_status predicate_dom(const cat89_predicate_doctrine *d,
 }
 
 static cat89_status result(const cat89_predicate_doctrine *d,
-                            const cat89_obj *domain, cat89_status st,
-                            cat89_mor *p, cat89_mor **out)
+                           const cat89_obj *domain, cat89_status st,
+                           cat89_mor *p, cat89_mor **out)
 {
     const cat89_obj *actual;
 
@@ -149,7 +147,7 @@ static cat89_status result(const cat89_predicate_doctrine *d,
 }
 
 cat89_status cat89_predicate_top(const cat89_predicate_doctrine *d,
-                                const cat89_obj *domain, cat89_mor **out)
+                                 const cat89_obj *domain, cat89_mor **out)
 {
     cat89_mor *p = NULL;
     cat89_status st;
@@ -168,7 +166,7 @@ cat89_status cat89_predicate_top(const cat89_predicate_doctrine *d,
 }
 
 cat89_status cat89_predicate_not(const cat89_predicate_doctrine *d,
-                                cat89_mor *p, cat89_mor **out)
+                                 cat89_mor *p, cat89_mor **out)
 {
     const cat89_obj *domain;
     cat89_mor *r = NULL;
@@ -189,7 +187,7 @@ cat89_status cat89_predicate_not(const cat89_predicate_doctrine *d,
 }
 
 cat89_status cat89_predicate_bottom(const cat89_predicate_doctrine *d,
-                                   const cat89_obj *domain, cat89_mor **out)
+                                    const cat89_obj *domain, cat89_mor **out)
 {
     cat89_mor *p = NULL;
     cat89_status st;
@@ -208,9 +206,8 @@ cat89_status cat89_predicate_bottom(const cat89_predicate_doctrine *d,
     return st;
 }
 
-static cat89_status binary(const cat89_predicate_doctrine *d,
-                             cat89_mor *p, cat89_mor *q, cat89_mor **out,
-                             int joining)
+static cat89_status binary(const cat89_predicate_doctrine *d, cat89_mor *p,
+                           cat89_mor *q, cat89_mor **out, int joining)
 {
     const cat89_obj *a;
     const cat89_obj *b;
@@ -235,19 +232,18 @@ static cat89_status binary(const cat89_predicate_doctrine *d,
     {
         return CAT89_DOMAIN;
     }
-    st = joining ? d->join(d->ctx, p, q, &r) :
-                   d->ops.meet(d->ctx, p, q, &r);
+    st = joining ? d->join(d->ctx, p, q, &r) : d->ops.meet(d->ctx, p, q, &r);
     return result(d, a, st, r, out);
 }
 
 cat89_status cat89_predicate_meet(const cat89_predicate_doctrine *d,
-                                 cat89_mor *p, cat89_mor *q, cat89_mor **out)
+                                  cat89_mor *p, cat89_mor *q, cat89_mor **out)
 {
     return binary(d, p, q, out, 0);
 }
 
 cat89_status cat89_predicate_join(const cat89_predicate_doctrine *d,
-                                 cat89_mor *p, cat89_mor *q, cat89_mor **out)
+                                  cat89_mor *p, cat89_mor *q, cat89_mor **out)
 {
     cat89_mor *np = NULL;
     cat89_mor *nq = NULL;
@@ -287,8 +283,8 @@ cat89_status cat89_predicate_join(const cat89_predicate_doctrine *d,
 }
 
 cat89_status cat89_predicate_leq(const cat89_predicate_doctrine *d,
-                                const cat89_eq *eq, cat89_mor *p,
-                                cat89_mor *q, int *out)
+                                 const cat89_eq *eq, cat89_mor *p, cat89_mor *q,
+                                 int *out)
 {
     cat89_mor *r = NULL;
     cat89_status st;
@@ -312,8 +308,8 @@ cat89_status cat89_predicate_leq(const cat89_predicate_doctrine *d,
 }
 
 cat89_status cat89_predicate_reindex(const cat89_predicate_doctrine *d,
-                                    cat89_mor *f, cat89_mor *p,
-                                    cat89_mor **out)
+                                     cat89_mor *f, cat89_mor *p,
+                                     cat89_mor **out)
 {
     const cat89_obj *domain;
     cat89_status st;
@@ -332,8 +328,7 @@ cat89_status cat89_predicate_reindex(const cat89_predicate_doctrine *d,
 }
 
 cat89_status cat89_predicate_exists(const cat89_predicate_doctrine *d,
-                                   cat89_mor *f, cat89_mor *p,
-                                   cat89_mor **out)
+                                    cat89_mor *f, cat89_mor *p, cat89_mor **out)
 {
     const cat89_obj *a;
     const cat89_obj *b;
@@ -368,8 +363,7 @@ cat89_status cat89_predicate_exists(const cat89_predicate_doctrine *d,
 }
 
 cat89_status cat89_predicate_forall(const cat89_predicate_doctrine *d,
-                                   cat89_mor *f, cat89_mor *p,
-                                   cat89_mor **out)
+                                    cat89_mor *f, cat89_mor *p, cat89_mor **out)
 {
     cat89_mor *np = NULL;
     cat89_mor *r = NULL;
@@ -399,9 +393,8 @@ cat89_status cat89_predicate_forall(const cat89_predicate_doctrine *d,
 }
 
 static cat89_status check_pair(const cat89_predicate_doctrine *d,
-                                const cat89_eq *eq, cat89_mor *a,
-                                cat89_mor *b, cat89_mor *c, cat89_mor *e,
-                                int *out)
+                               const cat89_eq *eq, cat89_mor *a, cat89_mor *b,
+                               cat89_mor *c, cat89_mor *e, int *out)
 {
     int left;
     int right;
@@ -419,9 +412,10 @@ static cat89_status check_pair(const cat89_predicate_doctrine *d,
     return st;
 }
 
-cat89_status cat89_predicate_check_adjunctions(
-    const cat89_predicate_doctrine *d, const cat89_eq *eq,
-    cat89_mor *f, cat89_mor *p, cat89_mor *q, int *out)
+cat89_status
+cat89_predicate_check_adjunctions(const cat89_predicate_doctrine *d,
+                                  const cat89_eq *eq, cat89_mor *f,
+                                  cat89_mor *p, cat89_mor *q, int *out)
 {
     cat89_mor *image = NULL;
     cat89_mor *preimage = NULL;

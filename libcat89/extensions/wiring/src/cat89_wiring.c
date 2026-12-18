@@ -1,5 +1,5 @@
-#include <cat89/wiring.h>
 #include <cat89/extension.h>
+#include <cat89/wiring.h>
 #include <string.h>
 
 struct cat89_wiring
@@ -20,8 +20,8 @@ static void drop(const cat89_allocator *a, const void *p)
     }
 }
 
-static cat89_status copy(const cat89_allocator *a, const size_t *p,
-                          size_t n, const size_t **out)
+static cat89_status copy(const cat89_allocator *a, const size_t *p, size_t n,
+                         const size_t **out)
 {
     size_t bytes;
     size_t *v;
@@ -51,8 +51,7 @@ static cat89_status copy(const cat89_allocator *a, const size_t *p,
     return CAT89_OK;
 }
 
-static void clear_interface(const cat89_allocator *a,
-                             cat89_wiring_interface *i)
+static void clear_interface(const cat89_allocator *a, cat89_wiring_interface *i)
 {
     drop(a, i->input_types);
     drop(a, i->output_types);
@@ -61,7 +60,8 @@ static void clear_interface(const cat89_allocator *a,
 }
 
 static cat89_status copy_interface(const cat89_allocator *a,
-    const cat89_wiring_interface *source, cat89_wiring_interface *out)
+                                   const cat89_wiring_interface *source,
+                                   cat89_wiring_interface *out)
 {
     cat89_status st;
 
@@ -72,8 +72,7 @@ static cat89_status copy_interface(const cat89_allocator *a,
     st = copy(a, source->input_types, source->inputs, &out->input_types);
     if (st == CAT89_OK)
     {
-        st = copy(a, source->output_types, source->outputs,
-                  &out->output_types);
+        st = copy(a, source->output_types, source->outputs, &out->output_types);
     }
     if (st != CAT89_OK)
     {
@@ -101,7 +100,7 @@ static int same_array(const size_t *a, const size_t *b, size_t n)
 }
 
 static int same_interface(const cat89_wiring_interface *a,
-                           const cat89_wiring_interface *b)
+                          const cat89_wiring_interface *b)
 {
     return a != NULL && b != NULL && a->inputs == b->inputs &&
            a->outputs == b->outputs &&
@@ -156,7 +155,7 @@ static cat89_status add_types(cat89_wiring *d, const size_t *types, size_t n)
 }
 
 static cat89_status start(const cat89_wiring_interface *boundary,
-    const cat89_allocator *allocator, cat89_wiring **out)
+                          const cat89_allocator *allocator, cat89_wiring **out)
 {
     cat89_wiring *d;
     cat89_status st;
@@ -220,7 +219,7 @@ static cat89_status check_sources(const cat89_wiring *d, const size_t *types,
 }
 
 static cat89_status append(cat89_wiring *d, const cat89_wiring_interface *i,
-                             const size_t *sources)
+                           const size_t *sources)
 {
     cat89_wiring_box b;
     size_t previous = d->types.len;
@@ -261,7 +260,7 @@ static cat89_status finish(cat89_wiring *d, const size_t *outputs)
     cat89_status st;
 
     st = check_sources(d, d->boundary.output_types, outputs,
-                        d->boundary.outputs);
+                       d->boundary.outputs);
     if (st == CAT89_OK)
     {
         st = copy(&d->allocator, outputs, d->boundary.outputs, &d->outputs);
@@ -290,8 +289,10 @@ static cat89_status finish(cat89_wiring *d, const size_t *outputs)
 }
 
 cat89_status cat89_wiring_new(const cat89_wiring_interface *boundary,
-    const cat89_wiring_box *boxes, size_t count, const size_t *outputs,
-    const cat89_allocator *allocator, cat89_wiring **out)
+                              const cat89_wiring_box *boxes, size_t count,
+                              const size_t *outputs,
+                              const cat89_allocator *allocator,
+                              cat89_wiring **out)
 {
     cat89_wiring *d = NULL;
     size_t i;
@@ -377,7 +378,8 @@ static cat89_status array(const cat89_allocator *a, size_t n, size_t **out)
 }
 
 cat89_status cat89_wiring_identity(const cat89_wiring_interface *interface,
-    const cat89_allocator *allocator, cat89_wiring **out)
+                                   const cat89_allocator *allocator,
+                                   cat89_wiring **out)
 {
     cat89_wiring *d = NULL;
     size_t *inputs = NULL;
@@ -427,7 +429,7 @@ cat89_status cat89_wiring_identity(const cat89_wiring_interface *interface,
 }
 
 static cat89_status mapped_box(cat89_wiring *d, const cat89_wiring_box *b,
-    size_t *map, size_t offset)
+                               size_t *map, size_t offset)
 {
     size_t i;
     size_t *sources = NULL;
@@ -454,9 +456,9 @@ static cat89_status mapped_box(cat89_wiring *d, const cat89_wiring_box *b,
     return st;
 }
 
-static cat89_status insert_boxes(cat89_wiring *d,
-    const cat89_wiring_box *slot, const cat89_wiring *inner,
-    size_t *outer_map, size_t outer_offset)
+static cat89_status insert_boxes(cat89_wiring *d, const cat89_wiring_box *slot,
+                                 const cat89_wiring *inner, size_t *outer_map,
+                                 size_t outer_offset)
 {
     size_t *map = NULL;
     size_t i;
@@ -490,7 +492,7 @@ static cat89_status insert_boxes(cat89_wiring *d,
 }
 
 static cat89_status substitute(cat89_wiring *d, const cat89_wiring *outer,
-    size_t slot, const cat89_wiring *inner)
+                               size_t slot, const cat89_wiring *inner)
 {
     size_t *map = NULL;
     size_t *outputs = NULL;
@@ -510,8 +512,8 @@ static cat89_status substitute(cat89_wiring *d, const cat89_wiring *outer,
     for (i = 0; i < outer->boxes.len && st == CAT89_OK; ++i)
     {
         b = box_at(outer, i);
-        st = i == slot ? insert_boxes(d, b, inner, map, offset) :
-                        mapped_box(d, b, map, offset);
+        st = i == slot ? insert_boxes(d, b, inner, map, offset)
+                       : mapped_box(d, b, map, offset);
         offset += b->interface.outputs;
     }
     if (st == CAT89_OK)
@@ -532,8 +534,9 @@ static cat89_status substitute(cat89_wiring *d, const cat89_wiring *outer,
 }
 
 cat89_status cat89_wiring_insert(const cat89_wiring *outer, size_t slot,
-    const cat89_wiring *inner, const cat89_allocator *allocator,
-    cat89_wiring **out)
+                                 const cat89_wiring *inner,
+                                 const cat89_allocator *allocator,
+                                 cat89_wiring **out)
 {
     cat89_wiring *d = NULL;
     cat89_status st;
@@ -597,7 +600,7 @@ static int color(void *ctx, const void *a, const void *b)
 }
 
 static cat89_status profile(void *ctx, const cat89_operad_operation *op,
-                             cat89_operad_profile *out)
+                            cat89_operad_profile *out)
 {
     const cat89_wiring *d = (const cat89_wiring *)(const void *)op;
 
@@ -609,7 +612,7 @@ static cat89_status profile(void *ctx, const cat89_operad_operation *op,
 }
 
 static cat89_status identity(void *ctx, const void *i,
-                              cat89_operad_operation **out)
+                             cat89_operad_operation **out)
 {
     cat89_wiring *d = NULL;
     cat89_status st;
@@ -620,14 +623,15 @@ static cat89_status identity(void *ctx, const void *i,
 }
 
 static cat89_status insert(void *ctx, const cat89_operad_operation *outer,
-    size_t slot, const cat89_operad_operation *inner,
-    cat89_operad_operation **out)
+                           size_t slot, const cat89_operad_operation *inner,
+                           cat89_operad_operation **out)
 {
     cat89_wiring *d = NULL;
     cat89_status st;
 
-    st = cat89_wiring_insert((const cat89_wiring *)(const void *)outer,
-        slot, (const cat89_wiring *)(const void *)inner, ctx, &d);
+    st =
+        cat89_wiring_insert((const cat89_wiring *)(const void *)outer, slot,
+                            (const cat89_wiring *)(const void *)inner, ctx, &d);
     *out = (cat89_operad_operation *)(void *)d;
     return st;
 }
@@ -640,8 +644,8 @@ static void release(void *ctx, cat89_operad_operation *op)
 
 const cat89_operad_ops *cat89_wiring_operad_provider(void)
 {
-    static const cat89_operad_ops ops = {
-        color, profile, identity, insert, release};
+    static const cat89_operad_ops ops = {color, profile, identity, insert,
+                                         release};
 
     return &ops;
 }

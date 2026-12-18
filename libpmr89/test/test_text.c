@@ -14,7 +14,7 @@ static pmr89_status parse(pmr89_text_symbols *symbols, const char *s,
 static int equal(const string89 *a, const char *b)
 {
     return a->len == strlen(b) &&
-        (a->len == 0 || memcmp(a->data, b, a->len) == 0);
+           (a->len == 0 || memcmp(a->data, b, a->len) == 0);
 }
 
 static void canonical(void)
@@ -50,17 +50,20 @@ static void canonical(void)
     facts = pmr89_state_facts(pmr89_text_document_state(doc), &n);
     assert(n == 7);
     copies = 0;
-    for (i = 0; i < n; ++i) copies += facts[i].count;
+    for (i = 0; i < n; ++i)
+        copies += facts[i].count;
     assert(copies == 9);
     string89_init(&result);
     assert(pmr89_text_print_document(s, doc, &result) == PMR89_OK);
     assert(equal(&result, expected));
     assert(pmr89_text_symbols_new(&other) == PMR89_OK);
     /* A different symbol allocation order must not affect printed facts. */
-    assert(pmr89_text_parse(other, result.data, result.len, &reparsed, NULL) == PMR89_OK);
+    assert(pmr89_text_parse(other, result.data, result.len, &reparsed, NULL) ==
+           PMR89_OK);
     string89_init(&second);
     assert(pmr89_text_print_document(other, reparsed, &second) == PMR89_OK);
-    assert(string89_view_equal(string89_view_of(&result), string89_view_of(&second)));
+    assert(string89_view_equal(string89_view_of(&result),
+                               string89_view_of(&second)));
     string89_free(&second, NULL);
     string89_free(&result, NULL);
     pmr89_text_document_free(reparsed);
@@ -120,10 +123,10 @@ static void execution(void)
 {
     static const char initial[] = "coin(\"a\"). coin(\"a\"). coin(\"b\").";
     /* The namespace interns coin/1, then ticket/1, in this order. */
-    static const pmr89_term x[] = { -1 };
-    static const pmr89_atom lhs[] = { { 0, 1, x }, { 0, 1, x } };
-    static const pmr89_atom rhs[] = { { 1, 1, x } };
-    static const pmr89_rule native = { 1, lhs, 2, rhs, 1 };
+    static const pmr89_term x[] = {-1};
+    static const pmr89_atom lhs[] = {{0, 1, x}, {0, 1, x}};
+    static const pmr89_atom rhs[] = {{1, 1, x}};
+    static const pmr89_rule native = {1, lhs, 2, rhs, 1};
     pmr89_text_symbols *s;
     pmr89_text_document *world;
     pmr89_text_document *program;
@@ -162,14 +165,27 @@ static void execution(void)
 
 static void errors(void)
 {
-    static const char *bad[] = {
-        ".", "p", "p(1,).", "p(1) q(2).", "p(1), q(2).",
-        "p(1) - > q(1).", "p(+).", "p(-).", "p(1.2).", "p(\"x).",
-        "p(\"\\z\").", "p(\"\\u123\").", "p(\"\\uD800\").",
-        "p(\"\\uDC00\").", "p(\"\\uD800\\u1234\").", "p(\"\n\").",
-        "p(1). # comment", "p(1).\300\257", "p(X).", "p(X)->q(Y).",
-        "-> q(X)."
-    };
+    static const char *bad[] = {".",
+                                "p",
+                                "p(1,).",
+                                "p(1) q(2).",
+                                "p(1), q(2).",
+                                "p(1) - > q(1).",
+                                "p(+).",
+                                "p(-).",
+                                "p(1.2).",
+                                "p(\"x).",
+                                "p(\"\\z\").",
+                                "p(\"\\u123\").",
+                                "p(\"\\uD800\").",
+                                "p(\"\\uDC00\").",
+                                "p(\"\\uD800\\u1234\").",
+                                "p(\"\n\").",
+                                "p(1). # comment",
+                                "p(1).\300\257",
+                                "p(X).",
+                                "p(X)->q(Y).",
+                                "-> q(X)."};
     pmr89_text_symbols *s;
     pmr89_text_document *doc;
     pmr89_text_document *sentinel;
@@ -188,18 +204,20 @@ static void errors(void)
         st = pmr89_text_parse(s, (const unsigned char *)bad[i], strlen(bad[i]),
                               &doc, &d);
         assert(st < 0 && doc == sentinel && d.status == st);
-        assert(d.code != NULL && d.message != NULL && d.line >= 1 && d.column >= 1);
+        assert(d.code != NULL && d.message != NULL && d.line >= 1 &&
+               d.column >= 1);
         assert(d.offset <= d.end_offset && d.end_offset <= strlen(bad[i]));
     }
     src = "new(999).\nnewer(888).\nnewer(X)->bad(Y).";
-    assert(pmr89_text_parse(s, (const unsigned char *)src, strlen(src), &doc, &d)
-           == PMR89_ERULE);
+    assert(pmr89_text_parse(s, (const unsigned char *)src, strlen(src), &doc,
+                            &d) == PMR89_ERULE);
     assert(doc == sentinel && d.line == 3 && d.column == 15);
     pmr89_text_document_free(sentinel);
     /* A failed parse must not consume any symbol IDs. */
     assert(parse(s, "newest(777).", &doc) == PMR89_OK);
     facts = pmr89_state_facts(pmr89_text_document_state(doc), &n);
-    assert(n == 1 && facts[0].atom.predicate == 1 && facts[0].atom.terms[0] == 1);
+    assert(n == 1 && facts[0].atom.predicate == 1 &&
+           facts[0].atom.terms[0] == 1);
     pmr89_text_document_free(doc);
     pmr89_text_symbols_free(s);
 }
@@ -211,7 +229,7 @@ static void empty_and_native(void)
     const pmr89_fact *facts;
     size_t n;
     string89 out;
-    pmr89_term terms[] = { -2, -1 };
+    pmr89_term terms[] = {-2, -1};
     pmr89_atom a;
     pmr89_rule r;
 
@@ -275,15 +293,12 @@ static void print_overflow(void)
  * and ensure any accepted mutant survives a canonical round trip. */
 static void mutations(void)
 {
-    static const char *seeds[] = {
-        "p(1). p(X)->q(X).",
-        "p(\"\\u0000\\uD83D\\uDE00\"). -> r().",
-        "caf\303\251(42). cafe\314\201(X)->q(X)."
-    };
+    static const char *seeds[] = {"p(1). p(X)->q(X).",
+                                  "p(\"\\u0000\\uD83D\\uDE00\"). -> r().",
+                                  "caf\303\251(42). cafe\314\201(X)->q(X)."};
     static const unsigned char replacements[] = {
-        0, ' ', '(', ')', '.', ',', '-', '>', '\"', '\\', '0', 'X',
-        0x80, 0xc0, 0xed, 0xff
-    };
+        0,    ' ',  '(', ')', '.',  ',',  '-',  '>',
+        '\"', '\\', '0', 'X', 0x80, 0xc0, 0xed, 0xff};
     unsigned char src[128];
     size_t i;
     size_t j;
@@ -316,9 +331,12 @@ static void mutations(void)
                     string89_init(&again);
                     assert(pmr89_text_print_document(s, doc, &out) == PMR89_OK);
                     assert(pmr89_text_symbols_new(&other) == PMR89_OK);
-                    assert(pmr89_text_parse(other, out.data, out.len, &round, NULL) == PMR89_OK);
-                    assert(pmr89_text_print_document(other, round, &again) == PMR89_OK);
-                    assert(string89_view_equal(string89_view_of(&out), string89_view_of(&again)));
+                    assert(pmr89_text_parse(other, out.data, out.len, &round,
+                                            NULL) == PMR89_OK);
+                    assert(pmr89_text_print_document(other, round, &again) ==
+                           PMR89_OK);
+                    assert(string89_view_equal(string89_view_of(&out),
+                                               string89_view_of(&again)));
                     string89_free(&again, NULL);
                     string89_free(&out, NULL);
                     pmr89_text_document_free(round);

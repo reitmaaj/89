@@ -93,7 +93,7 @@ typedef struct dlq89_priv_parser
 } dlq89_priv_parser;
 
 dlq89_status dlq89_priv_parse(dlq89_priv_parser *parser,
-                               dlq89_document *document);
+                              dlq89_document *document);
 void dlq89_priv_query_destroy(dlq89_priv_query *query);
 dlq89_status dlq89_priv_resolve(dlq89_cursor *cursor, dlq89_priv_query *query);
 dlq89_status dlq89_priv_materialize(dlq89_result *result);

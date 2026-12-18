@@ -11,9 +11,9 @@ struct cat89_symmetric
 };
 
 cat89_status cat89_symmetric_new(cat89_monoidal *m,
-                                const cat89_symmetric_ops *ops, void *ctx,
-                                const cat89_allocator *allocator,
-                                cat89_symmetric **out)
+                                 const cat89_symmetric_ops *ops, void *ctx,
+                                 const cat89_allocator *allocator,
+                                 cat89_symmetric **out)
 {
     cat89_symmetric *s;
     cat89_status st;
@@ -78,9 +78,8 @@ cat89_monoidal *cat89_symmetric_monoidal(const cat89_symmetric *s)
     return s == NULL ? NULL : s->monoidal;
 }
 
-cat89_status cat89_symmetric_swap(const cat89_symmetric *s,
-                                 const cat89_obj *a, const cat89_obj *b,
-                                 cat89_mor **out)
+cat89_status cat89_symmetric_swap(const cat89_symmetric *s, const cat89_obj *a,
+                                  const cat89_obj *b, cat89_mor **out)
 {
     cat89_category *c;
     const cat89_obj *ab;
@@ -131,9 +130,10 @@ cat89_status cat89_symmetric_swap(const cat89_symmetric *s,
     return CAT89_OK;
 }
 
-cat89_status cat89_symmetric_check_involution(
-    const cat89_symmetric *s, const cat89_eq *eq,
-    const cat89_obj *a, const cat89_obj *b, int *out)
+cat89_status cat89_symmetric_check_involution(const cat89_symmetric *s,
+                                              const cat89_eq *eq,
+                                              const cat89_obj *a,
+                                              const cat89_obj *b, int *out)
 {
     cat89_category *c;
     cat89_mor *f = NULL;
@@ -192,8 +192,8 @@ static void release_many(cat89_category *c, cat89_mor **arrows, size_t n)
 }
 
 static cat89_status compare_paths(cat89_category *c, const cat89_eq *eq,
-                                   cat89_mor *f, cat89_mor *g,
-                                   cat89_mor *h, cat89_mor *k, int *out)
+                                  cat89_mor *f, cat89_mor *g, cat89_mor *h,
+                                  cat89_mor *k, int *out)
 {
     cat89_mor *left = NULL;
     cat89_mor *right = NULL;
@@ -213,9 +213,9 @@ static cat89_status compare_paths(cat89_category *c, const cat89_eq *eq,
     return st;
 }
 
-cat89_status cat89_symmetric_check_naturality(
-    const cat89_symmetric *s, const cat89_eq *eq, cat89_mor *f,
-    cat89_mor *g, int *out)
+cat89_status cat89_symmetric_check_naturality(const cat89_symmetric *s,
+                                              const cat89_eq *eq, cat89_mor *f,
+                                              cat89_mor *g, int *out)
 {
     cat89_monoidal *m = cat89_symmetric_monoidal(s);
     cat89_category *c = cat89_monoidal_category(m);
@@ -266,22 +266,23 @@ cat89_status cat89_symmetric_check_naturality(
     }
     if (st == CAT89_OK)
     {
-        st = compare_paths(c, eq, arrows[0], arrows[1], arrows[2],
-                           arrows[3], out);
+        st = compare_paths(c, eq, arrows[0], arrows[1], arrows[2], arrows[3],
+                           out);
     }
     release_many(c, arrows, 4);
     return st;
 }
 
-cat89_status cat89_symmetric_check_hexagon(
-    const cat89_symmetric *s, const cat89_eq *eq, const cat89_obj *a,
-    const cat89_obj *b, const cat89_obj *c, int *out)
+cat89_status cat89_symmetric_check_hexagon(const cat89_symmetric *s,
+                                           const cat89_eq *eq,
+                                           const cat89_obj *a,
+                                           const cat89_obj *b,
+                                           const cat89_obj *c, int *out)
 {
     cat89_monoidal *m = cat89_symmetric_monoidal(s);
     cat89_category *category = cat89_monoidal_category(m);
     const cat89_obj *bc;
-    cat89_mor *arrows[8] = {NULL, NULL, NULL, NULL,
-                           NULL, NULL, NULL, NULL};
+    cat89_mor *arrows[8] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     cat89_status st;
 
     if (out == NULL)

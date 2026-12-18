@@ -99,9 +99,9 @@ void network_init(struct network *n, size_t width, size_t agents,
     index_incoming(n);
     for (d = 0; d < destinations; ++d)
     {
-        n->goals[d] = (d * n->vertices / destinations
-                       + (d % 2 == 0 ? width / 4 : width * 3 / 4))
-                      % n->vertices;
+        n->goals[d] = (d * n->vertices / destinations +
+                       (d % 2 == 0 ? width / 4 : width * 3 / 4)) %
+                      n->vertices;
     }
 }
 
@@ -123,10 +123,11 @@ void world_init(const struct network *n, struct world *w)
     w->completed = 0;
     for (a = 0; a < n->agents; ++a)
     {
-        w->position[a] = (a * 5 + (size_t)(n->seed % (unsigned long)n->vertices))
-                         % n->vertices;
-        w->assignment[a] = (size_t)(mix(n->seed + (unsigned long)a)
-                                    % (unsigned long)n->destinations);
+        w->position[a] =
+            (a * 5 + (size_t)(n->seed % (unsigned long)n->vertices)) %
+            n->vertices;
+        w->assignment[a] = (size_t)(mix(n->seed + (unsigned long)a) %
+                                    (unsigned long)n->destinations);
     }
 }
 
@@ -152,9 +153,12 @@ static size_t connection_open(const struct network *n, size_t e, size_t epoch)
     {
         return 1;
     }
-    return mix(n->seed + (unsigned long)(a * n->vertices + b)
-               + 0x9e3779b9UL * (unsigned long)(epoch / 3)) % 32UL != 0
-           ? 1U : 0U;
+    return mix(n->seed + (unsigned long)(a * n->vertices + b) +
+               0x9e3779b9UL * (unsigned long)(epoch / 3)) %
+                       32UL !=
+                   0
+               ? 1U
+               : 0U;
 }
 
 void world_prepare(const struct network *n, struct world *w, size_t epoch)
@@ -175,8 +179,8 @@ void world_prepare(const struct network *n, struct world *w, size_t epoch)
 
 void inference_init(const struct network *n, struct inference *inference)
 {
-    inference->distance = transport_alloc(n->destinations * n->vertices,
-                                          sizeof(size_t));
+    inference->distance =
+        transport_alloc(n->destinations * n->vertices, sizeof(size_t));
     inference->move = transport_alloc(n->edges, sizeof(size_t));
     inference->visible = transport_alloc(n->edges, sizeof(size_t));
     inference->iterations = 0;
@@ -244,8 +248,8 @@ static unsigned long hash_values(unsigned long hash, const size_t *data,
     size_t i;
     for (i = 0; i < count; ++i)
     {
-        unsigned long value = data[i] == UNREACHABLE
-                              ? 0xffffffffUL : (unsigned long)data[i];
+        unsigned long value =
+            data[i] == UNREACHABLE ? 0xffffffffUL : (unsigned long)data[i];
         hash = ((hash ^ value) * 16777619UL) & 0xffffffffUL;
     }
     return hash;

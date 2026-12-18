@@ -53,10 +53,13 @@ static pmr89_status reserve(void **out, size_t *cap, size_t need, size_t width)
     size_t n;
     void *p;
 
-    if (need <= *cap) return PMR89_OK;
-    if (need > SIZE_MAXIMUM / width) return PMR89_EOVERFLOW;
+    if (need <= *cap)
+        return PMR89_OK;
+    if (need > SIZE_MAXIMUM / width)
+        return PMR89_EOVERFLOW;
     n = *cap == 0 ? 8 : *cap;
-    if (n > SIZE_MAXIMUM / width) n = need;
+    if (n > SIZE_MAXIMUM / width)
+        n = need;
     while (n < need)
     {
         if (n > SIZE_MAXIMUM / width / 2)
@@ -67,7 +70,8 @@ static pmr89_status reserve(void **out, size_t *cap, size_t need, size_t width)
         n *= 2;
     }
     p = realloc(*out, n * width);
-    if (p == NULL) return PMR89_ENOMEM;
+    if (p == NULL)
+        return PMR89_ENOMEM;
     *out = p;
     *cap = n;
     return PMR89_OK;
@@ -78,10 +82,12 @@ static pmr89_status append_byte(bytes *b, int c)
     void *p;
     pmr89_status st;
 
-    if (b->len == SIZE_MAXIMUM) return PMR89_EOVERFLOW;
+    if (b->len == SIZE_MAXIMUM)
+        return PMR89_EOVERFLOW;
     p = b->data;
     st = reserve(&p, &b->cap, b->len + 1, 1);
-    if (st != PMR89_OK) return st;
+    if (st != PMR89_OK)
+        return st;
     b->data = p;
     b->data[b->len++] = (unsigned char)c;
     return PMR89_OK;
@@ -91,7 +97,8 @@ static void clear_options(session *s)
 {
     size_t i;
 
-    for (i = 0; i < s->count; ++i) free(s->options[i].binding);
+    for (i = 0; i < s->count; ++i)
+        free(s->options[i].binding);
     free(s->options);
     s->options = NULL;
     s->count = 0;
@@ -128,7 +135,8 @@ static pmr89_status session_new(session *s)
     s->count = 0;
     s->cap = 0;
     st = pmr89_text_symbols_new(&s->symbols);
-    if (st != PMR89_OK) return st;
+    if (st != PMR89_OK)
+        return st;
     st = pmr89_state_new(NULL, 0, &s->state);
     if (st != PMR89_OK)
     {
@@ -140,7 +148,8 @@ static pmr89_status session_new(session *s)
 
 static command_result report(pmr89_status st)
 {
-    if (st == PMR89_OK) return COMMAND_OK;
+    if (st == PMR89_OK)
+        return COMMAND_OK;
     fprintf(stderr, "pmri: operation failed (%d)\n", (int)st);
     return COMMAND_ERROR;
 }
@@ -162,9 +171,12 @@ static pmr89_status merge(const pmr89_state *a, const pmr89_state *b,
     if (na > SIZE_MAXIMUM - nb || na + nb > SIZE_MAXIMUM / sizeof(*facts))
         return PMR89_EOVERFLOW;
     facts = na + nb == 0 ? NULL : malloc((na + nb) * sizeof(*facts));
-    if (na + nb != 0 && facts == NULL) return PMR89_ENOMEM;
-    if (na != 0) memcpy(facts, af, na * sizeof(*facts));
-    if (nb != 0) memcpy(facts + na, bf, nb * sizeof(*facts));
+    if (na + nb != 0 && facts == NULL)
+        return PMR89_ENOMEM;
+    if (na != 0)
+        memcpy(facts, af, na * sizeof(*facts));
+    if (nb != 0)
+        memcpy(facts + na, bf, nb * sizeof(*facts));
     st = pmr89_state_new(facts, na + nb, out);
     free(facts);
     return st;
@@ -181,7 +193,8 @@ static command_result admit(session *s, const unsigned char *data, size_t len,
     size_t nr;
 
     d = malloc(sizeof(*d));
-    if (d == NULL) return report(PMR89_ENOMEM);
+    if (d == NULL)
+        return report(PMR89_ENOMEM);
     d->next = NULL;
     memset(&diag, 0, sizeof(diag));
     st = pmr89_text_parse(s->symbols, data, len, &d->value, &diag);
@@ -190,8 +203,7 @@ static command_result admit(session *s, const unsigned char *data, size_t len,
         free(d);
         fprintf(stderr, "pmri: %s:%lu:%lu: %s (%d)\n", origin,
                 (unsigned long)diag.line, (unsigned long)diag.column,
-                diag.message == NULL ? "parse failed" : diag.message,
-                (int)st);
+                diag.message == NULL ? "parse failed" : diag.message, (int)st);
         return COMMAND_ERROR;
     }
     (void)pmr89_state_facts(pmr89_text_document_state(d->value), &nf);
@@ -208,7 +220,8 @@ static command_result admit(session *s, const unsigned char *data, size_t len,
         pmr89_state_free(s->state);
         s->state = next;
     }
-    if (nf != 0 || nr != 0) clear_options(s);
+    if (nf != 0 || nr != 0)
+        clear_options(s);
     if (nr == 0)
     {
         pmr89_text_document_free(d->value);
@@ -216,8 +229,10 @@ static command_result admit(session *s, const unsigned char *data, size_t len,
     }
     else
     {
-        if (s->last == NULL) s->first = d;
-        else s->last->next = d;
+        if (s->last == NULL)
+            s->first = d;
+        else
+            s->last->next = d;
         s->last = d;
     }
     return COMMAND_OK;
@@ -225,7 +240,7 @@ static command_result admit(session *s, const unsigned char *data, size_t len,
 
 static command_result load(session *s, const char *path)
 {
-    bytes b = { NULL, 0, 0 };
+    bytes b = {NULL, 0, 0};
     FILE *f;
     int c;
     int failed;
@@ -239,16 +254,20 @@ static command_result load(session *s, const char *path)
         return COMMAND_ERROR;
     }
     st = PMR89_OK;
-    while (st == PMR89_OK && (c = fgetc(f)) != EOF) st = append_byte(&b, c);
+    while (st == PMR89_OK && (c = fgetc(f)) != EOF)
+        st = append_byte(&b, c);
     failed = ferror(f);
-    if (fclose(f) != 0) failed = 1;
+    if (fclose(f) != 0)
+        failed = 1;
     if (failed)
     {
         fprintf(stderr, "pmri: could not read %s\n", path);
         result = COMMAND_ERROR;
     }
-    else if (st != PMR89_OK) result = report(st);
-    else result = admit(s, b.data, b.len, path);
+    else if (st != PMR89_OK)
+        result = report(st);
+    else
+        result = admit(s, b.data, b.len, path);
     free(b.data);
     return result;
 }
@@ -296,7 +315,8 @@ static pmr89_status show_rules(const session *s)
         for (i = 0; i < nr; ++i)
         {
             st = show_rule(s, &r[i]);
-            if (st != PMR89_OK) return st;
+            if (st != PMR89_OK)
+                return st;
         }
     }
     return PMR89_OK;
@@ -308,7 +328,8 @@ static void free_atoms(pmr89_atom *atoms, size_t n)
 {
     size_t i;
 
-    for (i = 0; i < n; ++i) free((void *)atoms[i].terms);
+    for (i = 0; i < n; ++i)
+        free((void *)atoms[i].terms);
     free(atoms);
 }
 
@@ -321,9 +342,11 @@ static pmr89_status ground_atoms(const pmr89_atom *in, size_t n,
     size_t i;
     size_t j;
 
-    if (n > SIZE_MAXIMUM / sizeof(*atoms)) return PMR89_EOVERFLOW;
+    if (n > SIZE_MAXIMUM / sizeof(*atoms))
+        return PMR89_EOVERFLOW;
     atoms = n == 0 ? NULL : malloc(n * sizeof(*atoms));
-    if (n != 0 && atoms == NULL) return PMR89_ENOMEM;
+    if (n != 0 && atoms == NULL)
+        return PMR89_ENOMEM;
     for (i = 0; i < n; ++i)
     {
         if (in[i].arity > SIZE_MAXIMUM / sizeof(*terms))
@@ -350,7 +373,7 @@ static pmr89_status ground_atoms(const pmr89_atom *in, size_t n,
 }
 
 static pmr89_status show_option(const session *s, size_t number,
-                                 const pmr89_instance *instance)
+                                const pmr89_instance *instance)
 {
     pmr89_rule rule;
     pmr89_atom *lhs;
@@ -360,7 +383,8 @@ static pmr89_status show_option(const session *s, size_t number,
 
     rule = *instance->rule;
     st = ground_atoms(rule.lhs, rule.nlhs, instance->binding, &lhs);
-    if (st != PMR89_OK) return st;
+    if (st != PMR89_OK)
+        return st;
     st = ground_atoms(rule.rhs, rule.nrhs, instance->binding, &rhs);
     if (st == PMR89_OK)
     {
@@ -392,11 +416,14 @@ static pmr89_status collect(void *context, const pmr89_instance *instance)
         return PMR89_EOVERFLOW;
     p = s->options;
     st = reserve(&p, &s->cap, s->count + 1, sizeof(*s->options));
-    if (st != PMR89_OK) return st;
+    if (st != PMR89_OK)
+        return st;
     s->options = p;
     binding = n == 0 ? NULL : malloc(n * sizeof(*binding));
-    if (n != 0 && binding == NULL) return PMR89_ENOMEM;
-    if (n != 0) memcpy(binding, instance->binding, n * sizeof(*binding));
+    if (n != 0 && binding == NULL)
+        return PMR89_ENOMEM;
+    if (n != 0)
+        memcpy(binding, instance->binding, n * sizeof(*binding));
     s->options[s->count].binding = binding;
     s->options[s->count].instance.rule = instance->rule;
     s->options[s->count].instance.binding = binding;
@@ -422,9 +449,11 @@ static pmr89_status options(session *s)
     }
     for (i = 0; i < s->count && st == PMR89_OK; ++i)
         st = show_option(s, i + 1, &s->options[i].instance);
-    if (st == PMR89_OK && s->count == 0 && puts("No enabled transitions.") == EOF)
+    if (st == PMR89_OK && s->count == 0 &&
+        puts("No enabled transitions.") == EOF)
         st = PMR89_EINVAL;
-    if (st != PMR89_OK) clear_options(s);
+    if (st != PMR89_OK)
+        clear_options(s);
     return st;
 }
 
@@ -444,13 +473,16 @@ static int decimal(const unsigned char *data, size_t n, size_t *out)
     size_t v;
     size_t digit;
 
-    if (n == 0) return 0;
+    if (n == 0)
+        return 0;
     v = 0;
     for (i = 0; i < n; ++i)
     {
-        if (data[i] < '0' || data[i] > '9') return 0;
+        if (data[i] < '0' || data[i] > '9')
+            return 0;
         digit = (size_t)(data[i] - '0');
-        if (v > (SIZE_MAXIMUM - digit) / 10) return 0;
+        if (v > (SIZE_MAXIMUM - digit) / 10)
+            return 0;
         v = v * 10 + digit;
     }
     *out = v;
@@ -479,7 +511,8 @@ static command_result fire(session *s, const unsigned char *data, size_t len)
     while (pos < len && st == PMR89_OK)
     {
         start = pos;
-        while (pos < len && !whitespace(data[pos])) ++pos;
+        while (pos < len && !whitespace(data[pos]))
+            ++pos;
         if (!decimal(data + start, pos - start, &n) || n == 0 || n > s->count)
         {
             free(instances);
@@ -493,10 +526,12 @@ static command_result fire(session *s, const unsigned char *data, size_t len)
         }
         p = instances;
         st = reserve(&p, &cap, count + 1, sizeof(*instances));
-        if (st != PMR89_OK) break;
+        if (st != PMR89_OK)
+            break;
         instances = p;
         instances[count++] = s->options[n - 1].instance;
-        while (pos < len && whitespace(data[pos])) ++pos;
+        while (pos < len && whitespace(data[pos]))
+            ++pos;
     }
     if (st == PMR89_OK && count == 0)
     {
@@ -504,14 +539,16 @@ static command_result fire(session *s, const unsigned char *data, size_t len)
         fputs("pmri: usage: :fire N [N ...]\n", stderr);
         return COMMAND_ERROR;
     }
-    if (st == PMR89_OK) st = pmr89_apply(s->state, instances, count, &next);
+    if (st == PMR89_OK)
+        st = pmr89_apply(s->state, instances, count, &next);
     free(instances);
     if (st == PMR89_CONFLICT)
     {
         fputs("pmri: conflicting transitions; state unchanged\n", stderr);
         return COMMAND_ERROR;
     }
-    if (st != PMR89_OK) return report(st);
+    if (st != PMR89_OK)
+        return report(st);
     clear_options(s);
     pmr89_state_free(s->state);
     s->state = next;
@@ -528,7 +565,9 @@ static command_result help(void)
                 ":load PATH   add a complete PMR document\n"
                 ":reset       discard facts, rules, and symbols\n"
                 ":help        show commands\n"
-                ":quit        exit (also Ctrl-D)") == EOF ? COMMAND_ERROR : COMMAND_OK;
+                ":quit        exit (also Ctrl-D)") == EOF
+               ? COMMAND_ERROR
+               : COMMAND_OK;
 }
 
 static command_result command(session *s, const unsigned char *data, size_t len)
@@ -542,9 +581,11 @@ static command_result command(session *s, const unsigned char *data, size_t len)
     pmr89_status st;
 
     end = 0;
-    while (end < len && !whitespace(data[end])) ++end;
+    while (end < len && !whitespace(data[end]))
+        ++end;
     start = end;
-    while (start < len && whitespace(data[start])) ++start;
+    while (start < len && whitespace(data[start]))
+        ++start;
     n = len - start;
     if (equal(data, end, ":fire"))
         return fire(s, data + start, n);
@@ -554,7 +595,8 @@ static command_result command(session *s, const unsigned char *data, size_t len)
         memchr(data + start, '\r', n) == NULL)
     {
         path = malloc(n + 1);
-        if (path == NULL) return report(PMR89_ENOMEM);
+        if (path == NULL)
+            return report(PMR89_ENOMEM);
         memcpy(path, data + start, n);
         path[n] = '\0';
         result = load(s, path);
@@ -563,15 +605,21 @@ static command_result command(session *s, const unsigned char *data, size_t len)
     }
     if (n == 0)
     {
-        if (equal(data, end, ":state")) return report(show_state(s));
-        if (equal(data, end, ":rules")) return report(show_rules(s));
-        if (equal(data, end, ":options")) return report(options(s));
-        if (equal(data, end, ":help")) return help();
-        if (equal(data, end, ":quit")) return COMMAND_QUIT;
+        if (equal(data, end, ":state"))
+            return report(show_state(s));
+        if (equal(data, end, ":rules"))
+            return report(show_rules(s));
+        if (equal(data, end, ":options"))
+            return report(options(s));
+        if (equal(data, end, ":help"))
+            return help();
+        if (equal(data, end, ":quit"))
+            return COMMAND_QUIT;
         if (equal(data, end, ":reset"))
         {
             st = session_new(&fresh);
-            if (st != PMR89_OK) return report(st);
+            if (st != PMR89_OK)
+                return report(st);
             session_free(s);
             *s = fresh;
             return COMMAND_OK;
@@ -593,9 +641,12 @@ static command_result submit(session *s, const unsigned char *data, size_t len)
         ++data;
         --len;
     }
-    while (len != 0 && whitespace(data[len - 1])) --len;
-    if (len == 0) return COMMAND_OK;
-    if (*data == ':') return command(s, data, len);
+    while (len != 0 && whitespace(data[len - 1]))
+        --len;
+    if (len == 0)
+        return COMMAND_OK;
+    if (*data == ':')
+        return command(s, data, len);
     return admit(s, source, size, "input");
 }
 
@@ -603,7 +654,7 @@ static command_result submit(session *s, const unsigned char *data, size_t len)
  * documents. Read raw bytes so malformed UTF-8 reaches the parser unchanged. */
 static int batch(session *s)
 {
-    bytes b = { NULL, 0, 0 };
+    bytes b = {NULL, 0, 0};
     int c;
     int failed;
     pmr89_status st;
@@ -622,8 +673,10 @@ static int batch(session *s)
         if (c == EOF || c == '\n')
         {
             result = submit(s, b.data, b.len);
-            if (result == COMMAND_ERROR) failed = 1;
-            if (result == COMMAND_QUIT || c == EOF) break;
+            if (result == COMMAND_ERROR)
+                failed = 1;
+            if (result == COMMAND_QUIT || c == EOF)
+                break;
             b.len = 0;
         }
         else
@@ -669,7 +722,8 @@ static int interactive(session *s)
         fflush(stdout);
         error = REPL89_OK;
         res = repl89_read(r, "pmr> ", &text, &error);
-        if (res == REPL89_RESULT_EOF) break;
+        if (res == REPL89_RESULT_EOF)
+            break;
         if (res == REPL89_RESULT_CANCEL)
         {
             puts("^C");
@@ -682,8 +736,10 @@ static int interactive(session *s)
             break;
         }
         result = submit(s, (const unsigned char *)text.data, text.len);
-        if (result == COMMAND_QUIT) break;
-        if (text.len != 0 && repl89_history_add(r, text.data, text.len) != REPL89_OK)
+        if (result == COMMAND_QUIT)
+            break;
+        if (text.len != 0 &&
+            repl89_history_add(r, text.data, text.len) != REPL89_OK)
             fputs("pmri: could not retain history entry\n", stderr);
     }
     repl89_free(r);
@@ -718,8 +774,10 @@ int main(int argc, char **argv)
         }
     }
     if (rc == EXIT_SUCCESS)
-        rc = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO) ? interactive(&s) : batch(&s);
-    if (fflush(stdout) != 0 || ferror(stdout)) rc = EXIT_FAILURE;
+        rc = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO) ? interactive(&s)
+                                                           : batch(&s);
+    if (fflush(stdout) != 0 || ferror(stdout))
+        rc = EXIT_FAILURE;
     session_free(&s);
     return rc;
 }

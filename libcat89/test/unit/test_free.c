@@ -1,8 +1,8 @@
 /* cat89_test_free.c - free category over a small directed graph. */
+#include "fault_alloc.h"
+#include <cat89/finset.h>
 #include <cat89/free.h>
 #include <test.h>
-#include <cat89/finset.h>
-#include "fault_alloc.h"
 
 int cat89_test_failures = 0;
 
@@ -204,7 +204,8 @@ static void test_index_growth_failure(void)
     ops.edge_source = g_edge_source;
     ops.edge_target = g_edge_target;
     T_STATUS(cat89_free_category_new_indexed(&ops, counted_hash, NULL,
-                                             &allocator, &cat), CAT89_OK);
+                                             &allocator, &cat),
+             CAT89_OK);
     for (i = 0; i < 16; i = i + 1)
     {
         labels[i] = (int)i;

@@ -1,5 +1,5 @@
-#include <cat89/finset_expr.h>
 #include <cat89/extension.h>
+#include <cat89/finset_expr.h>
 
 #include <string.h>
 
@@ -37,8 +37,7 @@ static cat89_status table_shape(const cat89_expr_table *table,
         {
             return CAT89_INVALID;
         }
-        st = cat89_extension_size_mul(length, domains[table->args[i]],
-                                      &length);
+        st = cat89_extension_size_mul(length, domains[table->args[i]], &length);
         if (st != CAT89_OK)
         {
             return st;
@@ -47,11 +46,11 @@ static cat89_status table_shape(const cat89_expr_table *table,
     return length == table->length ? CAT89_OK : CAT89_DOMAIN;
 }
 
-static cat89_status check_node(
-    const cat89_expr_node *nodes, size_t index, const size_t *args,
-    const size_t *domains, size_t bool_type,
-    const cat89_expr_column *columns, size_t column_count,
-    const cat89_expr_table *tables, size_t table_count)
+static cat89_status
+check_node(const cat89_expr_node *nodes, size_t index, const size_t *args,
+           const size_t *domains, size_t bool_type,
+           const cat89_expr_column *columns, size_t column_count,
+           const cat89_expr_table *tables, size_t table_count)
 {
     const cat89_expr_node *node = &nodes[index];
     const cat89_expr_table *table;
@@ -59,66 +58,70 @@ static cat89_status check_node(
 
     switch (node->op)
     {
-        case CAT89_EXPR_CONST:
-            return node->count == 0 &&
-                   node->argument < domains[node->type] ?
-                   CAT89_OK : CAT89_DOMAIN;
-        case CAT89_EXPR_INPUT:
-            return node->count == 0 && node->argument < column_count &&
-                   columns[node->argument].type == node->type ?
-                   CAT89_OK : CAT89_DOMAIN;
-        case CAT89_EXPR_LOOKUP:
-            if (node->argument >= table_count)
-            {
-                return CAT89_INVALID;
-            }
-            table = &tables[node->argument];
-            if (table->type != node->type || table->arity != node->count)
-            {
-                return CAT89_DOMAIN;
-            }
-            for (i = 0; i < node->count; ++i)
-            {
-                if (nodes[args[i]].type != table->args[i])
-                {
-                    return CAT89_DOMAIN;
-                }
-            }
-            return CAT89_OK;
-        case CAT89_EXPR_EQ:
-            return node->count == 2 && node->type == bool_type &&
-                   nodes[args[0]].type == nodes[args[1]].type ?
-                   CAT89_OK : CAT89_DOMAIN;
-        case CAT89_EXPR_NOT:
-            if (node->count != 1)
-            {
-                return CAT89_DOMAIN;
-            }
-            break;
-        case CAT89_EXPR_AND:
-        case CAT89_EXPR_OR:
-            if (node->count == 0)
-            {
-                return CAT89_DOMAIN;
-            }
-            break;
-        case CAT89_EXPR_IF:
-            return node->count == 3 && nodes[args[0]].type == bool_type &&
-                   nodes[args[1]].type == node->type &&
-                   nodes[args[2]].type == node->type ?
-                   CAT89_OK : CAT89_DOMAIN;
-        default:
+    case CAT89_EXPR_CONST:
+        return node->count == 0 && node->argument < domains[node->type]
+                   ? CAT89_OK
+                   : CAT89_DOMAIN;
+    case CAT89_EXPR_INPUT:
+        return node->count == 0 && node->argument < column_count &&
+                       columns[node->argument].type == node->type
+                   ? CAT89_OK
+                   : CAT89_DOMAIN;
+    case CAT89_EXPR_LOOKUP:
+        if (node->argument >= table_count)
+        {
             return CAT89_INVALID;
+        }
+        table = &tables[node->argument];
+        if (table->type != node->type || table->arity != node->count)
+        {
+            return CAT89_DOMAIN;
+        }
+        for (i = 0; i < node->count; ++i)
+        {
+            if (nodes[args[i]].type != table->args[i])
+            {
+                return CAT89_DOMAIN;
+            }
+        }
+        return CAT89_OK;
+    case CAT89_EXPR_EQ:
+        return node->count == 2 && node->type == bool_type &&
+                       nodes[args[0]].type == nodes[args[1]].type
+                   ? CAT89_OK
+                   : CAT89_DOMAIN;
+    case CAT89_EXPR_NOT:
+        if (node->count != 1)
+        {
+            return CAT89_DOMAIN;
+        }
+        break;
+    case CAT89_EXPR_AND:
+    case CAT89_EXPR_OR:
+        if (node->count == 0)
+        {
+            return CAT89_DOMAIN;
+        }
+        break;
+    case CAT89_EXPR_IF:
+        return node->count == 3 && nodes[args[0]].type == bool_type &&
+                       nodes[args[1]].type == node->type &&
+                       nodes[args[2]].type == node->type
+                   ? CAT89_OK
+                   : CAT89_DOMAIN;
+    default:
+        return CAT89_INVALID;
     }
     return node->type == bool_type &&
-           is_bool(nodes, args, node->count, bool_type) ?
-           CAT89_OK : CAT89_DOMAIN;
+                   is_bool(nodes, args, node->count, bool_type)
+               ? CAT89_OK
+               : CAT89_DOMAIN;
 }
 
-static size_t evaluate_node(
-    const cat89_expr_node *node, const size_t *args, const size_t *registers,
-    const size_t *domains, const cat89_expr_column *columns,
-    const cat89_expr_table *tables, size_t row)
+static size_t evaluate_node(const cat89_expr_node *node, const size_t *args,
+                            const size_t *registers, const size_t *domains,
+                            const cat89_expr_column *columns,
+                            const cat89_expr_table *tables, size_t row)
 {
     const cat89_expr_table *table;
     size_t i;
@@ -126,52 +129,51 @@ static size_t evaluate_node(
 
     switch (node->op)
     {
-        case CAT89_EXPR_CONST:
-            return node->argument;
-        case CAT89_EXPR_INPUT:
-            return columns[node->argument].values[row];
-        case CAT89_EXPR_LOOKUP:
-            table = &tables[node->argument];
-            value = 0;
-            for (i = 0; i < node->count; ++i)
+    case CAT89_EXPR_CONST:
+        return node->argument;
+    case CAT89_EXPR_INPUT:
+        return columns[node->argument].values[row];
+    case CAT89_EXPR_LOOKUP:
+        table = &tables[node->argument];
+        value = 0;
+        for (i = 0; i < node->count; ++i)
+        {
+            value = value * domains[table->args[i]] + registers[args[i]];
+        }
+        return table->values[value];
+    case CAT89_EXPR_EQ:
+        return registers[args[0]] == registers[args[1]] ? 1U : 0U;
+    case CAT89_EXPR_NOT:
+        return 1U - registers[args[0]];
+    case CAT89_EXPR_AND:
+    case CAT89_EXPR_OR:
+        value = registers[args[0]];
+        for (i = 1; i < node->count; ++i)
+        {
+            if (node->op == CAT89_EXPR_AND)
             {
-                value = value * domains[table->args[i]] + registers[args[i]];
+                value &= registers[args[i]];
             }
-            return table->values[value];
-        case CAT89_EXPR_EQ:
-            return registers[args[0]] == registers[args[1]] ? 1U : 0U;
-        case CAT89_EXPR_NOT:
-            return 1U - registers[args[0]];
-        case CAT89_EXPR_AND:
-        case CAT89_EXPR_OR:
-            value = registers[args[0]];
-            for (i = 1; i < node->count; ++i)
+            else
             {
-                if (node->op == CAT89_EXPR_AND)
-                {
-                    value &= registers[args[i]];
-                }
-                else
-                {
-                    value |= registers[args[i]];
-                }
+                value |= registers[args[i]];
             }
-            return value;
-        case CAT89_EXPR_IF:
-            return registers[args[0]] != 0 ?
-                   registers[args[1]] : registers[args[2]];
-        default:
-            return 0;
+        }
+        return value;
+    case CAT89_EXPR_IF:
+        return registers[args[0]] != 0 ? registers[args[1]]
+                                       : registers[args[2]];
+    default:
+        return 0;
     }
 }
 
 cat89_status cat89_finset_expr_eval(
     const size_t *domains, size_t type_count, size_t bool_type,
-    const cat89_expr_node *nodes, size_t node_count,
-    const size_t *operands, size_t operand_count,
-    const cat89_expr_column *columns, size_t column_count,
-    const cat89_expr_table *tables, size_t table_count,
-    size_t rows, size_t *out, const cat89_allocator *allocator)
+    const cat89_expr_node *nodes, size_t node_count, const size_t *operands,
+    size_t operand_count, const cat89_expr_column *columns, size_t column_count,
+    const cat89_expr_table *tables, size_t table_count, size_t rows,
+    size_t *out, const cat89_allocator *allocator)
 {
     size_t i;
     size_t j;
@@ -183,12 +185,11 @@ cat89_status cat89_finset_expr_eval(
     const size_t *args;
     cat89_status st;
 
-    if (domains == NULL || bool_type >= type_count ||
-        domains[bool_type] != 2 || nodes == NULL || node_count == 0 ||
+    if (domains == NULL || bool_type >= type_count || domains[bool_type] != 2 ||
+        nodes == NULL || node_count == 0 ||
         (operand_count != 0 && operands == NULL) ||
         (column_count != 0 && columns == NULL) ||
-        (table_count != 0 && tables == NULL) ||
-        (rows != 0 && out == NULL))
+        (table_count != 0 && tables == NULL) || (rows != 0 && out == NULL))
     {
         return CAT89_INVALID;
     }
@@ -281,9 +282,9 @@ cat89_status cat89_finset_expr_eval(
     return st;
 }
 
-cat89_status cat89_finset_expr_reduce(
-    const size_t *values, size_t length, size_t rows, size_t width,
-    int universal, size_t *out)
+cat89_status cat89_finset_expr_reduce(const size_t *values, size_t length,
+                                      size_t rows, size_t width, int universal,
+                                      size_t *out)
 {
     size_t cells;
     size_t i;
@@ -291,8 +292,8 @@ cat89_status cat89_finset_expr_reduce(
     size_t value;
     cat89_status st;
 
-    if ((universal != 0 && universal != 1) ||
-        (length != 0 && values == NULL) || (rows != 0 && out == NULL))
+    if ((universal != 0 && universal != 1) || (length != 0 && values == NULL) ||
+        (rows != 0 && out == NULL))
     {
         return CAT89_INVALID;
     }

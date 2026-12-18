@@ -1,8 +1,8 @@
 #include "workload.h"
 
 #include <cat89/finset.h>
-#include <cat89/fixpoint.h>
 #include <cat89/finset_reachability.h>
+#include <cat89/fixpoint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -115,7 +115,7 @@ static const cat89_obj *ordinal(struct categorical *c, size_t n)
 }
 
 static cat89_mor *function(struct categorical *c, const cat89_obj *a,
-                          const cat89_obj *b, const size_t *map, size_t n)
+                           const cat89_obj *b, const size_t *map, size_t n)
 {
     cat89_mor *out = NULL;
     transport_status(cat89_finset_mor(c->category, a, b, map, n, &out));
@@ -176,7 +176,8 @@ static void build_seed(struct categorical *c)
     free(map);
 }
 
-struct categorical *categorical_new(const struct network *n, int indexed, int family)
+struct categorical *categorical_new(const struct network *n, int indexed,
+                                    int family)
 {
     struct categorical *c = transport_alloc(1, sizeof(*c));
     c->n = n;
@@ -185,12 +186,12 @@ struct categorical *categorical_new(const struct network *n, int indexed, int fa
     c->allocator.alloc = tracked_alloc;
     c->allocator.realloc = tracked_realloc;
     c->allocator.free = tracked_free;
-    transport_status(cat89_finset_category_new(&c->allocator, &c->category,
-                                               &c->eq));
-    transport_status(cat89_finset_predicate_new(c->category, &c->allocator,
-                                                &c->logic));
-    transport_status(cat89_finset_pullback_new(c->category, &c->allocator,
-                                               &c->pullback));
+    transport_status(
+        cat89_finset_category_new(&c->allocator, &c->category, &c->eq));
+    transport_status(
+        cat89_finset_predicate_new(c->category, &c->allocator, &c->logic));
+    transport_status(
+        cat89_finset_pullback_new(c->category, &c->allocator, &c->pullback));
     c->vertices = ordinal(c, n->vertices);
     c->edges = ordinal(c, n->edges);
     c->agents = ordinal(c, n->agents);
@@ -202,8 +203,8 @@ struct categorical *categorical_new(const struct network *n, int indexed, int fa
     if (family)
     {
         transport_status(cat89_finset_reachability_new_family(
-            c->category, ordinal(c, n->destinations), c->source,
-            c->target, &c->allocator, &c->reach));
+            c->category, ordinal(c, n->destinations), c->source, c->target,
+            &c->allocator, &c->reach));
         return c;
     }
     c->de = ordinal(c, n->destinations * n->edges);
@@ -290,8 +291,8 @@ static void reachability(struct categorical *c, cat89_mor *open,
     {
         s.distance[i] = apply(c, c->seed, i) != 0 ? 0 : UNREACHABLE;
     }
-    transport_status(cat89_predicate_reindex(c->logic, c->pair_edge, open,
-                                              &s.open));
+    transport_status(
+        cat89_predicate_reindex(c->logic, c->pair_edge, open, &s.open));
     transport_status(cat89_fixpoint_iterate(c->category, c->eq, c->seed,
                                             reach_step, &s, c->n->vertices,
                                             &fixed, &out->iterations));
@@ -325,7 +326,8 @@ static void local_inference(struct categorical *c, const struct world *w,
     }
     position = function(c, c->agents, c->vertices, w->position, n->agents);
     transport_status(cat89_predicate_top(c->logic, c->agents, &all));
-    transport_status(cat89_predicate_exists(c->logic, position, all, &occupied));
+    transport_status(
+        cat89_predicate_exists(c->logic, position, all, &occupied));
     transport_status(cat89_pullback_make(c->pullback, position, c->source,
                                          &limit, &left, &right, NULL));
     cone = cat89_limit_cone(limit);
@@ -333,10 +335,10 @@ static void local_inference(struct categorical *c, const struct world *w,
     transport_status(cat89_cone_leg(cone, right, &pe));
     transport_status(cat89_compose(c->category, c->target, pe, &destination));
     transport_status(cat89_predicate_reindex(c->logic, pe, open, &available));
-    transport_status(cat89_predicate_reindex(c->logic, destination, occupied,
-                                              &contacts));
-    transport_status(cat89_finset_cardinality(c->category, cat89_cone_apex(cone),
-                                               &count));
+    transport_status(
+        cat89_predicate_reindex(c->logic, destination, occupied, &contacts));
+    transport_status(
+        cat89_finset_cardinality(c->category, cat89_cone_apex(cone), &count));
     for (i = 0; i < count; ++i)
     {
         if (apply(c, available, i) == 0)
@@ -383,8 +385,8 @@ void categorical_infer(struct categorical *c, const struct world *w,
     else if (c->reach != NULL)
     {
         cat89_mor *lifted = NULL;
-        transport_status(cat89_predicate_reindex(c->logic, c->pair_edge,
-                                                  open, &lifted));
+        transport_status(
+            cat89_predicate_reindex(c->logic, c->pair_edge, open, &lifted));
         transport_status(cat89_finset_reachability_update(
             c->reach, c->seed, lifted, out->distance,
             c->n->destinations * c->n->vertices));

@@ -1,8 +1,8 @@
-#include <cat89/openopt.h>
 #include <cat89/extension.h>
+#include <cat89/openopt.h>
 
 static cat89_status append_variables(cat89_opt_problem *out,
-    const cat89_opt_problem *p)
+                                     const cat89_opt_problem *p)
 {
     size_t i;
     size_t id;
@@ -34,7 +34,8 @@ static cat89_status append_variables(cat89_opt_problem *out,
 }
 
 static cat89_status append_rows(cat89_opt_problem *out,
-    const cat89_opt_problem *p, size_t offset, const cat89_allocator *a)
+                                const cat89_opt_problem *p, size_t offset,
+                                const cat89_allocator *a)
 {
     size_t i;
     size_t j;
@@ -82,7 +83,8 @@ static cat89_status append_rows(cat89_opt_problem *out,
 }
 
 static cat89_status append_equalities(cat89_opt_problem *p, size_t n,
-    const size_t *l, const size_t *r, size_t offset)
+                                      const size_t *l, const size_t *r,
+                                      size_t offset)
 {
     size_t i;
     size_t columns[2];
@@ -105,9 +107,11 @@ static cat89_status append_equalities(cat89_opt_problem *p, size_t n,
 }
 
 cat89_status cat89_openopt_glue(const cat89_opt_problem *left,
-    const cat89_opt_problem *right, size_t ports, const size_t *left_ports,
-    const size_t *right_ports, const cat89_allocator *allocator,
-    cat89_opt_problem **out)
+                                const cat89_opt_problem *right, size_t ports,
+                                const size_t *left_ports,
+                                const size_t *right_ports,
+                                const cat89_allocator *allocator,
+                                cat89_opt_problem **out)
 {
     cat89_opt_problem *p;
     cat89_opt_sense ls;

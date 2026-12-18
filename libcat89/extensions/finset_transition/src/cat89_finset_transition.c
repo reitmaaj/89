@@ -1,5 +1,5 @@
-#include <cat89/finset_transition.h>
 #include <cat89/extension.h>
+#include <cat89/finset_transition.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -20,10 +20,10 @@ static int compare_writes(const void *left, const void *right)
     return 0;
 }
 
-static cat89_status replace_map(
-    cat89_category *category, cat89_mor *before,
-    const cat89_finset_write *writes, size_t count,
-    const cat89_allocator *allocator, cat89_mor **out)
+static cat89_status replace_map(cat89_category *category, cat89_mor *before,
+                                const cat89_finset_write *writes, size_t count,
+                                const cat89_allocator *allocator,
+                                cat89_mor **out)
 {
     const cat89_obj *dom = NULL;
     const cat89_obj *cod = NULL;
@@ -159,8 +159,8 @@ cat89_status cat89_finset_transition_apply(
         }
         else
         {
-            st = replace_map(category, before[i], ordered + first,
-                             last - first, allocator, &after[i]);
+            st = replace_map(category, before[i], ordered + first, last - first,
+                             allocator, &after[i]);
         }
     }
     cat89_extension_free(allocator, ordered);

@@ -1,6 +1,6 @@
-#include <cat89/graph.h>
-#include <cat89/finset.h>
 #include <cat89/acset.h>
+#include <cat89/finset.h>
+#include <cat89/graph.h>
 #include <cat89/presentation.h>
 #ifdef CAT89_TEST_BOOST
 #include <cat89/graph_boost.h>
@@ -40,7 +40,8 @@ static cat89_status goal_at(void *ctx, size_t vertex, int *out)
 }
 
 static cat89_status transform(void *ctx, size_t source,
-    const cat89_graph_arc *arc, int *keep, double *cost)
+                              const cat89_graph_arc *arc, int *keep,
+                              double *cost)
 {
     (void)source;
     *keep = arc->edge != *(const size_t *)ctx;
@@ -51,8 +52,7 @@ static cat89_status transform(void *ctx, size_t source,
 static void test_csr(void)
 {
     const cat89_graph_edge_spec spec[] = {
-        {2, 0, 3.0}, {0, 1, 8.0}, {0, 1, 2.0}, {1, 1, 0.0}
-    };
+        {2, 0, 3.0}, {0, 1, 8.0}, {0, 1, 2.0}, {1, 1, 0.0}};
     cat89_graph *g, *reverse;
     cat89_graph_view view, rv, fv;
     cat89_graph_transform filter;
@@ -123,11 +123,9 @@ static void test_span(void)
     assert(cat89_finset_obj(c, 4, &e) == CAT89_OK);
     assert(cat89_finset_mor(c, e, v, source, 4, &s) == CAT89_OK);
     assert(cat89_finset_mor(c, e, v, target, 4, &t) == CAT89_OK);
-    assert(cat89_graph_from_span(c, s, t, cost, 3, NULL, &g) ==
-           CAT89_INVALID);
+    assert(cat89_graph_from_span(c, s, t, cost, 3, NULL, &g) == CAT89_INVALID);
     assert(g == NULL);
-    assert(cat89_graph_from_span(c, s, t, cost, 4, NULL, &g) ==
-           CAT89_OK);
+    assert(cat89_graph_from_span(c, s, t, cost, 4, NULL, &g) == CAT89_OK);
     cat89_mor_release(c, s);
     cat89_mor_release(c, t);
     cat89_eq_release(eq);
@@ -155,14 +153,13 @@ static void test_acset(void)
     cat89_graph_view view;
     arcs a;
 
-    assert(cat89_presentation_new(2, 2, incidence, 0, NULL, NULL,
-                                 &schema) == CAT89_OK);
-    assert(cat89_acset_category_new(schema, NULL, NULL, 2, NULL,
-                                   &c, &eq) == CAT89_OK);
-    assert(cat89_acset_obj(c, sizes, 2, columns, 8, &instance) ==
+    assert(cat89_presentation_new(2, 2, incidence, 0, NULL, NULL, &schema) ==
            CAT89_OK);
-    assert(cat89_graph_from_acset(c, instance, 0, 1, costs, 4, NULL,
-                                 &g) == CAT89_OK);
+    assert(cat89_acset_category_new(schema, NULL, NULL, 2, NULL, &c, &eq) ==
+           CAT89_OK);
+    assert(cat89_acset_obj(c, sizes, 2, columns, 8, &instance) == CAT89_OK);
+    assert(cat89_graph_from_acset(c, instance, 0, 1, costs, 4, NULL, &g) ==
+           CAT89_OK);
     cat89_eq_release(eq);
     cat89_category_release(c);
     cat89_presentation_release(schema);
@@ -262,8 +259,10 @@ static void test_allocation(void)
 
 /* A deliberately independent provider to exercise the portable contract. */
 static cat89_status fake_search(void *ctx, const cat89_graph_view *view,
-    const cat89_graph_query *q, const cat89_graph_options *options,
-    const cat89_allocator *allocator, cat89_graph_result **out)
+                                const cat89_graph_query *q,
+                                const cat89_graph_options *options,
+                                const cat89_allocator *allocator,
+                                cat89_graph_result **out)
 {
     cat89_graph_result *r;
     cat89_status status;
@@ -296,8 +295,7 @@ typedef struct path_context
     const cat89_presentation_edge *edges;
 } path_context;
 
-static cat89_status object_at(void *ctx, size_t index,
-                              const cat89_obj **out)
+static cat89_status object_at(void *ctx, size_t index, const cat89_obj **out)
 {
     path_context *p = ctx;
     return cat89_presentation_obj(p->category, index, out);
@@ -342,29 +340,29 @@ static void test_query_contract(void)
     q.goal = goal_at;
     q.ctx = &goal;
     bad = 1;
-    assert(cat89_graph_search(&view, &q, NULL, fake_search, &bad, NULL,
-                             &r) == CAT89_CALLBACK);
+    assert(cat89_graph_search(&view, &q, NULL, fake_search, &bad, NULL, &r) ==
+           CAT89_CALLBACK);
     assert(r == NULL);
     bad = 2;
-    assert(cat89_graph_search(&view, &q, NULL, fake_search, &bad, NULL,
-                             &r) == CAT89_OK);
+    assert(cat89_graph_search(&view, &q, NULL, fake_search, &bad, NULL, &r) ==
+           CAT89_OK);
     assert(cat89_graph_path_validate(&view, &q, r, &valid) == CAT89_OK);
     assert(!valid);
     cat89_graph_result_release(r);
     bad = 0;
-    assert(cat89_graph_search(&view, &q, NULL, fake_search, &bad, NULL,
-                             &r) == CAT89_OK);
+    assert(cat89_graph_search(&view, &q, NULL, fake_search, &bad, NULL, &r) ==
+           CAT89_OK);
     assert(cat89_graph_path_validate(&view, &q, r, &valid) == CAT89_OK);
     assert(valid);
 
-    assert(cat89_presentation_new(3, 2, edges, 0, NULL, NULL,
-                                 &presentation) == CAT89_OK);
-    assert(cat89_presentation_category_new(presentation, NULL,
-                                          &category) == CAT89_OK);
+    assert(cat89_presentation_new(3, 2, edges, 0, NULL, NULL, &presentation) ==
+           CAT89_OK);
+    assert(cat89_presentation_category_new(presentation, NULL, &category) ==
+           CAT89_OK);
     ctx.category = category;
     ctx.edges = edges;
-    assert(cat89_graph_path_morphism(category, r, object_at, morphism_at,
-                                    &ctx, &m) == CAT89_OK);
+    assert(cat89_graph_path_morphism(category, r, object_at, morphism_at, &ctx,
+                                     &m) == CAT89_OK);
     assert(cat89_presentation_mor_path(category, m, &path) == CAT89_OK);
     assert(path.source == 0 && path.length == 2);
     assert(path.edges[0] == 0 && path.edges[1] == 1);
@@ -377,21 +375,23 @@ static void test_query_contract(void)
 
 #ifdef CAT89_TEST_BOOST
 static cat89_graph_result *search(const cat89_graph_view *view,
-    cat89_graph_query *query, const cat89_graph_options *options)
+                                  cat89_graph_query *query,
+                                  const cat89_graph_options *options)
 {
     cat89_graph_result *r;
     assert(cat89_graph_search(view, query, options, cat89_graph_boost_search,
-                             NULL, NULL, &r) == CAT89_OK);
+                              NULL, NULL, &r) == CAT89_OK);
     assert(r != NULL);
     return r;
 }
 
 static cat89_graph_analysis_result *analyze(const cat89_graph_view *view,
-    cat89_graph_analysis kind, const cat89_graph_options *options)
+                                            cat89_graph_analysis kind,
+                                            const cat89_graph_options *options)
 {
     cat89_graph_analysis_result *r;
     assert(cat89_graph_analyze(view, kind, options, cat89_graph_boost_analyze,
-                              NULL, NULL, &r) == CAT89_OK);
+                               NULL, NULL, &r) == CAT89_OK);
     assert(r != NULL);
     return r;
 }
@@ -504,11 +504,10 @@ static void test_all_small_graphs(void)
             for (j = 0; j < 3; ++j)
             {
                 assert((scc->values[i] == scc->values[j]) ==
-                    (hops[i][j] != DBL_MAX && hops[j][i] != DBL_MAX));
+                       (hops[i][j] != DBL_MAX && hops[j][i] != DBL_MAX));
                 assert((components->values[i] == components->values[j]) ==
-                    (weak[i][j] != DBL_MAX));
-                if (i != j && hops[i][j] != DBL_MAX &&
-                    hops[j][i] != DBL_MAX)
+                       (weak[i][j] != DBL_MAX));
+                if (i != j && hops[i][j] != DBL_MAX && hops[j][i] != DBL_MAX)
                     cyclic = 1;
             }
         assert(order->cyclic == cyclic);
@@ -536,8 +535,7 @@ static void test_all_small_graphs(void)
             q.algorithm = CAT89_GRAPH_DFS;
             r = search(&view, &q, NULL);
             for (j = 0; j < 3; ++j)
-                assert((distance(r, j) != DBL_MAX) ==
-                       (hops[i][j] != DBL_MAX));
+                assert((distance(r, j) != DBL_MAX) == (hops[i][j] != DBL_MAX));
             cat89_graph_result_release(r);
 
             q.algorithm = CAT89_GRAPH_ASTAR;
@@ -552,8 +550,9 @@ static void test_all_small_graphs(void)
                 {
                     assert(r->outcome == CAT89_GRAPH_OPTIMAL);
                     assert(r->cost == weighted[i][k]);
-                    assert(cat89_graph_path_validate(&view, &q, r, &valid)
-                           == CAT89_OK && valid);
+                    assert(cat89_graph_path_validate(&view, &q, r, &valid) ==
+                               CAT89_OK &&
+                           valid);
                 }
                 cat89_graph_result_release(r);
             }
@@ -562,8 +561,8 @@ static void test_all_small_graphs(void)
         r = search(&view, &q, NULL);
         for (i = 0; i < 3; ++i)
         {
-            expected = weighted[0][i] < weighted[2][i] ?
-                       weighted[0][i] : weighted[2][i];
+            expected = weighted[0][i] < weighted[2][i] ? weighted[0][i]
+                                                       : weighted[2][i];
             assert(distance(r, i) == expected);
         }
         cat89_graph_result_release(r);
@@ -596,9 +595,7 @@ static cat89_status heuristic_goal(void *ctx, size_t vertex, int *out)
 static void test_reopening_parallel(void)
 {
     const cat89_graph_edge_spec spec[] = {
-        {0, 1, 5.0}, {0, 2, 1.0}, {2, 1, 9.0}, {2, 1, 1.0},
-        {1, 3, 5.0}
-    };
+        {0, 1, 5.0}, {0, 2, 1.0}, {2, 1, 9.0}, {2, 1, 1.0}, {1, 3, 5.0}};
     cat89_graph *g;
     cat89_graph_view view;
     cat89_graph_query q;
@@ -644,8 +641,8 @@ static void test_reopening_parallel(void)
     cat89_graph_result_release(r);
     q.heuristic_admissible = 1;
     h.h[3] = 1.0;
-    assert(cat89_graph_search(&view, &q, NULL, cat89_graph_boost_search,
-                             NULL, NULL, &r) == CAT89_DOMAIN);
+    assert(cat89_graph_search(&view, &q, NULL, cat89_graph_boost_search, NULL,
+                              NULL, &r) == CAT89_DOMAIN);
     assert(r == NULL);
     cat89_graph_release(g);
 }
@@ -738,34 +735,33 @@ static void test_implicit_limits(void)
     cat89_graph_result_release(r);
     opts.cancelled = NULL;
     opts.max_memory = 1024;
-    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search,
-                             NULL, NULL, &r) == CAT89_NOT_SUPPORTED);
+    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search, NULL,
+                              NULL, &r) == CAT89_NOT_SUPPORTED);
     assert(r == NULL);
     opts.max_memory = 0;
     assert(cat89_graph_analyze(&view, CAT89_GRAPH_SCC, &opts,
-                              cat89_graph_boost_analyze, NULL, NULL,
-                              &a) == CAT89_NOT_SUPPORTED);
+                               cat89_graph_boost_analyze, NULL, NULL,
+                               &a) == CAT89_NOT_SUPPORTED);
     assert(a == NULL);
     c.failure = CAT89_NOMEM;
-    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search,
-                             NULL, NULL, &r) == CAT89_NOMEM);
+    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search, NULL,
+                              NULL, &r) == CAT89_NOMEM);
     assert(r == NULL);
     c.failure = CAT89_OK;
     c.weight = -1.0;
-    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search,
-                             NULL, NULL, &r) == CAT89_DOMAIN);
+    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search, NULL,
+                              NULL, &r) == CAT89_DOMAIN);
     assert(r == NULL);
     c.weight = DBL_MAX;
-    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search,
-                             NULL, NULL, &r) == CAT89_DOMAIN);
+    assert(cat89_graph_search(&view, &q, &opts, cat89_graph_boost_search, NULL,
+                              NULL, &r) == CAT89_DOMAIN);
     assert(r == NULL);
 }
 
 static void test_multisource_and_empty(void)
 {
     const cat89_graph_edge_spec spec[] = {
-        {0, 2, 10.0}, {1, 2, 1.0}, {2, 3, 1.0}
-    };
+        {0, 2, 10.0}, {1, 2, 1.0}, {2, 3, 1.0}};
     const size_t roots[] = {0, 1, 1};
     size_t goal;
     cat89_graph *g;

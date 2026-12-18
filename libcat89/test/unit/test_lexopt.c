@@ -14,7 +14,8 @@ struct oracle
 };
 
 static cat89_status enumerate(void *ctx, const cat89_opt_problem *p,
-    const cat89_opt_options *options, double *out, cat89_opt_result *result)
+                              const cat89_opt_options *options, double *out,
+                              cat89_opt_result *result)
 {
     struct oracle *o = ctx;
     int i;
@@ -44,8 +45,8 @@ static cat89_status enumerate(void *ctx, const cat89_opt_problem *p,
         {
             x[0] = (double)i;
             x[1] = (double)j;
-            if (cat89_opt_validate(p, x, 2, options->tolerance,
-                &valid, &score) != CAT89_OK)
+            if (cat89_opt_validate(p, x, 2, options->tolerance, &valid,
+                                   &score) != CAT89_OK)
             {
                 return CAT89_CALLBACK;
             }
@@ -89,10 +90,8 @@ static void stage_family(cat89_opt_solver solver, void *ctx)
     size_t c0 = 0;
     size_t c1 = 1;
     double one = 1.0;
-    cat89_lexopt_stage stage[2] = {
-        {CAT89_OPT_MAXIMIZE, 1, NULL, NULL, 0.0},
-        {CAT89_OPT_MAXIMIZE, 1, NULL, NULL, 0.0}
-    };
+    cat89_lexopt_stage stage[2] = {{CAT89_OPT_MAXIMIZE, 1, NULL, NULL, 0.0},
+                                   {CAT89_OPT_MAXIMIZE, 1, NULL, NULL, 0.0}};
     double x[2];
     double optima[2];
     size_t completed;
@@ -114,8 +113,8 @@ static void stage_family(cat89_opt_solver solver, void *ctx)
     for (allowance = 0; allowance <= 3; ++allowance)
     {
         stage[0].degradation = (double)allowance;
-        status = cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL,
-            x, 2, optima, 2, &completed, &result);
+        status = cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL, x, 2,
+                                    optima, 2, &completed, &result);
         T_STATUS(status, CAT89_OK);
         if (status != CAT89_OK)
         {
@@ -130,17 +129,17 @@ static void stage_family(cat89_opt_solver solver, void *ctx)
             return;
         }
         T_ASSERT(optima[0] > 2.999999 && optima[0] < 3.000001);
-        T_ASSERT(optima[1] > (double)allowance-1e-6 &&
-            optima[1] < (double)allowance+1e-6);
-        T_ASSERT(x[0] > 3.0-(double)allowance-1e-6 &&
-            x[0] < 3.0-(double)allowance+1e-6);
-        T_ASSERT(x[1] > (double)allowance-1e-6 &&
-            x[1] < (double)allowance+1e-6);
+        T_ASSERT(optima[1] > (double)allowance - 1e-6 &&
+                 optima[1] < (double)allowance + 1e-6);
+        T_ASSERT(x[0] > 3.0 - (double)allowance - 1e-6 &&
+                 x[0] < 3.0 - (double)allowance + 1e-6);
+        T_ASSERT(x[1] > (double)allowance - 1e-6 &&
+                 x[1] < (double)allowance + 1e-6);
     }
     stage[0].sense = CAT89_OPT_MINIMIZE;
     stage[0].degradation = 0.0;
-    status = cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL,
-        x, 2, optima, 2, &completed, &result);
+    status = cat89_lexopt_solve(p, 2, stage, solver, ctx, NULL, NULL, x, 2,
+                                optima, 2, &completed, &result);
     T_STATUS(status, CAT89_OK);
     if (status != CAT89_OK)
     {
@@ -177,10 +176,8 @@ static void incomplete(void)
     struct oracle o = {0, 2};
     const size_t col = 0;
     const double one = 1.0;
-    cat89_lexopt_stage stage[2] = {
-        {CAT89_OPT_MAXIMIZE, 1, NULL, NULL, 0.0},
-        {CAT89_OPT_MINIMIZE, 1, NULL, NULL, 0.0}
-    };
+    cat89_lexopt_stage stage[2] = {{CAT89_OPT_MAXIMIZE, 1, NULL, NULL, 0.0},
+                                   {CAT89_OPT_MINIMIZE, 1, NULL, NULL, 0.0}};
     double x[2] = {777.0, 888.0};
     double optima[2] = {111.0, 222.0};
     size_t completed;
@@ -195,19 +192,22 @@ static void incomplete(void)
     {
         return;
     }
-    T_STATUS(cat89_lexopt_solve(p, 2, stage, enumerate, &o, NULL, NULL,
-        x, 2, optima, 2, &completed, &result), CAT89_OK);
+    T_STATUS(cat89_lexopt_solve(p, 2, stage, enumerate, &o, NULL, NULL, x, 2,
+                                optima, 2, &completed, &result),
+             CAT89_OK);
     T_EQ_UL(completed, 1);
     T_ASSERT(result == CAT89_OPT_UNKNOWN);
     T_ASSERT(x[0] == 777.0 && x[1] == 888.0);
     T_ASSERT(optima[0] == 111.0 && optima[1] == 222.0);
     o.calls = 0;
-    T_STATUS(cat89_lexopt_solve(p, 2, stage, enumerate, &o, &gap, NULL,
-        x, 2, optima, 2, &completed, &result), CAT89_INVALID);
+    T_STATUS(cat89_lexopt_solve(p, 2, stage, enumerate, &o, &gap, NULL, x, 2,
+                                optima, 2, &completed, &result),
+             CAT89_INVALID);
     T_EQ_UL(o.calls, 0);
     stage[1].degradation = -1.0;
-    T_STATUS(cat89_lexopt_solve(p, 2, stage, enumerate, &o, NULL, NULL,
-        x, 2, optima, 2, &completed, &result), CAT89_INVALID);
+    T_STATUS(cat89_lexopt_solve(p, 2, stage, enumerate, &o, NULL, NULL, x, 2,
+                                optima, 2, &completed, &result),
+             CAT89_INVALID);
     T_EQ_UL(o.calls, 0);
     cat89_opt_release(p);
 }

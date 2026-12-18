@@ -9,12 +9,10 @@ int cat89_test_failures = 0;
 static void test_network(void)
 {
     const double balance[3] = {-2.0, 0.0, 2.0};
-    const cat89_networkopt_arc arc[4] = {
-        {0, 1, {{1, 1, 0.0, 3.0}, 1.0, 0}},
-        {1, 2, {{1, 1, 0.0, 3.0}, 2.0, 0}},
-        {0, 2, {{1, 1, 0.0, 3.0}, 4.0, 0}},
-        {1, 1, {{1, 1, 0.0, 3.0}, 0.0, 0}}
-    };
+    const cat89_networkopt_arc arc[4] = {{0, 1, {{1, 1, 0.0, 3.0}, 1.0, 0}},
+                                         {1, 2, {{1, 1, 0.0, 3.0}, 2.0, 0}},
+                                         {0, 2, {{1, 1, 0.0, 3.0}, 4.0, 0}},
+                                         {1, 1, {{1, 1, 0.0, 3.0}, 0.0, 0}}};
     cat89_opt_problem *p = NULL;
     double x[4] = {2.0, 2.0, 0.0, 1.0};
     double value;
@@ -48,9 +46,11 @@ static void test_network(void)
     T_STATUS(cat89_opt_validate(p, x, 4, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(!valid);
 #ifdef CAT89_TEST_HIGHS
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        x, 4, &result, &value), CAT89_OK);
-    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 5.999999 && value < 6.000001);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, x, 4,
+                             &result, &value),
+             CAT89_OK);
+    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 5.999999 &&
+             value < 6.000001);
 #endif
     cat89_opt_release(p);
 }
@@ -58,8 +58,7 @@ static void test_network(void)
 static void test_assignment(void)
 {
     const cat89_networkopt_choice choice[4] = {
-        {0, 0, 3.0}, {0, 1, 1.0}, {1, 0, 2.0}, {1, 1, 5.0}
-    };
+        {0, 0, 3.0}, {0, 1, 1.0}, {1, 0, 2.0}, {1, 1, 5.0}};
     cat89_opt_problem *p = NULL;
     double x[7] = {0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0};
     double value;
@@ -77,14 +76,16 @@ static void test_assignment(void)
     T_STATUS(cat89_opt_validate(p, x, 7, 0.0, &valid, &value), CAT89_OK);
     T_ASSERT(!valid);
 #ifdef CAT89_TEST_HIGHS
-    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL,
-        x, 7, &result, &value), CAT89_OK);
-    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 2.999999 && value < 3.000001);
+    T_STATUS(cat89_opt_solve(p, cat89_solver_highs_run, NULL, NULL, x, 7,
+                             &result, &value),
+             CAT89_OK);
+    T_ASSERT(result == CAT89_OPT_OPTIMAL && value > 2.999999 &&
+             value < 3.000001);
 #endif
     cat89_opt_release(p);
     p = NULL;
     T_STATUS(cat89_networkopt_assignment(1, 1, 4, choice, NULL, &p),
-        CAT89_INVALID);
+             CAT89_INVALID);
     T_ASSERT(p == NULL);
 }
 

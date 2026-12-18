@@ -1,8 +1,8 @@
 #include <cat89/extension.h>
+#include <cat89/finrel.h>
+#include <cat89/finset.h>
 #include <limits.h>
 #include <string.h>
-#include <cat89/finset.h>
-#include <cat89/finrel.h>
 
 static const char rel_token = 0;
 #include <stdlib.h>
@@ -63,16 +63,14 @@ static int same(void *ctx, const cat89_obj *a, const cat89_obj *b)
     return cat89_obj_same(s->base, a, b);
 }
 
-static cat89_status dom(void *ctx, const cat89_mor *mor,
-                        const cat89_obj **out)
+static cat89_status dom(void *ctx, const cat89_mor *mor, const cat89_obj **out)
 {
     (void)ctx;
     *out = read_mor(mor)->dom;
     return CAT89_OK;
 }
 
-static cat89_status cod(void *ctx, const cat89_mor *mor,
-                        const cat89_obj **out)
+static cat89_status cod(void *ctx, const cat89_mor *mor, const cat89_obj **out)
 {
     (void)ctx;
     *out = read_mor(mor)->cod;
@@ -80,7 +78,7 @@ static cat89_status cod(void *ctx, const cat89_mor *mor,
 }
 
 static struct rel_mor *mor_new(struct rel_ctx *s, const cat89_obj *a,
-                                const cat89_obj *b)
+                               const cat89_obj *b)
 {
     struct rel_mor *m;
 
@@ -140,7 +138,7 @@ static cat89_status normalize(struct rel_mor *m)
 }
 
 static cat89_status finish(struct rel_ctx *s, struct rel_mor *m,
-                            cat89_status st, cat89_mor **out)
+                           cat89_status st, cat89_mor **out)
 {
     if (st == CAT89_OK)
     {
@@ -157,8 +155,7 @@ static cat89_status finish(struct rel_ctx *s, struct rel_mor *m,
     return CAT89_OK;
 }
 
-static cat89_status identity(void *ctx, const cat89_obj *obj,
-                             cat89_mor **out)
+static cat89_status identity(void *ctx, const cat89_obj *obj, cat89_mor **out)
 {
     struct rel_ctx *s = ctx;
     struct rel_mor *m;
@@ -209,8 +206,7 @@ static size_t lower(const struct entry *entries, size_t n,
 }
 
 static cat89_status multiply_row(struct rel_ctx *s, struct rel_mor *m,
-                                 const struct entry *f,
-                                 const struct rel_mor *g)
+                                 const struct entry *f, const struct rel_mor *g)
 {
     const struct entry *entries = g->entries.data;
     struct entry key;
@@ -235,8 +231,8 @@ static cat89_status multiply_row(struct rel_ctx *s, struct rel_mor *m,
     return CAT89_OK;
 }
 
-static cat89_status compose(void *ctx, const cat89_mor *g,
-                            const cat89_mor *f, cat89_mor **out)
+static cat89_status compose(void *ctx, const cat89_mor *g, const cat89_mor *f,
+                            cat89_mor **out)
 {
     struct rel_ctx *s = ctx;
     const struct rel_mor *fm = read_mor(f);
@@ -302,19 +298,19 @@ static void destroy(void *ctx)
     cat89_extension_free(&s->allocator, s);
 }
 
-static const cat89_category_ops ops = {
-    dom, cod, identity, compose, same, retain, release, owns_obj, owns_mor,
-    destroy};
+static const cat89_category_ops ops = {dom,      cod,    identity, compose,
+                                       same,     retain, release,  owns_obj,
+                                       owns_mor, destroy};
 
-static cat89_status obj_equal(void *ctx, const cat89_obj *a,
-                              const cat89_obj *b, int *out)
+static cat89_status obj_equal(void *ctx, const cat89_obj *a, const cat89_obj *b,
+                              int *out)
 {
     *out = same(ctx, a, b);
     return CAT89_OK;
 }
 
-static cat89_status mor_equal(void *ctx, const cat89_mor *f,
-                              const cat89_mor *g, int *out)
+static cat89_status mor_equal(void *ctx, const cat89_mor *f, const cat89_mor *g,
+                              int *out)
 {
     const struct rel_mor *a = read_mor(f);
     const struct rel_mor *b = read_mor(g);
@@ -351,9 +347,8 @@ static struct rel_ctx *context(const cat89_category *category)
 }
 
 cat89_status cat89_finrel_category_new(cat89_category *base,
-                                    const cat89_allocator *allocator,
-                                    cat89_category **out,
-                                    cat89_eq **out_eq)
+                                       const cat89_allocator *allocator,
+                                       cat89_category **out, cat89_eq **out_eq)
 {
     struct rel_ctx *s;
     cat89_category *category;
@@ -390,8 +385,8 @@ cat89_status cat89_finrel_category_new(cat89_category *base,
     s->allocator = *allocator;
     s->base = base;
     s->live = NULL;
-    st = cat89_extension_category_new(&ops, s, &rel_token, allocator,
-                                      &category);
+    st =
+        cat89_extension_category_new(&ops, s, &rel_token, allocator, &category);
     if (st != CAT89_OK)
     {
         destroy(s);
@@ -443,8 +438,8 @@ static cat89_status span_endpoints(struct rel_ctx *s, const cat89_mor *l,
 }
 
 cat89_status cat89_finrel_from_span(cat89_category *category,
-                               const cat89_mor *l, const cat89_mor *r,
-                               cat89_mor **out)
+                                    const cat89_mor *l, const cat89_mor *r,
+                                    cat89_mor **out)
 {
     struct rel_ctx *s = context(category);
     struct rel_mor *m;
@@ -490,8 +485,8 @@ cat89_status cat89_finrel_from_span(cat89_category *category,
 }
 
 cat89_status cat89_finrel_contains(const cat89_category *category,
-                                    const cat89_mor *mor, size_t a,
-                                    size_t b, int *out)
+                                   const cat89_mor *mor, size_t a, size_t b,
+                                   int *out)
 {
     struct rel_ctx *s = context(category);
     const struct rel_mor *m;
@@ -533,8 +528,10 @@ cat89_status cat89_finrel_contains(const cat89_category *category,
 }
 
 cat89_status cat89_finrel_mor_new(cat89_category *category,
-    const cat89_obj *source, const cat89_obj *target,
-    const cat89_finrel_pair *pairs, size_t count, cat89_mor **out)
+                                  const cat89_obj *source,
+                                  const cat89_obj *target,
+                                  const cat89_finrel_pair *pairs, size_t count,
+                                  cat89_mor **out)
 {
     struct rel_ctx *s = context(category);
     struct rel_mor *m;
@@ -584,7 +581,7 @@ cat89_status cat89_finrel_mor_new(cat89_category *category,
 }
 
 cat89_status cat89_finrel_converse(cat89_category *category,
-    const cat89_mor *mor, cat89_mor **out)
+                                   const cat89_mor *mor, cat89_mor **out)
 {
     struct rel_ctx *s = context(category);
     const struct rel_mor *input;
@@ -619,8 +616,7 @@ cat89_status cat89_finrel_converse(cat89_category *category,
     return finish(s, m, st, out);
 }
 
-size_t cat89_finrel_count(const cat89_category *category,
-    const cat89_mor *mor)
+size_t cat89_finrel_count(const cat89_category *category, const cat89_mor *mor)
 {
     if (context(category) == NULL || !cat89_owns_mor(category, mor))
     {

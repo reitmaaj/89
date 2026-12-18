@@ -48,12 +48,14 @@ int main(void)
     T_STATUS(cat89_finset_obj(c.category, 2, &c.truth), CAT89_OK);
     T_STATUS(cat89_finset_mor(c.category, c.domain, c.truth, map, 4, &seed),
              CAT89_OK);
-    T_STATUS(cat89_fixpoint_iterate(c.category, eq, seed, step, &c, 3,
-                                   &result, &n), CAT89_NOT_FOUND);
+    T_STATUS(
+        cat89_fixpoint_iterate(c.category, eq, seed, step, &c, 3, &result, &n),
+        CAT89_NOT_FOUND);
     T_ASSERT(result == NULL);
     T_EQ_UL(n, 3);
-    T_STATUS(cat89_fixpoint_iterate(c.category, eq, seed, step, &c, 5,
-                                   &result, &n), CAT89_OK);
+    T_STATUS(
+        cat89_fixpoint_iterate(c.category, eq, seed, step, &c, 5, &result, &n),
+        CAT89_OK);
     T_EQ_UL(n, 5);
     T_STATUS(cat89_finset_apply(c.category, result, 3, &n), CAT89_OK);
     T_EQ_UL(n, 1);

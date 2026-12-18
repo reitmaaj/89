@@ -3,8 +3,8 @@
 
 #include <float.h>
 #include <limits.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* Conservative portable limit, also valid for 64-bit HighsInt builds. */
 static int fits(size_t n)
@@ -86,8 +86,8 @@ static cat89_status allocate_model(model *m, size_t nc, size_t nr, size_t nz)
 }
 
 /* Refuse finite bounds that the provider would interpret as infinite. */
-static int represent_bounds(cat89_opt_bounds b, double inf,
-    double *lo, double *hi)
+static int represent_bounds(cat89_opt_bounds b, double inf, double *lo,
+                            double *hi)
 {
     if ((b.has_lower && (b.lower <= -inf || b.lower >= inf)) ||
         (b.has_upper && (b.upper <= -inf || b.upper >= inf)))
@@ -99,8 +99,8 @@ static int represent_bounds(cat89_opt_bounds b, double inf,
     return 1;
 }
 
-static cat89_status fill_model(model *m, const cat89_opt_problem *p,
-    double inf, double small, double large, double infinite_cost)
+static cat89_status fill_model(model *m, const cat89_opt_problem *p, double inf,
+                               double small, double large, double infinite_cost)
 {
     cat89_opt_variable v;
     cat89_opt_row r;
@@ -116,8 +116,8 @@ static cat89_status fill_model(model *m, const cat89_opt_problem *p,
         {
             return CAT89_NOT_SUPPORTED;
         }
-        m->integer[i] = v.integral ? kHighsVarTypeInteger :
-                                    kHighsVarTypeContinuous;
+        m->integer[i] =
+            v.integral ? kHighsVarTypeInteger : kHighsVarTypeContinuous;
         m->mip |= v.integral;
         m->cost[i] = v.cost;
         if (cat89_opt_quadratic_at(p, i, &m->quadratic[i]) != CAT89_OK)
@@ -186,9 +186,12 @@ static cat89_status prepare(model *m, const cat89_opt_problem *p, void *h)
     {
         return s;
     }
-    if (Highs_getDoubleOptionValue(h, "infinite_bound", &inf) != kHighsStatusOk ||
-        Highs_getDoubleOptionValue(h, "small_matrix_value", &small) != kHighsStatusOk ||
-        Highs_getDoubleOptionValue(h, "large_matrix_value", &large) != kHighsStatusOk ||
+    if (Highs_getDoubleOptionValue(h, "infinite_bound", &inf) !=
+            kHighsStatusOk ||
+        Highs_getDoubleOptionValue(h, "small_matrix_value", &small) !=
+            kHighsStatusOk ||
+        Highs_getDoubleOptionValue(h, "large_matrix_value", &large) !=
+            kHighsStatusOk ||
         Highs_getDoubleOptionValue(h, "infinite_cost", &cost) != kHighsStatusOk)
     {
         return CAT89_CALLBACK;
@@ -203,15 +206,17 @@ static cat89_status configure(void *h, const cat89_opt_options *o, int mip)
         return CAT89_CALLBACK;
     }
     if (Highs_setDoubleOptionValue(h, "primal_feasibility_tolerance",
-            o->tolerance) != kHighsStatusOk ||
+                                   o->tolerance) != kHighsStatusOk ||
         (mip && Highs_setDoubleOptionValue(h, "mip_feasibility_tolerance",
-            o->tolerance) != kHighsStatusOk) ||
-        (mip && Highs_setDoubleOptionValue(h, "mip_rel_gap",
-            o->relative_gap) != kHighsStatusOk) ||
-        (mip && Highs_setDoubleOptionValue(h, "mip_abs_gap",
-            0.0) != kHighsStatusOk) ||
-        (Highs_setDoubleOptionValue(h, "time_limit", o->time_limit_ms ?
-            (double)o->time_limit_ms / 1000.0 : Highs_getInfinity(h)) != kHighsStatusOk))
+                                           o->tolerance) != kHighsStatusOk) ||
+        (mip && Highs_setDoubleOptionValue(h, "mip_rel_gap", o->relative_gap) !=
+                    kHighsStatusOk) ||
+        (mip &&
+         Highs_setDoubleOptionValue(h, "mip_abs_gap", 0.0) != kHighsStatusOk) ||
+        (Highs_setDoubleOptionValue(
+             h, "time_limit",
+             o->time_limit_ms ? (double)o->time_limit_ms / 1000.0
+                              : Highs_getInfinity(h)) != kHighsStatusOk))
     {
         return CAT89_NOT_SUPPORTED;
     }
@@ -250,16 +255,15 @@ static cat89_status submit_hessian(void *h, const model *m)
         }
     }
     start[m->cols] = k;
-    rc = Highs_passHessian(h, m->cols, m->qnz,
-        kHighsHessianFormatTriangular, start, index, value);
+    rc = Highs_passHessian(h, m->cols, m->qnz, kHighsHessianFormatTriangular,
+                           start, index, value);
     free(start);
     free(index);
     free(value);
     return rc == kHighsStatusOk ? CAT89_OK : CAT89_CALLBACK;
 }
 
-static cat89_status submit(void *h, const model *m,
-    const cat89_opt_problem *p)
+static cat89_status submit(void *h, const model *m, const cat89_opt_problem *p)
 {
     cat89_opt_sense sense;
     double offset;
@@ -270,19 +274,20 @@ static cat89_status submit(void *h, const model *m,
     {
         return s;
     }
-    hs = sense == CAT89_OPT_MINIMIZE ? kHighsObjSenseMinimize :
-                                      kHighsObjSenseMaximize;
+    hs = sense == CAT89_OPT_MINIMIZE ? kHighsObjSenseMinimize
+                                     : kHighsObjSenseMaximize;
     if (m->mip)
     {
-        rc = Highs_passMip(h, m->cols, m->rows, m->nz,
-            kHighsMatrixFormatRowwise, hs, offset, m->cost, m->cl, m->cu,
-            m->rl, m->ru, m->start, m->index, m->value, m->integer);
+        rc =
+            Highs_passMip(h, m->cols, m->rows, m->nz, kHighsMatrixFormatRowwise,
+                          hs, offset, m->cost, m->cl, m->cu, m->rl, m->ru,
+                          m->start, m->index, m->value, m->integer);
     }
     else
     {
-        rc = Highs_passLp(h, m->cols, m->rows, m->nz,
-            kHighsMatrixFormatRowwise, hs, offset, m->cost, m->cl, m->cu,
-            m->rl, m->ru, m->start, m->index, m->value);
+        rc = Highs_passLp(h, m->cols, m->rows, m->nz, kHighsMatrixFormatRowwise,
+                          hs, offset, m->cost, m->cl, m->cu, m->rl, m->ru,
+                          m->start, m->index, m->value);
     }
     return rc == kHighsStatusOk ? submit_hessian(h, m) : CAT89_CALLBACK;
 }
@@ -311,15 +316,16 @@ static cat89_status extract(void *h, double *x, cat89_opt_result *result)
     {
         *result = CAT89_OPT_INFEASIBLE_OR_UNBOUNDED;
     }
-    else if (Highs_getIntInfoValue(h, "primal_solution_status", &primal)
-        == kHighsStatusOk && primal == kHighsSolutionStatusFeasible)
+    else if (Highs_getIntInfoValue(h, "primal_solution_status", &primal) ==
+                 kHighsStatusOk &&
+             primal == kHighsSolutionStatusFeasible)
     {
         if (Highs_getSolution(h, x, NULL, NULL, NULL) != kHighsStatusOk)
         {
             return CAT89_CALLBACK;
         }
-        *result = status == kHighsModelStatusOptimal ?
-            CAT89_OPT_OPTIMAL : CAT89_OPT_FEASIBLE;
+        *result = status == kHighsModelStatusOptimal ? CAT89_OPT_OPTIMAL
+                                                     : CAT89_OPT_FEASIBLE;
     }
     else if (status == kHighsModelStatusOptimal)
     {
@@ -355,7 +361,7 @@ static int finite_array(const double *x, size_t n)
 }
 
 static cat89_status diagnostics(void *h, const model *m, request *r,
-    cat89_opt_result result)
+                                cat89_opt_result result)
 {
     HighsInt dual;
     double bound;
@@ -368,13 +374,14 @@ static cat89_status diagnostics(void *h, const model *m, request *r,
     if (m->mip && (result == CAT89_OPT_FEASIBLE || result == CAT89_OPT_OPTIMAL))
     {
         if (Highs_getDoubleInfoValue(h, "mip_dual_bound", &bound) ==
-            kHighsStatusOk && finite_number(bound))
+                kHighsStatusOk &&
+            finite_number(bound))
         {
             r->info.has_bound = 1;
             r->info.bound = bound;
         }
-        if (Highs_getDoubleInfoValue(h, "mip_gap", &gap) ==
-            kHighsStatusOk && finite_number(gap) && gap >= 0.0)
+        if (Highs_getDoubleInfoValue(h, "mip_gap", &gap) == kHighsStatusOk &&
+            finite_number(gap) && gap >= 0.0)
         {
             r->info.has_gap = 1;
             r->info.relative_gap = gap;
@@ -382,11 +389,12 @@ static cat89_status diagnostics(void *h, const model *m, request *r,
     }
     if (!m->mip && result == CAT89_OPT_OPTIMAL &&
         Highs_getIntInfoValue(h, "dual_solution_status", &dual) ==
-        kHighsStatusOk && dual == kHighsSolutionStatusFeasible)
+            kHighsStatusOk &&
+        dual == kHighsSolutionStatusFeasible)
     {
         if ((r->column_dual || r->row_dual) &&
             (Highs_getSolution(h, NULL, r->column_dual, NULL, r->row_dual) !=
-             kHighsStatusOk ||
+                 kHighsStatusOk ||
              !finite_array(r->column_dual, (size_t)m->cols) ||
              !finite_array(r->row_dual, (size_t)m->rows)))
         {
@@ -397,9 +405,9 @@ static cat89_status diagnostics(void *h, const model *m, request *r,
     return CAT89_OK;
 }
 
-static cat89_status run(void *ctx,
-    const cat89_opt_problem *p, const cat89_opt_options *o,
-    double *x, cat89_opt_result *result)
+static cat89_status run(void *ctx, const cat89_opt_problem *p,
+                        const cat89_opt_options *o, double *x,
+                        cat89_opt_result *result)
 {
     request *r = ctx;
     model m = {0};
@@ -465,9 +473,9 @@ static cat89_status run(void *ctx,
     return s;
 }
 
-cat89_status cat89_solver_highs_run(void *ctx,
-    const cat89_opt_problem *p, const cat89_opt_options *o,
-    double *x, cat89_opt_result *result)
+cat89_status cat89_solver_highs_run(void *ctx, const cat89_opt_problem *p,
+                                    const cat89_opt_options *o, double *x,
+                                    cat89_opt_result *result)
 {
     if (ctx)
     {
@@ -485,11 +493,12 @@ static int matching_buffer(const void *p, size_t n, size_t expected)
     return p ? n == expected : n == 0;
 }
 
-cat89_status cat89_solver_highs_solve(const cat89_opt_problem *p,
-    const cat89_opt_options *options, const double *start, size_t start_count,
-    double *x, size_t count, cat89_opt_result *result, double *objective,
-    double *column_dual, size_t column_count, double *row_dual,
-    size_t row_count, cat89_solver_highs_info *info)
+cat89_status cat89_solver_highs_solve(
+    const cat89_opt_problem *p, const cat89_opt_options *options,
+    const double *start, size_t start_count, double *x, size_t count,
+    cat89_opt_result *result, double *objective, double *column_dual,
+    size_t column_count, double *row_dual, size_t row_count,
+    cat89_solver_highs_info *info)
 {
     const cat89_solver_highs_info empty = {0};
     request r = {0};
@@ -507,7 +516,8 @@ cat89_status cat89_solver_highs_solve(const cat89_opt_problem *p,
     *info = empty;
     if (!p || !result || !objective ||
         !matching_buffer(start, start_count, cat89_opt_variable_count(p)) ||
-        !matching_buffer(column_dual, column_count, cat89_opt_variable_count(p)) ||
+        !matching_buffer(column_dual, column_count,
+                         cat89_opt_variable_count(p)) ||
         !matching_buffer(row_dual, row_count, cat89_opt_row_count(p)))
     {
         return CAT89_INVALID;
@@ -515,7 +525,8 @@ cat89_status cat89_solver_highs_solve(const cat89_opt_problem *p,
     if (start)
     {
         s = cat89_opt_validate(p, start, start_count,
-            options ? options->tolerance : 1e-6, &valid, &value);
+                               options ? options->tolerance : 1e-6, &valid,
+                               &value);
         if (s != CAT89_OK)
         {
             return s;
@@ -622,7 +633,8 @@ static int same_structure(const model *a, const model *b)
     }
     for (i = 0; i < a->cols; ++i)
     {
-        if (a->integer[i] != b->integer[i] || a->quadratic[i] != b->quadratic[i])
+        if (a->integer[i] != b->integer[i] ||
+            a->quadratic[i] != b->quadratic[i])
         {
             return 0;
         }
@@ -631,7 +643,8 @@ static int same_structure(const model *a, const model *b)
 }
 
 static cat89_status update_parameters(void *h, const model *old,
-    const model *next, double old_offset, double next_offset)
+                                      const model *next, double old_offset,
+                                      double next_offset)
 {
     HighsInt i;
     for (i = 0; i < old->cols; ++i)
@@ -642,7 +655,8 @@ static cat89_status update_parameters(void *h, const model *old,
             return CAT89_CALLBACK;
         }
         if ((old->cl[i] != next->cl[i] || old->cu[i] != next->cu[i]) &&
-            Highs_changeColBounds(h, i, next->cl[i], next->cu[i]) != kHighsStatusOk)
+            Highs_changeColBounds(h, i, next->cl[i], next->cu[i]) !=
+                kHighsStatusOk)
         {
             return CAT89_CALLBACK;
         }
@@ -650,7 +664,8 @@ static cat89_status update_parameters(void *h, const model *old,
     for (i = 0; i < old->rows; ++i)
     {
         if ((old->rl[i] != next->rl[i] || old->ru[i] != next->ru[i]) &&
-            Highs_changeRowBounds(h, i, next->rl[i], next->ru[i]) != kHighsStatusOk)
+            Highs_changeRowBounds(h, i, next->rl[i], next->ru[i]) !=
+                kHighsStatusOk)
         {
             return CAT89_CALLBACK;
         }
@@ -664,7 +679,8 @@ static cat89_status update_parameters(void *h, const model *old,
 }
 
 static cat89_status session_load(cat89_solver_highs_session *s,
-    const cat89_opt_problem *p, const cat89_opt_options *o, model *next)
+                                 const cat89_opt_problem *p,
+                                 const cat89_opt_options *o, model *next)
 {
     cat89_status st;
     cat89_opt_sense sense;
@@ -694,8 +710,9 @@ static cat89_status session_load(cat89_solver_highs_session *s,
     }
     if (st == CAT89_OK)
     {
-        st = fresh ? submit(s->highs, next, p) :
-            update_parameters(s->highs, &s->loaded, next, s->offset, offset);
+        st = fresh ? submit(s->highs, next, p)
+                   : update_parameters(s->highs, &s->loaded, next, s->offset,
+                                       offset);
     }
     if (st != CAT89_OK)
     {
@@ -708,8 +725,9 @@ static cat89_status session_load(cat89_solver_highs_session *s,
 }
 
 cat89_status cat89_solver_highs_session_run(void *ctx,
-    const cat89_opt_problem *p, const cat89_opt_options *o,
-    double *x, cat89_opt_result *result)
+                                            const cat89_opt_problem *p,
+                                            const cat89_opt_options *o,
+                                            double *x, cat89_opt_result *result)
 {
     cat89_solver_highs_session *s = ctx;
     const model empty = {0};

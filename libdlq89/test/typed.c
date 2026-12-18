@@ -25,12 +25,10 @@ typedef struct fact
     const char *text;
 } fact;
 
-static const fact facts[] = {
-    {1UL, DLQ89_VALUE_INTEGER, "42"},
-    {1UL, DLQ89_VALUE_STRING, "42"},
-    {2UL, DLQ89_VALUE_STRING, "1"},
-    {2UL, DLQ89_VALUE_INTEGER, "1"}
-};
+static const fact facts[] = {{1UL, DLQ89_VALUE_INTEGER, "42"},
+                             {1UL, DLQ89_VALUE_STRING, "42"},
+                             {2UL, DLQ89_VALUE_STRING, "1"},
+                             {2UL, DLQ89_VALUE_INTEGER, "1"}};
 
 static struct dlq89_snapshot snapshot;
 
@@ -219,7 +217,7 @@ static int run_count(const dlq89_db *db, const char *source, size_t *out)
 int main(void)
 {
     static const dlq89_db_ops ops = {snapshot_open, snapshot_close, relation,
-                                     scan_open, scan_next, scan_close};
+                                     scan_open,     scan_next,      scan_close};
     dlq89_db db;
     int flag;
     size_t count;

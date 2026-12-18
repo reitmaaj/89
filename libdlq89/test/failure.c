@@ -85,9 +85,8 @@ static void scan_close(void *ctx, dlq89_scan *scan)
 
 int main(void)
 {
-    static const dlq89_db_ops ops = {
-        snapshot_open, snapshot_close, relation, scan_open, scan_next, scan_close
-    };
+    static const dlq89_db_ops ops = {snapshot_open, snapshot_close, relation,
+                                     scan_open,     scan_next,      scan_close};
     static const unsigned char source[] = "?- p(X). ?- p(Y).";
     dlq89_db db;
     dlq89_document *doc;
@@ -100,8 +99,7 @@ int main(void)
     db.ctx = NULL;
     db.ops = &ops;
     doc = NULL;
-    if (dlq89_parse(source, sizeof(source) - 1, &doc, &diagnostic) !=
-        DLQ89_OK)
+    if (dlq89_parse(source, sizeof(source) - 1, &doc, &diagnostic) != DLQ89_OK)
     {
         return 1;
     }

@@ -1,11 +1,11 @@
-#include <cat89/rewriting.h>
 #include <cat89/acset.h>
 #include <cat89/extension.h>
+#include <cat89/rewriting.h>
 
 #define ABSENT ((size_t)-1)
 
-static cat89_status array(const cat89_allocator *a, size_t n,
-    size_t width, void **out)
+static cat89_status array(const cat89_allocator *a, size_t n, size_t width,
+                          void **out)
 {
     size_t bytes;
     cat89_status s;
@@ -29,8 +29,8 @@ static cat89_status reject_conflict(void *ctx, size_t i, size_t j)
 
 /* Index each surviving host element by its image in the result. */
 static cat89_status survival_map(cat89_category *c,
-    const cat89_rewriting_result *r, size_t sort, size_t ng,
-    size_t *map)
+                                 const cat89_rewriting_result *r, size_t sort,
+                                 size_t ng, size_t *map)
 {
     size_t i;
     size_t nd;
@@ -66,8 +66,9 @@ static cat89_status survival_map(cat89_category *c,
 }
 
 static cat89_status append_sort(cat89_category *c, const cat89_mor *match,
-    const cat89_obj *source, size_t sort, size_t ng, const size_t *map,
-    const cat89_allocator *a, cat89_extension_vec *components)
+                                const cat89_obj *source, size_t sort, size_t ng,
+                                const size_t *map, const cat89_allocator *a,
+                                cat89_extension_vec *components)
 {
     size_t n;
     size_t i;
@@ -97,10 +98,12 @@ static cat89_status append_sort(cat89_category *c, const cat89_mor *match,
     return CAT89_OK;
 }
 
-static cat89_status residual_sort(cat89_category *c,
-    const cat89_obj *host, const cat89_obj *source,
-    const cat89_rewriting_result *r, const cat89_mor *match,
-    size_t sort, const cat89_allocator *a, cat89_extension_vec *components)
+static cat89_status residual_sort(cat89_category *c, const cat89_obj *host,
+                                  const cat89_obj *source,
+                                  const cat89_rewriting_result *r,
+                                  const cat89_mor *match, size_t sort,
+                                  const cat89_allocator *a,
+                                  cat89_extension_vec *components)
 {
     size_t ng;
     void *ptr;
@@ -126,8 +129,9 @@ static cat89_status residual_sort(cat89_category *c,
 }
 
 static cat89_status residual(cat89_category *c, const cat89_obj *host,
-    const cat89_rewriting_result *r, const cat89_mor *match,
-    const cat89_allocator *a, cat89_mor **out)
+                             const cat89_rewriting_result *r,
+                             const cat89_mor *match, const cat89_allocator *a,
+                             cat89_mor **out)
 {
     const cat89_obj *source;
     size_t n = cat89_presentation_object_count(cat89_acset_schema(c));
@@ -143,15 +147,16 @@ static cat89_status residual(cat89_category *c, const cat89_obj *host,
     if (s == CAT89_OK)
     {
         s = cat89_acset_mor(c, source, r->result, components.data,
-            components.len, out);
+                            components.len, out);
     }
     cat89_extension_vec_free(&components, a);
     return s;
 }
 
 static cat89_status transport(cat89_category *c, const cat89_obj *host,
-    const cat89_rewriting_result *r, size_t n,
-    cat89_rewriting_candidate *pending, const cat89_allocator *a)
+                              const cat89_rewriting_result *r, size_t n,
+                              cat89_rewriting_candidate *pending,
+                              const cat89_allocator *a)
 {
     size_t i;
     cat89_mor *m;
@@ -170,8 +175,8 @@ static cat89_status transport(cat89_category *c, const cat89_obj *host,
 }
 
 static cat89_status apply_batch(cat89_category *c, const cat89_obj *host,
-    size_t n, cat89_rewriting_candidate *pending,
-    const cat89_allocator *a, const cat89_obj **out)
+                                size_t n, cat89_rewriting_candidate *pending,
+                                const cat89_allocator *a, const cat89_obj **out)
 {
     size_t i;
     cat89_rewriting_result r;
@@ -179,7 +184,7 @@ static cat89_status apply_batch(cat89_category *c, const cat89_obj *host,
     for (i = 0; i < n; ++i)
     {
         s = cat89_rewriting_dpo(c, pending[i].left, pending[i].right,
-            pending[i].match, a, &r);
+                                pending[i].match, a, &r);
         if (s != CAT89_OK)
         {
             return s;
@@ -197,8 +202,10 @@ static cat89_status apply_batch(cat89_category *c, const cat89_obj *host,
 }
 
 cat89_status cat89_rewriting_batch(cat89_category *c, const cat89_obj *host,
-    size_t count, const cat89_rewriting_candidate *candidates,
-    const cat89_allocator *allocator, const cat89_obj **out)
+                                   size_t count,
+                                   const cat89_rewriting_candidate *candidates,
+                                   const cat89_allocator *allocator,
+                                   const cat89_obj **out)
 {
     cat89_rewriting_candidate *pending;
     size_t retained = 0;
@@ -212,7 +219,8 @@ cat89_status cat89_rewriting_batch(cat89_category *c, const cat89_obj *host,
     *out = NULL;
     if (!cat89_acset_schema(c) || !cat89_owns_obj(c, host) ||
         (count && !candidates) ||
-        (allocator && (!allocator->alloc || !allocator->realloc || !allocator->free)))
+        (allocator &&
+         (!allocator->alloc || !allocator->realloc || !allocator->free)))
     {
         return CAT89_INVALID;
     }
@@ -221,8 +229,8 @@ cat89_status cat89_rewriting_batch(cat89_category *c, const cat89_obj *host,
         *out = host;
         return CAT89_OK;
     }
-    s = cat89_rewriting_conflicts(c, host, count, candidates,
-        reject_conflict, NULL, allocator);
+    s = cat89_rewriting_conflicts(c, host, count, candidates, reject_conflict,
+                                  NULL, allocator);
     if (s != CAT89_OK)
     {
         return s;

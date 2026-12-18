@@ -83,7 +83,7 @@ static cat89_status player(void *ctx, const cat89_game_state *s, size_t *p)
 }
 
 static cat89_status actions(void *ctx, const cat89_game_state *s,
-    cat89_game_action *a, size_t cap, size_t *n)
+                            cat89_game_action *a, size_t cap, size_t *n)
 {
     graph *g = ctx;
     size_t i;
@@ -106,7 +106,7 @@ static cat89_status actions(void *ctx, const cat89_game_state *s,
 }
 
 static cat89_status child(void *ctx, const cat89_game_state *s,
-    cat89_game_action a, cat89_game_state **out)
+                          cat89_game_action a, cat89_game_state **out)
 {
     graph *g = ctx;
     *out = NULL;
@@ -119,8 +119,8 @@ static cat89_status child(void *ctx, const cat89_game_state *s,
     return allocate(g, g->edge[s->node][a], out);
 }
 
-static cat89_status values(void *ctx, const cat89_game_state *s,
-    double *v, size_t n)
+static cat89_status values(void *ctx, const cat89_game_state *s, double *v,
+                           size_t n)
 {
     graph *g = ctx;
     assert(n == 2);
@@ -136,7 +136,7 @@ static cat89_status values(void *ctx, const cat89_game_state *s,
 }
 
 static cat89_status prior(void *ctx, const cat89_game_state *s,
-    const cat89_game_action *a, size_t n, double *v)
+                          const cat89_game_action *a, size_t n, double *v)
 {
     graph *g = ctx;
     size_t i;
@@ -157,14 +157,14 @@ static cat89_status prior(void *ctx, const cat89_game_state *s,
 
 static cat89_game model(graph *g)
 {
-    cat89_game out = {NULL, 2, ACTIONS, NODES, -1, 1, 1,
-                      initial, release, player, actions, child, values};
+    cat89_game out = {NULL,    2,       ACTIONS, NODES,   -1,    1,     1,
+                      initial, release, player,  actions, child, values};
     out.ctx = g;
     return out;
 }
 
 static cat89_game_search_problem problem(const cat89_game *g,
-    const cat89_game_state *s)
+                                         const cat89_game_state *s)
 {
     cat89_game_search_problem out;
     memset(&out, 0, sizeof(out));
@@ -225,8 +225,8 @@ static void oracle_test(cat89_game_search_solver solver)
                 assert(r.action < g.count[i]);
                 assert(r.has_value);
                 assert(r.value == oracle(&g, i, depth, g.player[i]));
-                assert(r.value == oracle(&g, g.edge[i][r.action],
-                                         depth - 1, g.player[i]));
+                assert(r.value ==
+                       oracle(&g, g.edge[i][r.action], depth - 1, g.player[i]));
                 if (depth == NODES)
                     assert(r.exact);
                 assert(g.live == 0 && root.node == i);
@@ -322,10 +322,10 @@ static void mcts_test(void)
     for (seed = 0; seed < 16; ++seed)
     {
         o.seed = seed;
-        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts,
-                                 NULL, &o, &a) == CAT89_OK);
-        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts,
-                                 NULL, &o, &b) == CAT89_OK);
+        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL, &o,
+                                 &a) == CAT89_OK);
+        assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL, &o,
+                                 &b) == CAT89_OK);
         assert(a.action == 0 && a.action == b.action);
         assert(a.value == 1 && a.value == b.value);
         assert(a.has_simulations && a.simulations == o.simulations);
@@ -334,12 +334,12 @@ static void mcts_test(void)
     p.prior = prior;
     p.prior_ctx = &g;
     o.mcts_puct = 1;
-    assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts,
-                             NULL, &o, &a) == CAT89_OK);
+    assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL, &o,
+                             &a) == CAT89_OK);
     assert(a.action == 0);
     g.bad = 12;
-    assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts,
-                             NULL, &o, &a) == CAT89_CALLBACK);
+    assert(cat89_game_search(&p, cat89_game_search_openspiel_mcts, NULL, &o,
+                             &a) == CAT89_CALLBACK);
     assert(g.live == 0 && root.node == 0);
 }
 #endif

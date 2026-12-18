@@ -1,5 +1,5 @@
-#include <cat89/solver_z3.h>
 #include <cat89/extension.h>
+#include <cat89/solver_z3.h>
 #include <limits.h>
 #include <z3.h>
 
@@ -54,7 +54,7 @@ static cat89_status assert_formula(struct encoding *e, Z3_ast formula)
 }
 
 static cat89_status bounds(struct encoding *e,
-                            const cat89_constraint_problem *p, size_t n)
+                           const cat89_constraint_problem *p, size_t n)
 {
     size_t i;
     size_t domain;
@@ -116,8 +116,7 @@ static Z3_ast combine(struct encoding *e, Z3_ast a, Z3_ast b, int and)
     }
     args[0] = a;
     args[1] = b;
-    return and ? Z3_mk_and(e->context, 2, args) :
-                 Z3_mk_or(e->context, 2, args);
+    return and ? Z3_mk_and(e->context, 2, args) : Z3_mk_or(e->context, 2, args);
 }
 
 static Z3_ast row_formula(struct encoding *e,
@@ -159,8 +158,7 @@ static Z3_ast table_formula(struct encoding *e,
 
     if (r->arity == 0)
     {
-        return r->rows == 0 ? Z3_mk_false(e->context) :
-                             Z3_mk_true(e->context);
+        return r->rows == 0 ? Z3_mk_false(e->context) : Z3_mk_true(e->context);
     }
     formula = Z3_mk_false(e->context);
     if (formula == NULL || !good(e->context))
@@ -189,7 +187,7 @@ static Z3_ast relation_formula(struct encoding *e,
         return table_formula(e, r);
     }
     formula = Z3_mk_eq(e->context, e->variables[r->variables[0]],
-                      e->variables[r->variables[1]]);
+                       e->variables[r->variables[1]]);
     if (formula == NULL || !good(e->context))
     {
         return NULL;
@@ -202,7 +200,7 @@ static Z3_ast relation_formula(struct encoding *e,
 }
 
 static cat89_status relations(struct encoding *e,
-                               const cat89_constraint_problem *p)
+                              const cat89_constraint_problem *p)
 {
     size_t i;
     size_t n = cat89_constraint_relation_count(p);
@@ -296,7 +294,7 @@ static cat89_status model_values(struct encoding *e, size_t *a, size_t n)
 }
 
 static cat89_status set_limit(struct encoding *e, Z3_params params,
-                               const char *key, unsigned value)
+                              const char *key, unsigned value)
 {
     Z3_symbol name;
 
@@ -314,7 +312,7 @@ static cat89_status set_limit(struct encoding *e, Z3_params params,
 }
 
 static cat89_status configure(struct encoding *e,
-                               const cat89_constraint_options *options)
+                              const cat89_constraint_options *options)
 {
     Z3_params params;
     cat89_status st;
@@ -342,11 +340,9 @@ static cat89_status configure(struct encoding *e,
     return st;
 }
 
-static cat89_status solve(struct encoding *e,
-                           const cat89_constraint_problem *p,
-                           const cat89_constraint_options *options,
-                           size_t *a, size_t n,
-                           cat89_constraint_result *out)
+static cat89_status solve(struct encoding *e, const cat89_constraint_problem *p,
+                          const cat89_constraint_options *options, size_t *a,
+                          size_t n, cat89_constraint_result *out)
 {
     cat89_status st;
     Z3_lbool result;
@@ -388,10 +384,9 @@ static cat89_status solve(struct encoding *e,
     return st;
 }
 
-cat89_status cat89_solver_z3_run(
-    void *ctx, const cat89_constraint_problem *p,
-    const cat89_constraint_options *options, size_t *a,
-    cat89_constraint_result *out)
+cat89_status cat89_solver_z3_run(void *ctx, const cat89_constraint_problem *p,
+                                 const cat89_constraint_options *options,
+                                 size_t *a, cat89_constraint_result *out)
 {
     struct encoding e;
     Z3_config config;

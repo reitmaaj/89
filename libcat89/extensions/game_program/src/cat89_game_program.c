@@ -1,5 +1,5 @@
-#include <cat89/game_program.h>
 #include <cat89/extension.h>
+#include <cat89/game_program.h>
 #include <float.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,22 +26,24 @@ struct cat89_game_state
     int legal_ready;
 };
 
-static cat89_status expr(const cat89_game_program *p,
-    const cat89_game_state *s, const cat89_game_program_expr *e,
-    size_t type, size_t *out)
+static cat89_status expr(const cat89_game_program *p, const cat89_game_state *s,
+                         const cat89_game_program_expr *e, size_t type,
+                         size_t *out)
 {
     const cat89_game_program_desc *d = p->desc;
     if (!e || !e->nodes || !e->node_count)
         return CAT89_INVALID;
-    if (e->nodes[e->node_count-1].type != type)
+    if (e->nodes[e->node_count - 1].type != type)
         return CAT89_DOMAIN;
-    return cat89_finset_expr_eval(d->domains, d->type_count, d->bool_type,
-        e->nodes, e->node_count, e->operands, e->operand_count, NULL, 0,
-        s ? s->tables : d->fields, d->field_count, s ? 1U : 0U, out, NULL);
+    return cat89_finset_expr_eval(
+        d->domains, d->type_count, d->bool_type, e->nodes, e->node_count,
+        e->operands, e->operand_count, NULL, 0, s ? s->tables : d->fields,
+        d->field_count, s ? 1U : 0U, out, NULL);
 }
 
 static cat89_status boolean(const cat89_game_program *p,
-    const cat89_game_state *s, const cat89_game_program_expr *e, size_t *out)
+                            const cat89_game_state *s,
+                            const cat89_game_program_expr *e, size_t *out)
 {
     return expr(p, s, e, p->desc->bool_type, out);
 }
@@ -63,8 +65,8 @@ static int is_mutable(const cat89_game_program *p, size_t i)
     return !p->desc->mutable_fields || p->desc->mutable_fields[i] != 0;
 }
 
-static cat89_status allocate_state(const cat89_game_program *p,
-    size_t revision, cat89_game_state **out)
+static cat89_status allocate_state(const cat89_game_program *p, size_t revision,
+                                   cat89_game_state **out)
 {
     cat89_game_state *s;
     size_t i;
@@ -75,9 +77,10 @@ static cat89_status allocate_state(const cat89_game_program *p,
         return CAT89_NOMEM;
     s->program = p;
     s->revision = revision;
-    s->values = malloc((p->mutable_cells ? p->mutable_cells : 1U) * sizeof(*s->values));
-    s->tables = malloc((d->field_count ? d->field_count : 1U) *
-                       sizeof(*s->tables));
+    s->values =
+        malloc((p->mutable_cells ? p->mutable_cells : 1U) * sizeof(*s->values));
+    s->tables =
+        malloc((d->field_count ? d->field_count : 1U) * sizeof(*s->tables));
     if (!s->values || !s->tables)
     {
         state_release(NULL, s);
@@ -94,7 +97,7 @@ static cat89_status allocate_state(const cat89_game_program *p,
 }
 
 static cat89_status invariant(const cat89_game_program *p,
-    const cat89_game_state *s)
+                              const cat89_game_state *s)
 {
     size_t valid;
     cat89_status st;
@@ -107,7 +110,7 @@ static cat89_status invariant(const cat89_game_program *p,
 }
 
 static cat89_status raw_player(const cat89_game_program *p,
-    const cat89_game_state *s, size_t *out)
+                               const cat89_game_state *s, size_t *out)
 {
     size_t terminal;
     cat89_status st;
@@ -151,8 +154,9 @@ static cat89_status initial(void *ctx, cat89_game_state **out)
 }
 
 static cat89_status successor(const cat89_game_program *p,
-    const cat89_game_state *s, const cat89_game_program_action *a,
-    cat89_game_state **out)
+                              const cat89_game_state *s,
+                              const cat89_game_program_action *a,
+                              cat89_game_state **out)
 {
     cat89_game_state *next;
     const cat89_game_program_write *w;
@@ -188,7 +192,8 @@ static cat89_status successor(const cat89_game_program *p,
 }
 
 static cat89_status admitted(const cat89_game_program *p,
-    const cat89_game_state *s, size_t actor, size_t id, int *yes)
+                             const cat89_game_state *s, size_t actor, size_t id,
+                             int *yes)
 {
     const cat89_game_program_action *a = &p->desc->actions[id];
     cat89_game_state *next;
@@ -217,7 +222,7 @@ static cat89_status admitted(const cat89_game_program *p,
  * private mutable acceleration state; a program/session is single-threaded.
  * Publish only after every candidate has been checked successfully. */
 static cat89_status resolve_actions(const cat89_game_program *p,
-    cat89_game_state *s, size_t actor)
+                                    cat89_game_state *s, size_t actor)
 {
     size_t i;
     int yes;
@@ -263,7 +268,7 @@ static cat89_status player(void *ctx, const cat89_game_state *s, size_t *out)
 }
 
 static cat89_status actions(void *ctx, const cat89_game_state *s,
-    cat89_game_action *ids, size_t cap, size_t *count)
+                            cat89_game_action *ids, size_t cap, size_t *count)
 {
     const cat89_game_program *p = ctx;
     size_t actor;
@@ -286,7 +291,7 @@ static cat89_status actions(void *ctx, const cat89_game_state *s,
 }
 
 static cat89_status child(void *ctx, const cat89_game_state *s,
-    cat89_game_action id, cat89_game_state **out)
+                          cat89_game_action id, cat89_game_state **out)
 {
     const cat89_game_program *p = ctx;
     const cat89_game_program_action *a;
@@ -310,8 +315,8 @@ static cat89_status child(void *ctx, const cat89_game_state *s,
     return st == CAT89_NOT_FOUND ? CAT89_DOMAIN : st;
 }
 
-static cat89_status returns(void *ctx, const cat89_game_state *s,
-    double *v, size_t n)
+static cat89_status returns(void *ctx, const cat89_game_state *s, double *v,
+                            size_t n)
 {
     const cat89_game_program *p = ctx;
     size_t a, b, actor;
@@ -335,8 +340,8 @@ static cat89_status returns(void *ctx, const cat89_game_state *s,
     return CAT89_OK;
 }
 
-cat89_status cat89_game_program_evaluate(void *ctx,
-    const cat89_game_state *s, double *v, size_t n)
+cat89_status cat89_game_program_evaluate(void *ctx, const cat89_game_state *s,
+                                         double *v, size_t n)
 {
     const cat89_game_program *p = ctx;
     size_t i, yes;
@@ -389,7 +394,8 @@ static cat89_status validate_fields(cat89_game_program *p)
         p->mutable_offsets[i] = p->mutable_cells;
         if (is_mutable(p, i))
         {
-            st = cat89_extension_size_add(p->mutable_cells, n, &p->mutable_cells);
+            st = cat89_extension_size_add(p->mutable_cells, n,
+                                          &p->mutable_cells);
             if (st != CAT89_OK)
                 return st;
         }
@@ -401,7 +407,7 @@ static cat89_status validate_fields(cat89_game_program *p)
 }
 
 static cat89_status validate_action(const cat89_game_program *p,
-    const cat89_game_program_action *a)
+                                    const cat89_game_program_action *a)
 {
     const cat89_game_program_write *w;
     size_t i, j;
@@ -415,7 +421,8 @@ static cat89_status validate_action(const cat89_game_program *p,
     {
         w = &a->writes[i];
         if (w->field >= p->desc->field_count ||
-            w->cell >= p->desc->fields[w->field].length || !is_mutable(p, w->field))
+            w->cell >= p->desc->fields[w->field].length ||
+            !is_mutable(p, w->field))
             return CAT89_DOMAIN;
         for (j = 0; j < i; ++j)
             if (a->writes[j].field == w->field && a->writes[j].cell == w->cell)
@@ -454,7 +461,7 @@ static cat89_status validate_program(cat89_game_program *p)
 }
 
 cat89_status cat89_game_program_new(const cat89_game_program_desc *d,
-    cat89_game_program **out)
+                                    cat89_game_program **out)
 {
     cat89_game_program *p;
     cat89_status st;
@@ -474,8 +481,8 @@ cat89_status cat89_game_program_new(const cat89_game_program_desc *d,
     if (!p)
         return CAT89_NOMEM;
     p->desc = d;
-    p->offsets = malloc((d->field_count ? d->field_count : 1U) *
-                        sizeof(*p->offsets));
+    p->offsets =
+        malloc((d->field_count ? d->field_count : 1U) * sizeof(*p->offsets));
     p->mutable_offsets = malloc((d->field_count ? d->field_count : 1U) *
                                 sizeof(*p->mutable_offsets));
     if (!p->offsets || !p->mutable_offsets)
@@ -527,7 +534,9 @@ size_t cat89_game_program_cells(const cat89_game_program *p)
 }
 
 cat89_status cat89_game_program_state_new(cat89_game_program *p,
-    const size_t *v, size_t n, size_t revision, cat89_game_state **out)
+                                          const size_t *v, size_t n,
+                                          size_t revision,
+                                          cat89_game_state **out)
 {
     cat89_game_state *s;
     size_t i, j, end;
@@ -564,7 +573,8 @@ cat89_status cat89_game_program_state_new(cat89_game_program *p,
 }
 
 cat89_status cat89_game_program_state_copy(const cat89_game_program *p,
-    const cat89_game_state *s, size_t *v, size_t n, size_t *revision)
+                                           const cat89_game_state *s, size_t *v,
+                                           size_t n, size_t *revision)
 {
     size_t i;
     if (!p || !s || (n && !v) || !revision)
@@ -580,7 +590,8 @@ cat89_status cat89_game_program_state_copy(const cat89_game_program *p,
 }
 
 static cat89_status perft(cat89_game_program *p, const cat89_game_state *s,
-    size_t depth, size_t limit, size_t *expanded, size_t *leaves)
+                          size_t depth, size_t limit, size_t *expanded,
+                          size_t *leaves)
 {
     size_t actor, i, count, sub;
     cat89_game_state *next;
@@ -626,8 +637,9 @@ static cat89_status perft(cat89_game_program *p, const cat89_game_state *s,
 }
 
 cat89_status cat89_game_program_perft(cat89_game_program *p,
-    const cat89_game_state *s, size_t depth, size_t limit,
-    size_t *leaves, size_t *expanded)
+                                      const cat89_game_state *s, size_t depth,
+                                      size_t limit, size_t *leaves,
+                                      size_t *expanded)
 {
     size_t n = 0, e = 0;
     cat89_status st;

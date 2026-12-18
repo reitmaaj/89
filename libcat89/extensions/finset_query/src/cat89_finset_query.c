@@ -1,6 +1,6 @@
-#include <cat89/finset_query.h>
-#include <cat89/finset.h>
 #include <cat89/extension.h>
+#include <cat89/finset.h>
+#include <cat89/finset_query.h>
 
 struct query
 {
@@ -63,19 +63,17 @@ static cat89_status endpoints(struct query *q)
     st = cat89_finset_cardinality(q->category, c, &q->inputs);
     if (st == CAT89_OK)
     {
-        st = cat89_finset_cardinality(q->category, q->source,
-                                       &q->variables);
+        st = cat89_finset_cardinality(q->category, q->source, &q->variables);
     }
     if (st == CAT89_OK)
     {
-        st = cat89_finset_cardinality(q->category, q->destination,
-                                       &q->domain);
+        st = cat89_finset_cardinality(q->category, q->destination, &q->domain);
     }
     return st;
 }
 
 static cat89_status allocate(const cat89_allocator *allocator, size_t count,
-                               size_t **out)
+                             size_t **out)
 {
     size_t bytes;
     cat89_status st;
@@ -111,8 +109,7 @@ static cat89_status variables(struct query *q)
     return CAT89_OK;
 }
 
-static cat89_status right_table(struct query *q, size_t input,
-                                 size_t *allowed)
+static cat89_status right_table(struct query *q, size_t input, size_t *allowed)
 {
     size_t wanted;
     size_t actual;
@@ -175,8 +172,7 @@ static cat89_status left_constraints(struct query *q)
         }
         if (st == CAT89_OK)
         {
-            st = cat89_constraint_table(q->problem, 1, &variable, 1,
-                                         &wanted);
+            st = cat89_constraint_table(q->problem, 1, &variable, 1, &wanted);
         }
     }
     return st;
@@ -190,9 +186,8 @@ static cat89_status verify(struct query *q, cat89_mor *candidate)
     size_t wanted;
     cat89_status st;
 
-    st = q->right ?
-        cat89_compose(q->category, q->known, candidate, &composite) :
-        cat89_compose(q->category, candidate, q->known, &composite);
+    st = q->right ? cat89_compose(q->category, q->known, candidate, &composite)
+                  : cat89_compose(q->category, candidate, q->known, &composite);
     for (i = 0; st == CAT89_OK && i < q->inputs; ++i)
     {
         st = cat89_finset_apply(q->category, composite, i, &actual);
@@ -210,8 +205,8 @@ static cat89_status verify(struct query *q, cat89_mor *candidate)
 }
 
 static cat89_status solve(struct query *q, cat89_constraint_solver solver,
-                            void *ctx, const cat89_constraint_options *options,
-                            cat89_constraint_result *out, cat89_mor **mor)
+                          void *ctx, const cat89_constraint_options *options,
+                          cat89_constraint_result *out, cat89_mor **mor)
 {
     size_t *assignment = NULL;
     cat89_mor *candidate = NULL;
@@ -222,7 +217,7 @@ static cat89_status solve(struct query *q, cat89_constraint_solver solver,
     if (st == CAT89_OK)
     {
         st = cat89_constraint_solve(q->problem, solver, ctx, options,
-                                     assignment, q->variables, &result);
+                                    assignment, q->variables, &result);
     }
     if (st == CAT89_OK && result == CAT89_CONSTRAINT_SAT)
     {
@@ -247,8 +242,8 @@ static cat89_status solve(struct query *q, cat89_constraint_solver solver,
 }
 
 static cat89_status run(struct query *q, cat89_constraint_solver solver,
-                          void *ctx, const cat89_constraint_options *options,
-                          cat89_constraint_result *out, cat89_mor **mor)
+                        void *ctx, const cat89_constraint_options *options,
+                        cat89_constraint_result *out, cat89_mor **mor)
 {
     cat89_status st;
 
@@ -286,12 +281,13 @@ static cat89_status run(struct query *q, cat89_constraint_solver solver,
     return st;
 }
 
-cat89_status cat89_finset_query_right(
-    cat89_category *category, cat89_mor *g, cat89_mor *h,
-    cat89_constraint_solver solver, void *ctx,
-    const cat89_constraint_options *options,
-    const cat89_allocator *allocator, cat89_constraint_result *out,
-    cat89_mor **mor)
+cat89_status cat89_finset_query_right(cat89_category *category, cat89_mor *g,
+                                      cat89_mor *h,
+                                      cat89_constraint_solver solver, void *ctx,
+                                      const cat89_constraint_options *options,
+                                      const cat89_allocator *allocator,
+                                      cat89_constraint_result *out,
+                                      cat89_mor **mor)
 {
     struct query q = {0};
 
@@ -303,12 +299,13 @@ cat89_status cat89_finset_query_right(
     return run(&q, solver, ctx, options, out, mor);
 }
 
-cat89_status cat89_finset_query_left(
-    cat89_category *category, cat89_mor *f, cat89_mor *h,
-    cat89_constraint_solver solver, void *ctx,
-    const cat89_constraint_options *options,
-    const cat89_allocator *allocator, cat89_constraint_result *out,
-    cat89_mor **mor)
+cat89_status cat89_finset_query_left(cat89_category *category, cat89_mor *f,
+                                     cat89_mor *h,
+                                     cat89_constraint_solver solver, void *ctx,
+                                     const cat89_constraint_options *options,
+                                     const cat89_allocator *allocator,
+                                     cat89_constraint_result *out,
+                                     cat89_mor **mor)
 {
     struct query q = {0};
 
