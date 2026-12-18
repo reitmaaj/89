@@ -12,7 +12,7 @@ esac
 CI_REAL_CC=$(command -v "$realcc")
 CI_REAL_CXX=$(command -v "$realcxx")
 export CI_REAL_CC CI_REAL_CXX
-export CI_STANDARD=$standard CI_MODE=$mode CI_ARCH=${5:-64}
+export CI_STANDARD="$standard" CI_MODE="$mode" CI_ARCH="${5:-64}"
 case "$CI_ARCH" in 32|64) ;; *) exit 2;; esac
 case "$mode" in test|debug|release|coverage|valgrind|sanitize|lto|fanalyzer) ;; *) exit 2;; esac
 "$CI_REAL_CC" --version
