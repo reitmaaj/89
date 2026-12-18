@@ -162,7 +162,15 @@ jobs:
             make_tool=$(command -v make)
           fi
           recipe_shell=$(command -v "$SHELL_KIND")
-          "$recipe_shell" scripts/ci/portable-build.sh "$make_tool" "$recipe_shell"
+          "$recipe_shell" scripts/ci/portable-build.sh "$make_tool" "$recipe_shell" "$MAKE_KIND"
+      - name: Exercise the shared build harness under the selected shell
+        if: matrix.make == 'gnu'
+        env:
+          SHELL_KIND: ${{ matrix.shell }}
+          GCC: gcc
+          GXX: g++
+        run: |
+          "$SHELL_KIND" scripts/ci/build.sh libmcmc89 gcc c89 test
   gate:
     name: Required CI gate
     if: always()

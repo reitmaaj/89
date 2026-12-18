@@ -15,7 +15,8 @@ and interrupted vulnerability database updates are not waived.
   mktemp is an explicit existing build-host utility exception.
 - Required CI: dual ShellCheck on the migrated scripts and a GNU Make/pdpmake
   by dash/native Bash pilot matrix. The smoke test checks build, tests,
-  examples, incremental header invalidation and clean.
+  examples, incremental header invalidation and clean. GNU Make also runs a
+  parallel build; the shared build harness executes under both shells.
 - Existing dependency metadata in scripts/ci/config.py remains authoritative
   for CI; validate unknown edges and cycles and test topological order.
   This does not yet resolve installed or external dependencies.

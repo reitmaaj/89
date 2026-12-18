@@ -43,7 +43,12 @@ case "$lib" in
   libmcmc89) make CC="$CC" STD="$standard" check ;;
   libpmr89)
     just test examples text-test text-fault text-examples &&
-    printf '1\n1\n1\n0\n' | ./build/text_adventure examples/adventure.pmr &&
+    ./build/text_adventure examples/adventure.pmr <<'INPUT' &&
+1
+1
+1
+0
+INPUT
     just pmri-test
     ;;
   libre89)
