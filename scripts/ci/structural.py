@@ -17,7 +17,10 @@ if lib == "libmcmc89":
 if lib == "libpmr89":
     paths = [d / "build/libpmr89_text.a", *paths]
 own = [p for p in paths if p.is_relative_to(d / "build")]
-private_text = "\n".join(p.read_text(errors="replace") for p in (d / "src").rglob("*.h"))
+private_headers = list((d / "src").rglob("*.h"))
+# Extension implementations own private declarations just like core src/.
+private_headers.extend((d / "extensions").glob("*/src/**/*.h"))
+private_text = "\n".join(p.read_text(errors="replace") for p in private_headers)
 errors = []
 for artifact in own:
     print("SYMBOLS", artifact)

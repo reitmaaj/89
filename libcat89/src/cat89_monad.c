@@ -121,7 +121,7 @@ cat89_status cat89_monad_check(const cat89_monad *v, const cat89_eq *eq,
     cat89_mor *f[10] = {NULL, NULL, NULL, NULL, NULL,
                         NULL, NULL, NULL, NULL, NULL};
     size_t i;
-    int valid;
+    int valid = 0;
     cat89_status st;
 
     if (out == NULL)

@@ -84,7 +84,7 @@ static void expect_ident(const char *src, const char *want)
     dlx89_error err;
     dlx89_status st;
     const unsigned char *text;
-    size_t len;
+    size_t len = 0;
 
     lx = NULL;
     st = dlx89_lexer_open(&lx, src, strlen(src), NULL, &err);
@@ -95,7 +95,17 @@ static void expect_ident(const char *src, const char *want)
     }
     st = dlx89_lexer_next(lx, &tok, &err);
     T_STATUS(st, DLX89_OK);
+    if (st != DLX89_OK)
+    {
+        dlx89_lexer_close(lx);
+        return;
+    }
     T_ASSERT(tok.kind == DLX89_TOK_IDENT);
+    if (tok.kind != DLX89_TOK_IDENT)
+    {
+        dlx89_lexer_close(lx);
+        return;
+    }
     text = dlx89_lexer_text(lx, &tok, &len);
     T_EQ_SIZE(len, strlen(want));
     T_ASSERT(memcmp(text, want, len) == 0);
@@ -109,7 +119,7 @@ static void expect_integer(const char *src, int negative, const char *digits)
     dlx89_error err;
     dlx89_status st;
     const unsigned char *text;
-    size_t len;
+    size_t len = 0;
 
     lx = NULL;
     st = dlx89_lexer_open(&lx, src, strlen(src), NULL, &err);
@@ -120,7 +130,17 @@ static void expect_integer(const char *src, int negative, const char *digits)
     }
     st = dlx89_lexer_next(lx, &tok, &err);
     T_STATUS(st, DLX89_OK);
+    if (st != DLX89_OK)
+    {
+        dlx89_lexer_close(lx);
+        return;
+    }
     T_ASSERT(tok.kind == DLX89_TOK_INTEGER);
+    if (tok.kind != DLX89_TOK_INTEGER)
+    {
+        dlx89_lexer_close(lx);
+        return;
+    }
     T_ASSERT(tok.negative == negative);
     text = dlx89_lexer_text(lx, &tok, &len);
     T_EQ_SIZE(len, strlen(digits));
@@ -136,7 +156,7 @@ static void expect_string(const char *src, const unsigned char *want,
     dlx89_error err;
     dlx89_status st;
     const unsigned char *text;
-    size_t len;
+    size_t len = 0;
 
     lx = NULL;
     st = dlx89_lexer_open(&lx, src, strlen(src), NULL, &err);
@@ -147,7 +167,17 @@ static void expect_string(const char *src, const unsigned char *want,
     }
     st = dlx89_lexer_next(lx, &tok, &err);
     T_STATUS(st, DLX89_OK);
+    if (st != DLX89_OK)
+    {
+        dlx89_lexer_close(lx);
+        return;
+    }
     T_ASSERT(tok.kind == DLX89_TOK_STRING);
+    if (tok.kind != DLX89_TOK_STRING)
+    {
+        dlx89_lexer_close(lx);
+        return;
+    }
     text = dlx89_lexer_text(lx, &tok, &len);
     T_EQ_SIZE(len, want_len);
     T_ASSERT(memcmp(text, want, len) == 0);

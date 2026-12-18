@@ -58,6 +58,7 @@ static void *tracked_realloc(void *ctx, void *ptr, size_t bytes)
 {
     struct counters *s = ctx;
     union allocation *p;
+    union allocation *fresh;
     size_t old;
     if (ptr == NULL)
     {
@@ -69,11 +70,12 @@ static void *tracked_realloc(void *ctx, void *ptr, size_t bytes)
     }
     p = (union allocation *)ptr - 1;
     old = p->bytes;
-    p = realloc(p, sizeof(*p) + bytes);
-    if (p == NULL)
+    fresh = realloc(p, sizeof(*p) + bytes);
+    if (fresh == NULL)
     {
         return NULL;
     }
+    p = fresh;
     p->bytes = bytes;
     s->live -= old;
     account(s, bytes);

@@ -621,8 +621,7 @@ static struct cst compose_step(unicode89_cp *w, size_t i, struct cst s)
     unicode89_cp ch;
     int cls;
     int allowed;
-    int done;
-    unicode89_cp res;
+    unicode89_cp res = 0;
 
     ch = w[i];
     cls = get_ccc(ch);
@@ -631,20 +630,11 @@ static struct cst compose_step(unicode89_cp *w, size_t i, struct cst s)
     {
         allowed = comp_allowed(s.adj, s.last, cls);
     }
-    done = 0;
-    if (allowed)
+    if (allowed && compose_pair(w[s.starter], ch, &res))
     {
-        done = compose_pair(w[s.starter], ch, &res);
+        return comp_commit(s, w, res);
     }
-    if (done)
-    {
-        s = comp_commit(s, w, res);
-    }
-    if (!done)
-    {
-        s = comp_emit(s, w, ch, cls);
-    }
-    return s;
+    return comp_emit(s, w, ch, cls);
 }
 
 /* Apply one composition step at read index i, updating *s, and return i + 1. */

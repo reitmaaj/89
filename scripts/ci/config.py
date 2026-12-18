@@ -44,8 +44,19 @@ def includes(lib):
 def source_files(lib):
     d = ROOT / lib
     if lib == "libcat89":
+        import os
+        import shutil
         import subprocess
-        files = subprocess.check_output(["bash", "scripts/source-files", "standard"],
+        bash = "bash"
+        if os.name == "nt":
+            # Use Git for Windows, not the Windows/WSL bash launcher.
+            git = shutil.which("git")
+            if git is None:
+                raise RuntimeError("Git for Windows not found")
+            bash = Path(git).resolve().parent.parent / "bin/bash.exe"
+            if not bash.is_file():
+                raise RuntimeError(f"Git Bash not found: {bash}")
+        files = subprocess.check_output([str(bash), "scripts/source-files", "standard"],
                                         cwd=d, text=True).splitlines()
         return [d / p for p in files if p.endswith(".c")]
     if lib == "libmcmc89":

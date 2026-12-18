@@ -17,7 +17,7 @@ static void check_ranges(void)
         unicode89_identifier_join_control
     };
     size_t i, j, count;
-    unicode89_cp lo, hi, prev, cp;
+    unicode89_cp lo = 0, hi = 0, prev, cp;
     unicode89_identifier_property property;
     int yes;
     for (i = 0; i < sizeof(predicates)/sizeof(predicates[0]); ++i)

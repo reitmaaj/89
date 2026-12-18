@@ -1318,9 +1318,9 @@ int datalog89_priv_plan_build(datalog89_eval *eval)
     unsigned char *bound;
     unsigned char *used;
     struct datalog89_priv_plan plan;
-    size_t nv;
-    size_t ns;
-    size_t nc;
+    size_t nv = 0;
+    size_t ns = 0;
+    size_t nc = 0;
     int st;
 
     plan_init(&plan);

@@ -455,7 +455,13 @@ static void test_terminal_restore(void)
     rp_check((during.c_lflag & ICANON) == 0, "raw during");
     repl89_free(h.r);
     rp_check(tcgetattr(h.slave, &after) == 0, "after");
-    rp_check(memcmp(&before, &after, sizeof before) == 0,
+    rp_check(before.c_iflag == after.c_iflag &&
+                 before.c_oflag == after.c_oflag &&
+                 before.c_cflag == after.c_cflag &&
+                 before.c_lflag == after.c_lflag &&
+                 cfgetispeed(&before) == cfgetispeed(&after) &&
+                 cfgetospeed(&before) == cfgetospeed(&after) &&
+                 memcmp(before.c_cc, after.c_cc, sizeof before.c_cc) == 0,
              "TY-04 free restores termios");
     close(h.master);
     close(h.slave);

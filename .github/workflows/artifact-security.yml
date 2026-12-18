@@ -43,6 +43,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
           "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
+          "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
           echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
       - name: Scan actual candidate artifacts
         if: always()

@@ -121,8 +121,8 @@ static const char *const seeds[] = {
     "parent(\"alice\", \"bob\").\n",
     "ancestor(x, z) :- parent(x, y), ancestor(y, z).\n",
     "n(-42, 0, 99999999999999999999).\n",
-    "\xE7\xA5\x96\xE5\x85\x88(\xE7\x94\xB2) :- "
-    "\xE8\xA6\xAA(\xE7\x94\xB2, \xE4\xB9\x99).\n",
+    ("\xE7\xA5\x96\xE5\x85\x88(\xE7\x94\xB2) :- "
+     "\xE8\xA6\xAA(\xE7\x94\xB2, \xE4\xB9\x99).\n"),
     "text(\"a\\n\\u{61}\\n\").\n"};
 
 int main(void)

@@ -63,13 +63,11 @@ static int json89_grow(json89_arena *a, json89_len need)
     json89_len nc;
     void *m;
     void *np;
-    int nnull;
     cur = a->cap;
     nc = json89_next_cap(cur, need);
     m = a->mem;
     np = realloc(m, nc);
-    nnull = !np;
-    if (nnull)
+    if (np == NULL)
     {
         json89_priv_mark_failed(a, JSON89_ENOMEM);
         return 0;

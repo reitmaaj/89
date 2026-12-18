@@ -189,7 +189,7 @@ static dlx89_status term_text(dlx89_parser *ps, dlx89_term *out,
                               dlx89_term_kind kind)
 {
     const unsigned char *text;
-    size_t len;
+    size_t len = 0;
     size_t limit;
     unsigned char *copy;
     dlx89_status st;

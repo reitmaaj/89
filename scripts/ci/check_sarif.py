@@ -18,7 +18,12 @@ def check(directory):
             results = run.get("results", [])
             for result in results:
                 findings += 1
-                print(f"{path.name}: {result.get('ruleId', '?')}: {result.get('message', {}).get('text', '')}")
+                location = next(iter(result.get("locations", [])), {})
+                physical = location.get("physicalLocation", {})
+                uri = physical.get("artifactLocation", {}).get("uri", "?")
+                line = physical.get("region", {}).get("startLine", "?")
+                print(f"{path.name}: {uri}:{line}: {result.get('ruleId', '?')}: "
+                      f"{result.get('message', {}).get('text', '')}")
     return findings
 
 if __name__ == "__main__":

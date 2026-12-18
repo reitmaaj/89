@@ -40,7 +40,8 @@ if os.environ.get("CI_ARCH") == "32":
 # compiled in a compile-and-link invocation. Retain defines and include paths.
 log = os.environ.get("CI_COMMAND_LOG")
 sources = [a for a in args if not a.startswith("-") and
-           Path(a).suffix in (".c", ".cc", ".cpp", ".cxx", ".C") and Path(a).is_file()]
+           Path(a).suffix in (".c", ".cc", ".cpp", ".cxx", ".C") and Path(a).is_file()
+           and "ci-headers" not in Path(a).resolve().parts]
 if log and sources:
     flags = []
     it = iter(args)

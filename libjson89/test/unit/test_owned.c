@@ -25,10 +25,10 @@ static void check(int condition, const char *msg)
 
 static void test_scalars(void)
 {
-    json89_value *null_value;
-    json89_value *boolean_value;
-    json89_value *number_value;
-    json89_value *string_value;
+    json89_value *null_value = NULL;
+    json89_value *boolean_value = NULL;
+    json89_value *number_value = NULL;
+    json89_value *string_value = NULL;
     json89_status status;
 
     status = json89_value_null_new(NULL, &null_value);

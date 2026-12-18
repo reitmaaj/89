@@ -1,5 +1,23 @@
 ---
-Checks: '*'
+# Start from the complete inventory. These checks enforce unrelated vendor
+# coding standards rather than the lib*89 C89/C23 and public C ABI contracts:
+# - Altera FPGA kernels require loop unrolling and device-dependent alignment.
+# - LLVM libc's private namespace and libc-header restrictions do not apply
+#   to ordinary consumers of the C standard library.
+# - Google-specific integer typedefs and LLVM repository header guard naming
+#   conflict with portable C and the existing lib*89 public names.
+# - Shrinking enums or forcing struct alignment can change public C ABI.
+Checks: >
+  *,
+  -altera-struct-pack-align,
+  -altera-unroll-loops,
+  -altera-id-dependent-backward-branch,
+  -llvmlibc-restrict-system-libc-headers,
+  -llvmlibc-implementation-in-namespace,
+  -llvmlibc-callee-namespace,
+  -google-runtime-int,
+  -llvm-header-guard,
+  -performance-enum-size
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*'
 SystemHeaders: false

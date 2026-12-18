@@ -49,6 +49,10 @@ static void test_init_valid(void)
     r = string89_view_init(&v, buf, n);
     string89_test_check_status(r, STRING89_OK,
                                "init: scalar boundaries accepted");
+    if (r != STRING89_OK)
+    {
+        return;
+    }
     string89_test_valid_view(v, "init: valid view is valid");
     string89_test_check(v.data == buf, "init: view borrows input");
     string89_test_check(v.len == n, "init: view length");

@@ -48,7 +48,7 @@ mcmc89_status mcmc89_categorical_step(const void *config, void *instance,
     const void *current;
     void *candidate;
     size_t i, selected = 0;
-    double lp, best = 0.0, sum = 0.0, w, u;
+    double lp = 0.0, best = 0.0, sum = 0.0, w, u;
     int found = 0;
     mcmc89_status s;
     (void)instance;

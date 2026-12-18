@@ -429,7 +429,7 @@ static pmr89_status atom(parser *p, int rhs, pmr89_atom *out)
     pmr89_status st;
     string89 name;
     pmr89_term *terms;
-    pmr89_term value;
+    pmr89_term value = 0;
     size_t count;
     size_t capacity;
     size_t index;

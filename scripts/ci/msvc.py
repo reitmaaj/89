@@ -69,5 +69,5 @@ for language, flags in [("c", cflags),
     src = work / f"smoke.{language}"
     src.write_text(f"#include <{lib[3:]}.h>\nint main(void) {{ {SMOKE[lib]} }}\n")
     exe = work / f"smoke-{language}.exe"
-    run(["cl", "/nologo", "/W4", "/WX", *flags, *inc_args(lib), src, *links, "/Fe" + str(exe)])
+    run(["cl", "/nologo", "/W4", "/WX", *flags, *inc_args(lib), src, "/Fe" + str(exe), "/link", *links])
     run([exe])

@@ -45,10 +45,13 @@ static dlx89_status nfc_bounds(const unsigned char *bytes, size_t len,
     r = unicode89_normalize_work_bound(bytes, len, work_cap);
     if (r != UNICODE89_OK)
     {
-        return DLX89_EUTF8;
+        return r == UNICODE89_EOVERFLOW ? DLX89_ELIMIT : DLX89_EUTF8;
     }
     r = unicode89_normalize_out_bound(bytes, len, out_cap);
-    (void)r;
+    if (r != UNICODE89_OK)
+    {
+        return r == UNICODE89_EOVERFLOW ? DLX89_ELIMIT : DLX89_EUTF8;
+    }
     return DLX89_OK;
 }
 
@@ -103,8 +106,8 @@ dlx89_status dlx89_priv_check_nfc(const dlx89_alloc *alloc,
                                   const unsigned char *bytes, size_t len)
 {
     dlx89_status st;
-    size_t work_cap;
-    size_t out_cap;
+    size_t work_cap = 0;
+    size_t out_cap = 0;
 
     if (bytes == NULL)
     {
