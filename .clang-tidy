@@ -1,0 +1,6 @@
+---
+Checks: '*'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*'
+SystemHeaders: false
+...

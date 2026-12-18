@@ -1,13 +1,23 @@
-# Eightynine (`89`)
+# Eightynine (89)
 
-Monorepo for C89-first libraries, organized as one ordinary directory per library (`lib*89/`). No Git submodules or subtrees are required by the final layout.
+C89-first libraries, organized as ordinary directories within one Git repository.
 
-## Migration status
+## Public-source migration
 
-**Migration in progress.** The individual source repositories remain authoritative until their complete trees have been imported and verified. Do not treat this repository as an exhaustive source distribution yet.
+The first import comprises the ten public repositories listed in
+[imports.tsv](imports.tsv). Each directory was imported as a complete Git
+tree, preserving tracked files, Git modes, licences and data. The manifest
+records the source commit and tree SHA. No private repository, submodule or
+nested Git repository was imported. Legacy repositories remain independent.
 
-The legacy repositories are retained independently. Visibility changes require repository administration access and must follow verified migration, not precede it.
+## Build and verification
 
-## CI policy
+Run the native `just test` (or `make check` for libmcmc89) within each
+library directory. Sibling library dependencies resolve to adjacent
+directories. CI runs independently for each library and for changes to its
+dependencies. [CONVENTIONS.md](CONVENTIONS.md) defines the required gates;
+[docs/ci.md](docs/ci.md) describes the implementation and remaining limits.
 
-Every library runs its own build/test command from its directory with GCC and Clang, C89 and C23 (the explicit `long long` C89 exception), C++98 and the latest supported C++ mode for header and link compatibility, clang-tidy and applicable static analyzers, and ASan/UBSan. Windows MSVC compatibility receives a separate job. `CONVENTIONS.md` defines the release gate.
+The import is an exact snapshot, not an assertion that the imported code
+already satisfies the current development conventions. Do not merge a
+candidate with missing, failing or unexpectedly skipped mandatory gates.

@@ -1,0 +1,14 @@
+dldb89_check
+dldb89_close
+dldb89_create
+dldb89_dump
+dldb89_generation
+dldb89_last_error
+dldb89_load_program
+dldb89_load_text
+dldb89_open
+dldb89_options_init
+dldb89_query_db
+dldb89_replace_rules
+dldb89_status_message
+dldb89_status_name

@@ -1,0 +1,109 @@
+name: Reusable library checks
+on:
+  workflow_call:
+    inputs:
+      library:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  portable:
+    name: ${{ matrix.compiler }} / ${{ matrix.standard }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        standard: [c89, c23]
+        mode: [test, sanitize]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - name: Install compilers and public dependencies
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 clang-19 libsqlite3-dev
+      - name: Native tests, strict headers and C++98/C++23 link and execution
+        run: bash scripts/ci/build.sh "${{ inputs.library }}" "${{ matrix.compiler }}" "${{ matrix.standard }}" "${{ matrix.mode }}"
+  gcc-analysis:
+    name: GCC / ${{ matrix.standard }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [c89, c23]
+        mode: [fanalyzer, lto]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 libsqlite3-dev binutils
+      - run: bash scripts/ci/build.sh "${{ inputs.library }}" gcc "${{ matrix.standard }}" "${{ matrix.mode }}"
+  analysis:
+    name: ${{ matrix.analyzer }} / ${{ matrix.standard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [c89, c23]
+        analyzer: [tidy, cppcheck, ctu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y clang-19 clang-tidy-19 clang-tools-19 cppcheck libsqlite3-dev python3-venv
+      - name: Install CodeChecker CTU driver
+        if: matrix.analyzer == 'ctu'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/codechecker"
+          "$RUNNER_TEMP/codechecker/bin/pip" install codechecker
+          echo "$RUNNER_TEMP/codechecker/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/llvm"
+          for tool in clang clang++ clang-tidy clang-extdef-mapping; do
+            ln -s "$(command -v "$tool-19")" "$RUNNER_TEMP/llvm/$tool"
+          done
+          echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
+      - name: Build and collect real compilation commands
+        run: bash scripts/ci/build.sh "${{ inputs.library }}" clang "${{ matrix.standard }}" test
+      - name: Run independent static analysis even if compilation failed
+        if: always()
+        run: bash scripts/ci/analyze.sh "${{ inputs.library }}" "${{ matrix.analyzer }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "${{ inputs.library }}-${{ matrix.analyzer }}-${{ matrix.standard }}-analysis"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  msvc:
+    name: Windows / MSVC C11 and C++ latest portability
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: SQLite dependency
+        if: inputs.library == 'libdldb89'
+        run: vcpkg install sqlite3:x64-windows
+      - run: python scripts/ci/msvc.py "${{ inputs.library }}"
+  supplementary:
+    name: Native convention and deeper tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y clang-19 clang-tools-19 valgrind gcc-multilib g++-multilib libsqlite3-dev
+      - working-directory: ${{ inputs.library }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.library }}" in
+            libcat89|libdatalog89|libunicode89) just api-convention error-convention ;;
+            libstring89) just api-convention error-convention valgrind test32 ;;
+            libjson89) just api-convention error-convention valgrind test32 ;;
+            libdlx89) just api-convention error-convention valgrind coverage coverage-selftest ;;
+            libdldb89|libdlq89|libpmr89|libmcmc89) echo 'No additional native convention/Valgrind recipe in imported project.' ;;
+            *) exit 2 ;;
+          esac

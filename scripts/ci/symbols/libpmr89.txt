@@ -1,0 +1,15 @@
+pmr89_apply
+pmr89_match
+pmr89_state_facts
+pmr89_state_free
+pmr89_state_new
+pmr89_status
+pmr89_text_document_free
+pmr89_text_document_rules
+pmr89_text_document_state
+pmr89_text_parse
+pmr89_text_print_document
+pmr89_text_print_rule
+pmr89_text_print_state
+pmr89_text_symbols_free
+pmr89_text_symbols_new

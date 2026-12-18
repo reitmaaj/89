@@ -1,0 +1,26 @@
+name: libcat89
+on:
+  push:
+    paths:
+      - 'libcat89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libcat89.yml'
+  pull_request:
+    paths:
+      - 'libcat89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libcat89.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/library-ci.yml
+    with:
+      library: libcat89

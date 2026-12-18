@@ -1,0 +1,30 @@
+name: libjson89
+on:
+  push:
+    paths:
+      - 'libjson89/**'
+      - 'libstring89/**'
+      - 'libunicode89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libjson89.yml'
+  pull_request:
+    paths:
+      - 'libjson89/**'
+      - 'libstring89/**'
+      - 'libunicode89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libjson89.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/library-ci.yml
+    with:
+      library: libjson89

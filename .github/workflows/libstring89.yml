@@ -1,0 +1,28 @@
+name: libstring89
+on:
+  push:
+    paths:
+      - 'libstring89/**'
+      - 'libunicode89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libstring89.yml'
+  pull_request:
+    paths:
+      - 'libstring89/**'
+      - 'libunicode89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libstring89.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/library-ci.yml
+    with:
+      library: libstring89

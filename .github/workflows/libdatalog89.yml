@@ -1,0 +1,26 @@
+name: libdatalog89
+on:
+  push:
+    paths:
+      - 'libdatalog89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libdatalog89.yml'
+  pull_request:
+    paths:
+      - 'libdatalog89/**'
+      - 'scripts/ci/**'
+      - '.clang-tidy'
+      - 'CONVENTIONS.md'
+      - '.github/workflows/library-ci.yml'
+      - '.github/workflows/libdatalog89.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/library-ci.yml
+    with:
+      library: libdatalog89
