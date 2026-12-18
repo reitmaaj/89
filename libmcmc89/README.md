@@ -20,22 +20,20 @@ alone does not require libm. No global mutable state.
 
 ## Build
 
-    just build
-    just test
-    just examples
-    just green
-    just bench
-
-The Makefile also works without just:
-
+    make build
+    make test
+    make examples
     make check
-    make core
+    make sanitize
     make bench
-    make green
+
+The Makefile targets POSIX.1-2017 and GNU Make. Override compiler and build
+settings on the command line, for example `make CC=clang STD=c23 check`.
+Use a separate BUILD directory when changing compiler flags or language mode.
+The legacy `make green` matrix remains available; it is not a Green C gate.
 
 Green targets compile and run tests/examples with GCC and Clang in strict
-C89 and C2x modes, plus address/undefined-behaviour sanitizers. Set C23=c23
-on compilers accepting the finalized flag. All numerical code assumes
+C89 and C2x modes, plus address/undefined-behaviour sanitizers. Set C23=c2x only on older compilers lacking the finalized flag. All numerical code assumes
 non-trapping binary floating-point, at least 53 significand bits in double,
 and normal finite-value checks (do not use -ffast-math).
 

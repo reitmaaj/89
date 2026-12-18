@@ -1,6 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Run independent static gates on the captured native compiler commands.
-set -euo pipefail
+set -eu
 lib=$1 analyzer=$2
 root=$(cd "$(dirname "$0")/../.." && pwd)
 db="$root/.ci-results/$lib/compile_commands.json"

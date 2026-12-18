@@ -14,8 +14,9 @@ repairs. No submodules or nested Git repositories were imported.
 
 ## Build and verification
 
-Run the native `just test` (or `make check` for libmcmc89, `make test` for libre89) within each
-library directory. Sibling library dependencies resolve to adjacent
+The build migration targets portable Make and retires Just incrementally.
+Run `make check` in libmcmc89, `make test` in libre89, and the existing native
+recipes in libraries not yet migrated. See [the migration record](docs/build-migration.md). Sibling library dependencies resolve to adjacent
 directories. CI runs independently for each library and for changes to its
 dependencies. [CONVENTIONS.md](CONVENTIONS.md) defines the required gates;
 [docs/ci.md](docs/ci.md) describes the implementation and remaining limits.

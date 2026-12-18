@@ -122,11 +122,52 @@ jobs:
     needs: select
     if: needs.select.outputs.cat == 'true'
     uses: ./.github/workflows/libcat89-optimization.yml
+  portable-build:
+    name: Portable build pilot
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        make: [gnu, pdp]
+        shell: [dash, bash]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Lint migrated scripts in both language modes
+        run: |
+          for script in scripts/ci/build.sh scripts/ci/analyze.sh scripts/ci/portable-build.sh; do
+            shellcheck --shell=sh --severity=style "$script" || exit 1
+            shellcheck --shell=bash --severity=style "$script" || exit 1
+          done
+      - name: Fetch pinned independent POSIX Make
+        if: matrix.make == 'pdp'
+        uses: actions/checkout@v4
+        with:
+          repository: rmyorston/pdpmake
+          ref: 02f03e299ac141817675e2b0d876741ceef136a4
+          path: .portable-tools/pdpmake
+          persist-credentials: false
+      - name: Exercise the selected native implementations
+        env:
+          MAKE_KIND: ${{ matrix.make }}
+          SHELL_KIND: ${{ matrix.shell }}
+        run: |
+          if [ "$MAKE_KIND" = pdp ]; then
+            (cd .portable-tools/pdpmake && make) || exit 1
+            make_tool="$PWD/.portable-tools/pdpmake/make"
+          else
+            make_tool=$(command -v make)
+          fi
+          recipe_shell=$(command -v "$SHELL_KIND")
+          "$recipe_shell" scripts/ci/portable-build.sh "$make_tool" "$recipe_shell"
   gate:
     name: Required CI gate
     if: always()
     runs-on: ubuntu-24.04
-    needs: [select, libraries, codeql, artifacts, osv, osv-sbom, cat-extensions, cat-game, cat-graph, cat-optimization]
+    needs: [select, libraries, codeql, artifacts, osv, osv-sbom, cat-extensions, cat-game, cat-graph, cat-optimization, portable-build]
     env:
       RESULTS: ${{ toJSON(needs) }}
       CAT_REQUIRED: ${{ needs.select.outputs.cat }}
@@ -136,7 +177,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           results = json.loads(os.environ["RESULTS"])
-          common = {"select", "libraries", "codeql", "artifacts", "osv", "osv-sbom"}
+          common = {"select", "libraries", "codeql", "artifacts", "osv", "osv-sbom", "portable-build"}
           optional = {"cat-extensions", "cat-game", "cat-graph", "cat-optimization"}
           expected = common | optional
           if set(results) != expected or os.environ["CAT_REQUIRED"] not in ("true", "false"):

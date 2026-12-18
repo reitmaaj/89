@@ -450,3 +450,24 @@ mandatory check. Document genuine inapplicability and toolchain limitations
 as specified above; require successful runs for supported configurations.
 Optional and recommended checks do not become universal merge gates unless
 adopted explicitly by the repository.
+
+### Build-language portability
+
+New and migrated Makefiles must use the intersection of POSIX.1-2017 Make
+and native GNU Make. Test under GNU Make and an independent POSIX Make
+implementation; do not substitute a GNU compatibility mode for the latter.
+Use explicit rules, portable macro assignments and dependency prerequisites.
+Make linting is deferred. GNU-only syntax is not an accepted default.
+
+New and migrated shell scripts and Make recipes must use the intersection of
+POSIX.1-2017 sh and native Bash. Run ShellCheck with `--shell=sh` and
+`--shell=bash`, treating diagnostics in either mode as failures. Execute
+representative workflows under dash and ordinary Bash, not Bash POSIX mode.
+Move substantial recipes into independently lintable scripts. Prefer POSIX
+utility interfaces; document necessary tool-specific exceptions.
+
+Retire Just after preserving each library's existing build, test and analysis
+capabilities. Keep libraries independently buildable and distributable. Build
+commands must not fetch or install dependencies implicitly. The staged migration
+and remaining legacy exceptions are recorded in `docs/build-migration.md`.
+Existing mandatory verification gates remain in force throughout migration.

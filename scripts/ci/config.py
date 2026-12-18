@@ -20,6 +20,34 @@ DEPS = {
 CI_DEPS = {name: list(deps) for name, deps in DEPS.items()}
 CI_DEPS["libre89"].append("libunicode89")
 CI_DEPS["libpmr89"].append("librepl89")
+def dependency_order(graph):
+    """Return prerequisites before dependents; reject unknown edges and cycles."""
+    done = set()
+    active = set()
+    order = []
+
+    def visit(name):
+        if name in active:
+            raise ValueError(f"dependency cycle at {name}")
+        if name in done:
+            return
+        if name not in graph:
+            raise ValueError(f"unknown dependency {name}")
+        active.add(name)
+        for dep in graph[name]:
+            visit(dep)
+        active.remove(name)
+        done.add(name)
+        order.append(name)
+
+    for name in sorted(graph):
+        visit(name)
+    return order
+
+
+dependency_order(DEPS)
+dependency_order(CI_DEPS)
+
 # A real C call / reference in both C and C++ ensures the archive is linked.
 SMOKE = {
     "libcat89": "return cat89_status_name((cat89_status)0) ? 0 : 1;",

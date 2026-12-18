@@ -8,10 +8,22 @@ from select_libraries import select, validate_inventory
 from check_sarif import check
 from cppcheck_gate import unresolved
 from artifact_sbom import closure, digest
-from config import DEPS
+from config import DEPS, CI_DEPS, dependency_order
 from valgrind_native import native_commands
 
 class SelectionTest(unittest.TestCase):
+    def test_dependency_order(self):
+        for graph in (DEPS, CI_DEPS):
+            order = dependency_order(graph)
+            self.assertEqual(set(order), set(graph))
+            for name, deps in graph.items():
+                for dep in deps:
+                    self.assertLess(order.index(dep), order.index(name))
+        with self.assertRaises(ValueError):
+            dependency_order({"a": ["b"]})
+        with self.assertRaises(ValueError):
+            dependency_order({"a": ["b"], "b": ["a"]})
+
     def test_inventory(self):
         validate_inventory([*DEPS, "scripts"])
         with self.assertRaises(ValueError):

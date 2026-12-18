@@ -1,6 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Usage: build.sh LIBRARY gcc|clang c89|c23 test|debug|release|coverage|valgrind|sanitize|lto|fanalyzer [32|64]
-set -euo pipefail
+set -eu
 lib=$1 compiler=$2 standard=$3 mode=$4
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
@@ -9,7 +9,9 @@ case "$compiler" in
   clang) realcc=${CLANG:-clang-19}; realcxx=${CLANGXX:-clang++-19};;
   *) exit 2;;
 esac
-export CI_REAL_CC=$(command -v "$realcc") CI_REAL_CXX=$(command -v "$realcxx")
+CI_REAL_CC=$(command -v "$realcc")
+CI_REAL_CXX=$(command -v "$realcxx")
+export CI_REAL_CC CI_REAL_CXX
 export CI_STANDARD=$standard CI_MODE=$mode CI_ARCH=${5:-64}
 case "$CI_ARCH" in 32|64) ;; *) exit 2;; esac
 case "$mode" in test|debug|release|coverage|valgrind|sanitize|lto|fanalyzer) ;; *) exit 2;; esac
@@ -18,7 +20,7 @@ case "$mode" in test|debug|release|coverage|valgrind|sanitize|lto|fanalyzer) ;; 
 # Export an absolute executable for native recipes; intercept hardcoded tools
 # (e.g. unicode89 Makefile's gcc, dlq89 header recipes' gcc and clang).
 wrap=$(mktemp -d)
-trap 'rm -rf "$wrap"' EXIT
+trap 'rm -rf "$wrap"' 0
 cp "$root/scripts/ci/compiler.py" "$wrap/driver"
 chmod +x "$wrap/driver"
 for name in cc gcc clang c++ g++ clang++; do ln -s driver "$wrap/$name"; done
@@ -53,7 +55,7 @@ case "$lib" in
     rm -f build/cxx &&
     make WITH_UNICODE89=1 CSTD="$standard" CXXSTD=c++23 build/cxx &&
     ./build/cxx &&
-    { if [[ "$mode" == valgrind ]]; then
+    { if [ "$mode" = valgrind ]; then
         python3 "$root/scripts/ci/valgrind_native.py" "$lib"
       fi; })
     unicode_status=$?
@@ -63,7 +65,7 @@ case "$lib" in
     make WITH_UNICODE89=0 CSTD="$standard" CXXSTD=c++23 build/cxx &&
     ./build/cxx)
     standalone_status=$?
-    (( unicode_status == 0 && standalone_status == 0 ))
+    [ "$unicode_status" -eq 0 ] && [ "$standalone_status" -eq 0 ]
     ;;
   librepl89)
     make -C ../libunicode89 CC="$CC" libunicode89 &&
@@ -86,11 +88,11 @@ unique = {json.dumps(row, sort_keys=True): row for row in rows}
 with open(sys.argv[2], "w") as f:
     json.dump(list(unique.values()), f, indent=2)
 PY
-if [[ "$mode" == lto && "$native_status" == 0 && "$header_status" == 0 ]]; then
+if [ "$mode" = lto ] && [ "$native_status" -eq 0 ] && [ "$header_status" -eq 0 ]; then
     python3 "$root/scripts/ci/structural.py" "$lib"
 fi
 
-if (( native_status != 0 || header_status != 0 )); then exit 1; fi
-if [[ "$mode" == valgrind ]]; then
+if [ "$native_status" -ne 0 ] || [ "$header_status" -ne 0 ]; then exit 1; fi
+if [ "$mode" = valgrind ]; then
     python3 "$root/scripts/ci/valgrind_native.py" "$lib"
 fi
