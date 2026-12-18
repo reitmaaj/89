@@ -1,0 +1,75 @@
+# libdlx89 examples
+
+Fifty DLX 1 documents ordered from one nullary fact to a large multi-feature
+program. Every `NNNN-name.dl` is valid and has a checked-in canonical
+companion `NNNN-name.canon`; `just examples` verifies that each parses, that
+the canonical writer reproduces the `.canon` byte for byte, and that writing
+the canonical form again is idempotent.
+
+DLX 1 has no comments, so the examples carry no prose of their own; this file
+is the guide. Canonical form always uses `pred(`, `", "` between terms,
+`" :- "`, `", "` between body atoms, and a trailing `.` plus one LF.
+
+Try one:
+
+```sh
+just build
+./build/check parse examples/0011-parent-ancestor.dl   # OK
+./build/check write examples/0011-parent-ancestor.dl   # canonical DLX
+just examples                                          # verify all 50
+```
+
+## Tiers
+
+| # | File | What it exercises |
+|---|------|-------------------|
+| 1 | `0001-nullary-fact.dl` | a single zero-arity fact |
+| 2 | `0002-string-fact.dl` | a string constant |
+| 3 | `0003-integer-fact.dl` | a negative integer constant |
+| 4 | `0004-two-string-facts.dl` | two string facts |
+| 5 | `0005-mixed-arity-two.dl` | string + integer, arity 2 |
+| 6 | `0006-first-rule.dl` | the first rule over edge facts |
+| 7 | `0007-head-constant.dl` | constant in the head, body-only variable |
+| 8 | `0008-nullary-rule.dl` | nullary head and body |
+| 9 | `0009-repeated-variable.dl` | a repeated variable imposes equality |
+| 10 | `0010-duplicates.dl` | duplicate facts and a repeated body atom |
+| 11 | `0011-parent-ancestor.dl` | parent/ancestor transitive closure |
+| 12 | `0012-path-closure.dl` | the generic path closure idiom |
+| 13 | `0013-reachable.dl` | reachability over `link` |
+| 14 | `0014-cycle.dl` | reverse reachability around a cycle |
+| 15 | `0015-two-edge-kinds.dl` | closure over two joined edge kinds |
+| 16 | `0016-even-odd.dl` | even/odd mutual recursion |
+| 17 | `0017-mother-father.dl` | ancestry via mother and father |
+| 18 | `0018-descendant-chain.dl` | forward descendant closure |
+| 19 | `0019-reverse-reach.dl` | reachability from a source set |
+| 20 | `0020-diamond.dl` | diamond dependency closure |
+| 21 | `0021-arity-identity.dl` | `state/0`, `state/1`, `state/2` coexist |
+| 22 | `0022-name-collision.dl` | predicate and variable share a spelling |
+| 23 | `0023-arity-in-body.dl` | one name at two arities in a body |
+| 24 | `0024-flags.dl` | nullary flags combined by rules |
+| 25 | `0025-arity-four.dl` | a 4-arity join |
+| 26 | `0026-greek.dl` | Greek identifiers |
+| 27 | `0027-cyrillic.dl` | Cyrillic identifiers; distinct confusables |
+| 28 | `0028-cjk.dl` | CJK identifiers and strings |
+| 29 | `0029-string-escapes.dl` | `\n`, `\t`, `\"`, `\\`, `\u{...}` |
+| 30 | `0030-canonical-strings.dl` | canonically equivalent strings stay distinct |
+| 31 | `0031-zero-negative.dl` | zero and negative integers |
+| 32 | `0032-huge-positive.dl` | arbitrary-precision positive integer |
+| 33 | `0033-huge-negative.dl` | arbitrary-precision negative integer |
+| 34 | `0034-many-integers.dl` | many integer constants |
+| 35 | `0035-integer-join.dl` | integer-keyed closure |
+| 36 | `0036-chain-50.dl` | a 50-fact chain with closure |
+| 37 | `0037-star-100.dl` | a 100-fact star with closure |
+| 38 | `0038-wide-body.dl` | a 10-atom rule body |
+| 39 | `0039-many-arities.dl` | one name at five arities |
+| 40 | `0040-wide-mixed.dl` | several rules mixing constants and joins |
+| 41 | `0041-packages.dl` | package dependency closure |
+| 42 | `0042-org-chart.dl` | reporting closure and peer join |
+| 43 | `0043-triangles.dl` | triangle detection by self-join |
+| 44 | `0044-schedule.dl` | precedence order and blocking |
+| 45 | `0045-supply-chain.dl` | a three-relation join |
+| 46 | `0046-genealogy.dl` | full genealogy with common ancestors |
+| 47 | `0047-reaching-defs.dl` | compiler-style reaching definitions |
+| 48 | `0048-network-failover.dl` | primary/backup routes and failover |
+| 49 | `0049-knowledge-graph.dl` | 4-arity joins with a Unicode predicate |
+| 50 | `0050-grand-finale.dl` | every feature combined |

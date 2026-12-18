@@ -1,0 +1,8 @@
+Portable directed multigraph views, immutable CSR snapshots, finite span and
+ACSet adapters, filtering/reweighting, reversal, path composition and typed
+search/analysis provider contracts. The graph core requires no external
+solver. Algorithms are provided by optional graph_boost.
+
+Graph topology and categorical state remain caller-owned; views borrow their
+providers. Implicit providers must supply canonical stable state IDs.
+Callbacks must propagate emitter errors. A query observes one snapshot.

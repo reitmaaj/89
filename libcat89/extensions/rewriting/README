@@ -1,0 +1,3 @@
+Monic DPO rewriting in finite ACSet categories. Constructs the complement
+by deletion subject to the dangling condition, then the result by gluing.
+Returns both squares and their maps; nonmonic rewriting is unsupported.

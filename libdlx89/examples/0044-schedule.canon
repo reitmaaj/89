@@ -1,0 +1,8 @@
+before("fetch", "build").
+before("build", "test").
+before("test", "deploy").
+before("lint", "test").
+order(x, y) :- before(x, y).
+order(x, z) :- before(x, y), order(y, z).
+ready(x, y) :- order(x, y).
+blocked(x, y) :- order(y, x).

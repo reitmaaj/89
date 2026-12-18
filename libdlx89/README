@@ -1,0 +1,75 @@
+# libdlx89
+
+DLX 1 interchange format in strict ISO C89: reader, validator, canonical
+writer. DLX is a textual interchange format for finite positive Datalog.
+
+```text
+DLX document -> parse + validate -> dlx89_program -> canonical writer
+```
+
+The library owns syntax, lexical representation, structural validity, and
+canonical serialization. It performs no evaluation.
+
+## Features
+
+- Strict UTF-8; Unicode `XID_Start`/`XID_Continue` identifiers.
+- Non-NFC identifiers are rejected, never silently normalized.
+- No sigil or capitalization convention: an identifier is a predicate in
+  predicate position and a variable in term position.
+- Predicate identity is `(identifier, arity)`; parentheses are mandatory.
+- String constants with `\" \\ \n \r \t \u{HEX}` escapes; contents are not
+  normalized.
+- Arbitrary-precision integer constants in canonical decimal form.
+- Ground facts and safe positive rules (`HeadVars ⊆ BodyVars`).
+- Duplicate facts and repeated body atoms are syntactically valid.
+- No comments, negation, functions, arithmetic, aggregates, queries, or
+  declarations.
+
+## Public API
+
+`include/dlx89.h`:
+
+```c
+dlx89_status dlx89_parse(dlx89_program **out, const void *data, size_t size,
+                         const dlx89_alloc *alloc, dlx89_error *error);
+void         dlx89_program_destroy(dlx89_program *program);
+dlx89_status dlx89_write(const dlx89_program *program, dlx89_sink *sink,
+                         dlx89_error *error);
+```
+
+A program is opaque. Its clauses, atoms, and terms are read through borrowed
+read-only views; the writer emits one canonical spelling of any valid program.
+`dlx89_status_name` and `dlx89_status_message` are total and allocation-free.
+
+The token stream is exposed as the named extension `include/dlx89/lexer.h` for
+tooling and tests.
+
+## Build and test
+
+```sh
+just build             # strict C89 archive build/libdlx89.a
+just headers           # public headers compile standalone (GCC + Clang)
+just smoke             # one end-to-end path first
+just unit              # per-concern unit programs
+just fault             # allocation failure at every allocation point
+just differential      # libdlx89 vs. the Python reference parser
+just stress            # many facts and a wide rule
+just fuzz              # random bytes and mutated seeds
+just test              # smoke, unit, fault, differential, stress, fuzz
+just sanitize          # ASan + UBSan fast suite
+just coverage          # 100% line and branch coverage gate
+just valgrind          # fast suite under memcheck
+just fuzz-libfuzzer    # optional libFuzzer campaign
+just examples          # 50 graded examples, each with a canonical companion
+just green             # sibling green toolchain matrix
+just check             # green, lint, tests, and family audits
+just correctness       # alias for check
+just robustness        # sanitize, fault, fuzz
+just deep              # differential, stress, generated, coverage, valgrind
+just release           # check plus sanitizers, baseline, coverage, valgrind
+just baseline / lint / format / api-convention / error-convention / doctor / clean
+```
+
+DLX string and identifier bytes come from sibling `libunicode89`; the Justfile
+builds it first (`just deps`). `.agent/` holds concept, stories, design,
+scenarios, and acceptance documents; the project builds without it.

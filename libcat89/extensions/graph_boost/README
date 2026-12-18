@@ -1,0 +1,24 @@
+Optional C++17 Boost.Graph provider. Public API is C89. Search uses BGL
+breadth_first_visit, depth_first_visit and astar_search_no_init with lazy
+incidence views. Dijkstra is the zero-heuristic case of that BGL algorithm;
+multi-source Dijkstra adds an internal zero-cost source, never published.
+Finite topological, weak and strong component queries use BGL adjacency
+lists. All algorithms are header-based, requiring no Boost binary library.
+
+Search retains generated adjacency per query; no global caches. Vertices
+are interned into dense private IDs. Maps for unvisited vertices default to
+white/infinity, and BGL reopens improved black vertices. Predecessor edge
+identity survives parallel arcs. Providers must supply stable successors and
+nonnegative finite costs for weighted search, even on unvisited edges.
+
+Vertex/edge/expansion limits and cooperative cancellation apply to lazy
+generation and traversal. Structural budgets apply to graph materialization;
+cancellation is also checked after the structural algorithm. Hard byte limits
+are explicitly unsupported because BGL allocates internal storage. Caller
+allocators govern published results and portable snapshots, not C++ scratch
+storage. No C++ exception may escape the public C ABI.
+
+A* optimality depends on the caller's admissibility promise and nonnegative
+costs; floating-point results are numerical, not exact certificates.
+DFS paths are feasible, not optimal. The portable path validator can replay
+an answer independently on the same view.

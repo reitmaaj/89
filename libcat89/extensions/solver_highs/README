@@ -1,0 +1,3 @@
+Optional HiGHS C API LP/MILP provider. Configure HIGHS_CFLAGS and HIGHS_LIBS
+for the installation. Independent per-call contexts; no dependency on Z3.
+Numerical conclusions are not exact proof certificates.

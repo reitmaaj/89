@@ -1,0 +1,3 @@
+Typed finite expression DAG evaluation over borrowed ordinal vectors and total
+function tables. Nominal types, static DAG validation, eager execution, and
+Boolean fibre reduction. No parser, solver, callbacks or game semantics.

@@ -1,0 +1,3 @@
+state().
+state(x) :- source(x).
+state(x, y) :- edge(x, y).

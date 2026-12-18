@@ -1,0 +1,6 @@
+mother("alice", "bob").
+father("carol", "alice").
+ancestor(x, y) :- mother(x, y).
+ancestor(x, y) :- father(x, y).
+ancestor(x, z) :- mother(x, y), ancestor(y, z).
+ancestor(x, z) :- father(x, y), ancestor(y, z).

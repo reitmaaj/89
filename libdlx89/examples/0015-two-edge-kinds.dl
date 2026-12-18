@@ -1,0 +1,7 @@
+road("a", "b").
+road("b", "c").
+rail("c", "d").
+link(x, y) :- road(x, y).
+link(x, y) :- rail(x, y).
+path(x, y) :- link(x, y).
+path(x, z) :- link(x, y), path(y, z).

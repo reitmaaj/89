@@ -1,0 +1,7 @@
+depends("app", "liba").
+depends("app", "libb").
+depends("liba", "core").
+depends("libb", "core").
+depends("core", "base").
+requires(x, y) :- depends(x, y).
+requires(x, z) :- depends(x, y), requires(y, z).

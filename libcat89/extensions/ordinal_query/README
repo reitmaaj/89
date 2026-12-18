@@ -1,0 +1,3 @@
+Generic finite Cartesian binding, conjunction ordering, stable distinct
+projection and streaming hash equality joins. No game-specific semantics,
+solver dependencies, global mutable state or dense join allocation.

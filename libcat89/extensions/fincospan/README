@@ -1,0 +1,3 @@
+Finite cospans modulo apex isomorphism: canonical boundary partition plus
+isolated apex cardinality. Composition performs pushout gluing with
+union-find and preserves newly hidden components and isolated points.

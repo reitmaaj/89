@@ -1,0 +1,6 @@
+link("a", "b").
+link("b", "c").
+link("c", "d").
+link("d", "e").
+reachable(x, y) :- link(x, y).
+reachable(x, z) :- link(x, y), reachable(y, z).

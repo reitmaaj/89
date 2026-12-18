@@ -1,0 +1,260 @@
+# libcat89
+
+A small, representation-neutral generic category-theory library for strict
+ISO C89. It models a category directly as
+
+    (Ob, Mor, dom, cod, id, compose)
+
+and layers derived categorical structures above that core. The category
+core carries no assumption about finiteness, enumerability, decidable equality,
+executable morphisms, canonical forms, or any derived structure. Laws are
+contracts promised by backends; optional checkers verify them when the required
+capabilities exist.
+
+## Design in one line
+
+    minimal category core
+    + strictly layered categorical structures
+    + orthogonal computational capabilities (equality, enumeration)
+
+## Public layout
+
+The core header `cat89.h` is the essential public API: the category core
+(`cat89_category`, `cat89_obj`, `cat89_mor` and their operations), the
+status domain, the allocator, and the orthogonal equality/enumeration
+capabilities.
+
+The extended API lives under `include/cat89/`, one header per capability;
+each includes `<cat89.h>` and only the extension headers its exposed
+declarations require:
+
+- `functor.h`, `nat.h` — 1-categorical algebra.
+- `diagram.h`, `cone.h`, `cocone.h`, `limit.h`, `colimit.h` — diagrams,
+  cones/cocones, limits/colimits.
+- `iso.h`, `split.h` — derived structures wrapping ordinary morphisms
+  (CAT-I3).
+- `opposite.h`, `product.h`, `comma.h`, `arrow.h`, `slice.h`, `coslice.h` —
+  generic wrapper categories (pairs, spans, commutative squares, triangles).
+- `finite.h`, `free.h`, `thin.h` — concrete reference backends.
+- `shape.h`, `find.h` — finite shape categories and the terminal/initial,
+  binary-product/coproduct, equalizer/coequalizer and pullback/pushout
+  finders.
+- `check.h` — explicit law checking, including the exhaustive library
+  sweeps.
+
+The core header includes nothing derived (enforced by the architecture
+gate).
+
+## Implemented and green
+
+Each module below passes the workspace `green` matrix (strict C89∩C23 under
+GCC and Clang, clang-tidy, canonical Allman format) and has unit tests:
+
+- category core (`status`/`alloc`/`core`)
+- equality + enumeration capabilities
+- finite backend (builder, immutable store, category/eq/enumeration)
+- free (path) and thin (preorder) backends
+- functor, natural transformation (core, vertical/whisker/horizontal), iso,
+  split mono/epi
+- local law checkers and the **exhaustive category-law checker**
+  (`cat89_check_category_exhaustive`, identity + associativity over an
+  enumerated finite ambient)
+- **exhaustive derived law-family sweeps** (W5): iso, split mono/epi, functor
+  (identity + composition), naturality, and cone/cocone commutation cells, each
+  counting into a `cat89_check_result` and refusing with `CAT89_NOT_SUPPORTED`
+  when a required capability is absent
+- opposite-category construction
+- generic wrapper categories: product, comma (over functors), arrow, slice,
+  coslice
+- shape categories (`shape.h`) and terminal/initial object finders (`find.h`)
+- **finite universal-construction finders** (`findlim.h`, W4.2): binary
+  product/coproduct, equalizer/coequalizer, and pullback/pushout, each returning
+  a genuine `cat89_limit`/`cat89_colimit` over the relevant shape diagram whose
+  cone/cocone carries a working universal `factor` (CAT-I9). Decoy apices are
+  never substituted for the genuine apex.
+- hardening (W6): mock-backend observer/context split, an allocator-failure
+  campaign across the finite builder, shape, every wrapper/derived constructor,
+  and the finders (error-atomic under injected single-allocation failure), a
+  mock callback-failure matrix confirming verbatim status propagation, and a
+  clean `just sanitize` (ASan+UBSan+LSan) over the whole suite
+- ABI/architecture audit gates (W7): core-header isolation, header include-graph
+  acyclicity, exported-symbol inventory, and struct-exposure review
+- correctness closure: mandatory `owns_obj`/`owns_mor` provenance enforced by
+  every raw-handle API; representation-independent object identity; one-pass
+  finder enumeration; failure-atomic finite builder with full validation;
+  checked size/refcount arithmetic; unambiguous factor cardinality
+
+## Build and test
+
+    just build        # strict C89, archive build/libcat89.a (src objects only)
+    just smoke        # one end-to-end path first
+    just unit         # per-concern unit programs
+    just test         # smoke then unit
+    just headers      # each public header compiles standalone
+    just green        # sibling green toolchain matrix
+    just arch         # ABI/architecture hygiene gates (also run by lint)
+    just sanitize     # whole suite under ASan+UBSan+LSan (must stay clean)
+    just lint / format / doctor / clean
+
+The green driver lives at ../../green/.agent/tmp/build/green (override GREEN).
+`just baseline` (`c89-baseline.mk`) is NOT maintained; green + lint + the
+Justfile recipes (including `just sanitize`) are the gates of record.
+
+## Status
+
+The v1 scope is implemented and green: the category core, orthogonal
+capabilities, the concrete backends (finite/free/thin), the 1-categorical
+algebra, the wrapper categories, universal structure (diagrams, cones,
+limits/colimits, and the finite universal-construction finders), the exhaustive
+law-family checkers, hardening (allocator/callback failure + sanitizer-clean),
+and the ABI/architecture audit. Deferred to v2: adjunctions, monads,
+monoidal/enriched settings, profunctors/presheaves, Kan extensions,
+fibrations, higher categories, toposes, and model categories.
+
+## V2 development (unverified branch)
+
+The computational extension adds no declarations to cat89.h. Named
+extensions implement:
+
+- finset.h: finite ordinals and total functions, extensional equality,
+  direct pullbacks, Cartesian tensor and characteristic predicates.
+- pullback.h: a constructive capability returning the existing limit
+  representation, including universal factorization.
+- monoidal.h / symmetric.h: strict tensor functors, symmetry and local
+  unit, associativity, involution, naturality and hexagon checks.
+- span.h: the explicit finite-span quotient, with sparse natural-number
+  multiplicities and checked arithmetic.
+- adjunction.h: unit/counit witnesses and local triangle checks.
+- predicate.h: representable Boolean doctrine; reindexing is composition,
+  with direct image and derived universal quantification.
+- fixpoint.h: bounded iteration in a fixed hom-set with explicit equality.
+- generator.h: optional lazy enumeration of designated outgoing arrows.
+
+See spec/0001-computational.md for the contracts and deliberate restrictions.
+Unit tests accompany the modules. The v2 branch must pass the existing
+build, unit, sanitizer, architecture and green gates before merging; no
+claim of passing those gates is made here.
+
+Dynamic transport benchmark: see bench/transport/README.md. Run
+"just bench-check" for differential verification or "just bench small"
+for complete workload timings against the direct C89 reference.
+
+Performance extension: finite truth-valued maps are packed internally;
+identities are implicit and cat89_finset_copy exports a complete map.
+See cat89/finset_reachability.h for an optional indexed least-fixed-point
+capability with incremental edge additions and safe deletion fallback.
+The transport benchmark compares dense, indexed and direct C89 modes.
+
+Indexed free categories: cat89_free_category_new_indexed accepts a stable
+vertex hash consistent with the provider's vertex_same equivalence. The
+legacy constructor remains available for graphs without a hash. Indexed
+interning uses checked growing buckets and retains canonical object handles;
+collisions still use provider equality. Path semantics are unchanged.
+
+## Extensibility (development branch)
+
+The minimal category core remains independent of concrete backends.
+`cat89/extension.h` provides checked backend-token context access for
+independently implemented backends. Fixed-point iteration now lives in
+`extensions/fixpoint/`; existing public headers and normal build commands
+remain unchanged.
+
+    just build-core
+    just test-core
+    make PROFILE=core test
+
+See spec/0002-extensibility.md for the staged migration. All concrete v2 backends now reside under extensions/. Public include paths
+remain unchanged. The manifest declares standard/optional extensions and
+their dependencies; a resolver rejects missing dependencies and cycles.
+
+    make PROFILE=foundation build
+    make PROFILE=foundation test
+    make EXTENSIONS="finset span" build
+    just extension-layout
+    just build-full
+
+Standard, core, foundation, selected and full builds use distinct archive
+locations, except that the standard build retains build/libcat89.a. The
+foundation and selected tests link every object to detect unresolved
+dependencies; the full bundled regression suite remains just test.
+The standard profile includes the solver-independent finite-domain
+constraint extension and exhaustive native reference solver. Z3 is optional:
+
+    make EXTENSIONS="solver_native solver_z3" build
+    just test-z3
+
+Install Z3 development headers/library only for that profile. Set Z3_CFLAGS
+and Z3_LIBS for nonstandard installations. The initial solver IR supports
+finite-domain variables, equality, disequality and allowed tuple tables;
+SAT witnesses are validated independently and UNKNOWN is never UNSAT.
+
+The finset_query extension demonstrates categorical lowering with exact
+left and right factorization queries. Supply either native or Z3 solver
+callbacks; a satisfying model yields an ordinary FinSet morphism, checked
+against the original composition equation.
+
+General finite-diagram constructive limits and colimits are available via
+cat89/construct.h and cat89/finset_construct.h. The specialized indexed
+pullback remains available independently.
+
+General monoidal structures now accept associator and unitor isomorphism
+providers. Local triangle and pentagon checkers complement the strict laws.
+The existing symmetric wrapper still requires a strict monoidal structure.
+
+The presentation extension supplies immutable typed graphs with parallel
+path equations, a category of path representatives, and bounded congruence
+search distinguishing proved equality, proved distinctness and unknown.
+
+The acset extension implements finite schema instances and natural
+transformations, including fixed finite attribute carriers. The acset_query
+extension supports native or Z3 homomorphism and injective-match search.
+
+The rewriting extension implements monic DPO rewriting of finite ACSet
+instances, checks dangling conditions, and returns both pushout squares.
+
+The finrel extension implements sparse finite relations, Boolean relational
+composition, converse and the support of a span (forgetting multiplicity).
+
+The fincospan extension implements finite cospans modulo apex isomorphism.
+Unlike corelations, it preserves isolated apex elements through composition.
+
+Self-contained compiler-only verification (no just or sibling green needed):
+
+    sh scripts/verify-extension.sh
+    CC=clang sh scripts/verify-extension.sh
+    WITH_Z3=1 sh scripts/verify-extension.sh
+    SANITIZE=1 sh scripts/verify-extension.sh
+
+The full project green, formatting and ABI gates remain separate requirements.
+
+The gat extension checks explicitly parameterized dependent-sort generalized
+algebraic signatures and equations and evaluates typed terms in models.
+The initial fragment uses structural type conversion after substitution.
+
+Generic monad and comonad witnesses retain an endofunctor and its two
+structure transformations, with local unit/counit and (co)associativity
+checks. They do not require enumeration of the ambient category.
+
+Generic nonsymmetric coloured operad operations and a concrete typed
+acyclic wiring-diagram extension support profile-checked box substitution.
+
+Numerical optimization (optional HiGHS provider)
+------------------------------------------------
+optimization and openopt are standard solver-independent extensions for
+sparse LP/MILP model construction, validated primal witnesses and gluing
+models along shared variable ports. solver_highs is an optional C API
+adapter, independent of Z3. See spec/0010-optimization.md and just test-highs.
+
+Graph search (optional Boost.Graph provider)
+------------------------------------------
+The standard graph extension provides portable graph views, CSR snapshots,
+FinSet/ACSet adapters, filtering, reversal and typed search results.
+Install Boost headers and a C++17 compiler for the optional provider:
+
+    just build-selected "graph_boost"
+    just test-graph
+    WITH_BOOST=1 sh scripts/verify-extension.sh
+
+The default standard build still uses strict C89 only. When linking the
+Boost provider from C, compile clients with CC and link with CXX; no Boost
+binary library is required. See include/cat89/graph.h and graph_boost.h.

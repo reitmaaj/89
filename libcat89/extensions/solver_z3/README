@@ -1,0 +1,4 @@
+Optional Z3 C API adapter for finite-domain CSP. Requires Z3 development
+headers and library; no external types in public headers. A fresh context
+per solve and explicit solver/model/parameter references. The constraint
+wrapper independently validates reconstructed SAT assignments.

@@ -1,0 +1,2 @@
+Concrete finite categories for standard diagram shapes.
+Public API: cat89/shape.h. Depends on finite.
