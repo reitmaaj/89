@@ -145,6 +145,7 @@ static void test_single_clause(void)
 static void test_errors(void)
 {
     dlx89_program *p;
+    const dlx89_clause *clause;
     dlx89_error e;
     dlx89_status st;
     struct out_buf o;
@@ -164,6 +165,13 @@ static void test_errors(void)
     {
         return;
     }
+    clause = dlx89_program_clause_at(p, 0);
+    T_ASSERT(clause != NULL);
+    if (clause == NULL)
+    {
+        dlx89_program_destroy(p);
+        return;
+    }
     sink.write = NULL;
     sink.ctx = NULL;
     st = dlx89_write(p, &sink, &e);
@@ -171,6 +179,8 @@ static void test_errors(void)
 
     st = dlx89_write(p, NULL, &e);
     T_STATUS(st, DLX89_EINVAL);
+    T_STATUS(dlx89_write_clause(clause, NULL, &e), DLX89_EINVAL);
+    T_STATUS(dlx89_write_clause(clause, &sink, &e), DLX89_EINVAL);
 
     memset(&o, 0, sizeof(o));
     o.fail = 1;
@@ -178,6 +188,7 @@ static void test_errors(void)
     sink.ctx = &o;
     st = dlx89_write(p, &sink, &e);
     T_STATUS(st, DLX89_EIO);
+    T_STATUS(dlx89_write_clause(clause, &sink, &e), DLX89_EIO);
     dlx89_program_destroy(p);
 }
 

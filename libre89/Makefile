@@ -62,6 +62,7 @@ build/json.o: build/json.c
 test: build/test build/cxx build/json.o test-derivatives test-private
 	build/test
 	build/cxx
+	$(PYTHON) tests/output_permissions.py build/re89c examples/test.re89
 
 check: test
 

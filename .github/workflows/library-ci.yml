@@ -175,6 +175,21 @@ jobs:
             git ls-files -z -- "$LIBRARY/*.c" "$LIBRARY/*.h" "$LIBRARY/*.cpp" "$LIBRARY/*.hpp" |
               xargs -0 -r clang-format-19 --dry-run --Werror
           fi
+      - name: Produce formatter patch for review
+        if: failure()
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          test -f "$LIBRARY/.clang-format"
+          git ls-files -z -- "$LIBRARY/*.c" "$LIBRARY/*.h" "$LIBRARY/*.cpp" "$LIBRARY/*.hpp" |
+            xargs -0 -r clang-format-19 -i
+          git diff --binary -- "$LIBRARY" > "$RUNNER_TEMP/format.patch"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-format-patch"
+          path: ${{ runner.temp }}/format.patch
+          if-no-files-found: warn
   iwyu:
     name: Include dependency analysis (C89 configuration)
     runs-on: ubuntu-24.04

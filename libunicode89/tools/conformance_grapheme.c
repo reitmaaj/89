@@ -54,11 +54,14 @@ static int check_line(const char *line)
     int len;
     unsigned char encoded[4];
 
-    if (strlen(line) >= sizeof buf)
+    size_t line_len;
+
+    line_len = strlen(line);
+    if (line_len >= sizeof buf)
     {
         return -1;
     }
-    strcpy(buf, line);
+    memcpy(buf, line, line_len + 1);
     tok = strchr(buf, '#');
     if (tok != NULL)
     {

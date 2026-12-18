@@ -1,0 +1,51 @@
+[
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libunicode89/tools/conformance_grapheme.c",
+    "line_hash": "9dad77ac3639362d:1",
+    "column": "11",
+    "reason": "Conformance runner reads the explicitly selected test corpus; no privileged or remote caller."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libunicode89/tools/conformance_norm.c",
+    "line_hash": "9dad77ac3639362d:1",
+    "column": "11",
+    "reason": "Conformance runner reads the explicitly selected test corpus; no privileged or remote caller."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libre89/tools/re89c.c",
+    "line_hash": "238079981609e341:1",
+    "column": "20",
+    "reason": "The compiler reads the source filename supplied by its invoking user; arbitrary source paths are the CLI contract."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libjson89/src/json89_main.c",
+    "line_hash": "7687660bcd40d4f8:1",
+    "column": "14",
+    "reason": "The validation CLI reads the explicitly selected JSON file with the invoking user's filesystem permissions."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libpmr89/examples/text_adventure.c",
+    "line_hash": "73a53ee3a0b62a3d:1",
+    "column": "17",
+    "reason": "The example loads a program file explicitly selected by the invoking user."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libpmr89/examples/pmri.c",
+    "line_hash": "c29b1bc0aa3e901c:1",
+    "column": "13",
+    "reason": "The interpreter loads the program explicitly specified on its local command line."
+  },
+  {
+    "rule": "cpp/path-injection",
+    "uri": "libdlx89/test/differential/check.c",
+    "line_hash": "454e60ac18d7ee3e:1",
+    "column": "17",
+    "reason": "The test executable reads the named differential-test input with the invoking user's filesystem permissions."
+  }
+]

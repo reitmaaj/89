@@ -56,6 +56,33 @@ class SecurityHarnessTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(root)
 
+    def test_sarif_review_exact_match(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "results.sarif"
+            reviews = Path(root) / "review.json"
+            reviews.write_text(json.dumps([{"rule": "cpp/path-injection",
+                "uri": "cli.c", "line_hash": "hash:1", "column": "11",
+                "reason": "explicit local file argument"}]))
+            finding = {"ruleId": "cpp/path-injection",
+                "locations": [{"physicalLocation": {
+                    "artifactLocation": {"uri": "cli.c"},
+                    "region": {"startLine": 10}}}],
+                "partialFingerprints": {
+                    "primaryLocationLineHash": "hash:1",
+                    "primaryLocationStartColumnFingerprint": "11"}}
+            def write_report():
+                path.write_text(json.dumps({"version": "2.1.0", "runs": [
+                    {"results": [finding]}]}))
+            write_report()
+            self.assertEqual(check(root, reviews), 0)
+            finding["partialFingerprints"]["primaryLocationLineHash"] = "new:1"
+            write_report()
+            self.assertEqual(check(root, reviews), 1)
+            finding["partialFingerprints"]["primaryLocationLineHash"] = "hash:1"
+            finding["ruleId"] = "cpp/world-writable-file-creation"
+            write_report()
+            self.assertEqual(check(root, reviews), 1)
+
     def test_dependency_closure(self):
         self.assertEqual(closure("libjson89"), ["libjson89", "libstring89", "libunicode89"])
         self.assertEqual(closure("libre89"), ["libre89"])

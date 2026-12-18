@@ -1,6 +1,16 @@
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "re89.h"
 #include <stdlib.h>
 #include <string.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
 
 struct rule {
     char *name;
@@ -152,6 +162,29 @@ static int header(FILE *f, const struct spec *sp, const char *name)
     return !ferror(f);
 }
 
+/* New output files belong to the invoking user. Respect existing file
+ * permissions when replacing output, and do not widen them on creation. */
+static FILE *open_output(const char *path)
+{
+    int fd;
+    FILE *stream;
+#ifdef _WIN32
+    fd = _open(path, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_TEXT,
+               _S_IREAD | _S_IWRITE);
+#else
+    fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+#endif
+    if (fd < 0) return NULL;
+#ifdef _WIN32
+    stream = _fdopen(fd, "w");
+    if (!stream) _close(fd);
+#else
+    stream = fdopen(fd, "w");
+    if (!stream) close(fd);
+#endif
+    return stream;
+}
+
 int main(int argc, char **argv)
 {
     const char *input, *output, *hpath, *name;
@@ -191,14 +224,14 @@ int main(int argc, char **argv)
                 (unsigned long)err.offset, err.message);
         destroy(&sp); return 1;
     }
-    f = fopen(output, "w");
+    f = open_output(output);
     ok = 0;
     if (f) {
         ok = re89_emit_c(p, f, name, backend, 0) == 0;
         if (fclose(f)) ok = 0;
     }
     if (ok && hpath) {
-        f = fopen(hpath, "w");
+        f = open_output(hpath);
         if (!f) ok = 0;
         else { ok = header(f, &sp, name); if (fclose(f)) ok = 0; }
     }

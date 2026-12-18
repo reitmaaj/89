@@ -1,6 +1,9 @@
 /* test_reject.c - unacceptable inputs must fail atomically. */
 
+#define _POSIX_C_SOURCE 200809L
 #include <dldb89.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 #include <sqlite3.h>
 #include <stdio.h>
@@ -50,8 +53,9 @@ static size_t count_rows(dldb89 *db, const char *source)
 
 int main(void)
 {
-    const char *path = "/tmp/dldb89_reject.db";
-    const char *text_path = "/tmp/dldb89_reject.txt";
+    char directory[] = "/tmp/dldb89_reject.XXXXXX";
+    char path[sizeof directory + sizeof "/test.db"];
+    char text_path[sizeof directory + sizeof "/test.txt"];
     const char *good = "p(\"a\").\np(\"b\").\n";
     const char *bad_dlx = "p(X).\n";
     dldb89 *db;
@@ -62,18 +66,38 @@ int main(void)
     dlx89_status xst;
     unsigned long generation;
     FILE *f;
+    int fd;
 
-    remove(path);
-    remove(text_path);
+    if (mkdtemp(directory) == NULL)
+    {
+        fail("make private test directory");
+    }
+    memcpy(path, directory, sizeof directory - 1);
+    memcpy(path + sizeof directory - 1, "/test.db", sizeof "/test.db");
+    memcpy(text_path, directory, sizeof directory - 1);
+    memcpy(text_path + sizeof directory - 1, "/test.txt", sizeof "/test.txt");
 
     /* A plain text file is not a dldb database. */
-    f = fopen(text_path, "wb");
+    fd = open(text_path, O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (fd == -1)
+    {
+        fail("create text file");
+    }
+    f = fdopen(fd, "wb");
     if (f == NULL)
     {
+        close(fd);
         fail("write text file");
     }
-    fputs("not a database\n", f);
-    fclose(f);
+    if (fputs("not a database\n", f) == EOF)
+    {
+        fclose(f);
+        fail("write text file");
+    }
+    if (fclose(f) != 0)
+    {
+        fail("close text file");
+    }
 
     db = NULL;
     st = dldb89_create(&db, path, NULL);
@@ -190,5 +214,9 @@ int main(void)
     }
     remove(path);
     remove(text_path);
+    if (rmdir(directory) != 0)
+    {
+        fail("remove private test directory");
+    }
     return 0;
 }

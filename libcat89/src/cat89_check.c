@@ -1064,13 +1064,13 @@ struct exc
     cat89_mor **mors;
     const cat89_obj **dom;
     const cat89_obj **cod;
-    unsigned long n;
+    size_t n;
 };
 
 static void exc_free(struct exc *cs)
 {
     const cat89_allocator *alloc;
-    unsigned long i;
+    size_t i;
 
     alloc = cat89_allocator_default();
     for (i = 0; i < cs->n; i = i + 1)
@@ -1220,7 +1220,7 @@ static cat89_status exc_open_fill(cat89_category *cat, cat89_enum *en,
 }
 
 static cat89_status exc_left_right(cat89_category *cat, cat89_eq *eq,
-                                   const struct exc *cs, unsigned long i,
+                                   const struct exc *cs, size_t i,
                                    cat89_check_result *res)
 {
     cat89_status st;
@@ -1252,8 +1252,8 @@ static cat89_status exc_left_right(cat89_category *cat, cat89_eq *eq,
 }
 
 static cat89_status exc_triple(cat89_category *cat, cat89_eq *eq,
-                               const struct exc *cs, unsigned long i,
-                               unsigned long j, unsigned long k,
+                               const struct exc *cs, size_t i,
+                               size_t j, size_t k,
                                cat89_check_result *res)
 {
     cat89_status st;
@@ -1288,9 +1288,9 @@ cat89_status cat89_check_category_exhaustive(cat89_category *category,
                                              cat89_check_result *result)
 {
     struct exc cs;
-    unsigned long i;
-    unsigned long j;
-    unsigned long k;
+    size_t i;
+    size_t j;
+    size_t k;
     cat89_status st;
 
     if (result == NULL)
@@ -1365,8 +1365,8 @@ cat89_status cat89_check_category_exhaustive(cat89_category *category,
  * pairs and non-isomorphic reverse pairs are skipped (never a false failure).
  */
 static cat89_status iso_pair_count(cat89_category *category, cat89_eq *eq,
-                                   const struct exc *cs, unsigned long i,
-                                   unsigned long j, cat89_check_result *res)
+                                   const struct exc *cs, size_t i,
+                                   size_t j, cat89_check_result *res)
 {
     cat89_status st;
     int e1;
@@ -1409,8 +1409,8 @@ cat89_status cat89_check_iso_exhaustive(cat89_category *category, cat89_eq *eq,
                                         cat89_check_result *result)
 {
     struct exc cs;
-    unsigned long i;
-    unsigned long j;
+    size_t i;
+    size_t j;
     cat89_status st;
 
     if (result == NULL)
@@ -1467,8 +1467,8 @@ cat89_status cat89_check_iso_exhaustive(cat89_category *category, cat89_eq *eq,
 }
 
 static cat89_status split_pair_count(cat89_category *category, cat89_eq *eq,
-                                     const struct exc *cs, unsigned long i,
-                                     unsigned long j, int epi,
+                                     const struct exc *cs, size_t i,
+                                     size_t j, int epi,
                                      cat89_check_result *res)
 {
     cat89_status st;
@@ -1510,8 +1510,8 @@ static cat89_status split_exhaustive_run(cat89_category *category, cat89_eq *eq,
                                          cat89_check_result *result)
 {
     struct exc cs;
-    unsigned long i;
-    unsigned long j;
+    size_t i;
+    size_t j;
     cat89_status st;
 
     cs.category = category;
@@ -1679,7 +1679,7 @@ static cat89_status functor_identity_pass(cat89_functor *functor,
 
 static cat89_status functor_comp_pair(cat89_functor *functor,
                                       cat89_eq *target_eq, const struct exc *cs,
-                                      unsigned long i, unsigned long j,
+                                      size_t i, size_t j,
                                       cat89_check_result *res)
 {
     cat89_status st;
@@ -1712,8 +1712,8 @@ static cat89_status functor_composition_pass(cat89_functor *functor,
 {
     cat89_category *source;
     struct exc cs;
-    unsigned long i;
-    unsigned long j;
+    size_t i;
+    size_t j;
     cat89_status st;
 
     source = cat89_functor_source(functor);
