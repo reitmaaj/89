@@ -421,11 +421,91 @@ static size_t atom(struct parser *s)
     return set_range(s, u, u);
 }
 
+struct repetition { size_t min, max; int unbounded; };
+
+/* Return whether at least one decimal digit was present. Check before
+ * multiplying so even arbitrarily long bounds cannot wrap. */
+static int decimal(struct parser *s, size_t *value)
+{
+    int c, present;
+    size_t digit;
+    *value = 0;
+    present = 0;
+    while ((c = peek(s)) >= '0' && c <= '9') {
+        present = 1;
+        digit = (size_t)(c - '0');
+        if (*value > (NONE - digit) / 10) {
+            s->error = "repetition bound overflow";
+            return 0;
+        }
+        *value = *value * 10 + digit;
+        ++s->pos;
+    }
+    return present;
+}
+
+/* The opening brace has already been consumed. No omitted exact bound
+ * or doubly omitted interval is valid. */
+static int repetition_bounds(struct parser *s, struct repetition *r)
+{
+    int has_min, has_max;
+    has_min = decimal(s, &r->min);
+    if (s->error) return 0;
+    r->max = r->min;
+    r->unbounded = 0;
+    if (take(s, ',')) {
+        has_max = decimal(s, &r->max);
+        if (s->error) return 0;
+        if (!has_min && !has_max) goto invalid;
+        r->unbounded = !has_max;
+    } else if (!has_min) goto invalid;
+    if (!take(s, '}')) goto invalid;
+    if (!r->unbounded && r->min > r->max) {
+        s->error = "reversed repetition bounds";
+        return 0;
+    }
+    return 1;
+invalid:
+    s->error = "invalid repetition bounds";
+    return 0;
+}
+
+/* Build R^n by repeated squaring in the existing immutable AST DAG.
+ * This uses logarithmically many constructors, not n parser iterations.
+ * Lowering expands independent copies and enforces the NFA state budget. */
+static size_t power(struct parser *s, size_t f, size_t n)
+{
+    size_t result;
+    result = EX1;
+    while (n && !s->error) {
+        if (n % 2) result = combine(s, EX_CONCAT, result, f);
+        n /= 2;
+        if (n) f = combine(s, EX_CONCAT, f, f);
+    }
+    return result;
+}
+
+static size_t counted_repeat(struct parser *s, size_t f)
+{
+    struct repetition r;
+    size_t head, tail;
+    if (!repetition_bounds(s, &r)) return EX0;
+    head = power(s, f, r.min);
+    if (r.unbounded) tail = combine(s, EX_STAR, f, EX0);
+    else if (r.min == r.max) return head;
+    else {
+        tail = combine(s, EX_UNION, EX1, f);
+        tail = power(s, tail, r.max - r.min);
+    }
+    return combine(s, EX_CONCAT, head, tail);
+}
+
 static size_t repeat(struct parser *s)
 {
     size_t f, g;
     int c;
     f = atom(s);
+    if (!s->error && take(s, '{')) return counted_repeat(s, f);
     c = peek(s);
     if (!s->error && (c == '*' || c == '+' || c == '?')) {
         ++s->pos;
