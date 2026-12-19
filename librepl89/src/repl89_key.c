@@ -7,6 +7,7 @@
  * reinterpreted. Bracketed-paste markers are reported as their own keys. */
 
 #include "repl89_priv.h"
+#include <limits.h>
 #include <stddef.h>
 #include "unicode89.h"
 
@@ -108,12 +109,26 @@ static unsigned char byte_at(const char *p, size_t i)
 
 static void param_digit(int *cur, int *has, unsigned char c)
 {
-    *cur = *cur * 10 + (c - '0');
+    int digit;
+
+    digit = c - '0';
+    if (*cur > (INT_MAX - digit) / 10)
+    {
+        *cur = INT_MAX;
+    }
+    else
+    {
+        *cur = *cur * 10 + digit;
+    }
     *has = 1;
 }
 
 static int param_take(int *cur, int *has, unsigned char c)
 {
+    if (c == ';')
+    {
+        return 2;
+    }
     if (c >= '0')
     {
         if (c <= '9')
@@ -121,10 +136,6 @@ static int param_take(int *cur, int *has, unsigned char c)
             param_digit(cur, has, c);
             return 1;
         }
-    }
-    if (c == ';')
-    {
-        return 2;
     }
     return 0;
 }

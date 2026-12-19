@@ -41,6 +41,7 @@ void string89_test_check_status(int got, int want, const char *what)
     {
         string89_test_failures += 1;
         fprintf(stderr, "FAIL: %s (got %d, want %d)\n", what, got, want);
+        exit(EXIT_FAILURE);
     }
 }
 
@@ -157,23 +158,19 @@ static void fault_register(string89_test_fault *f, void *p, size_t size)
     f->bad_free = 1;
 }
 
-static void fault_unregister(string89_test_fault *f, void *p)
+static string89_test_slot *fault_find(string89_test_fault *f, void *p)
 {
     int i;
 
     for (i = 0; i < STRING89_TEST_SLOTS; i += 1)
     {
-        if (f->slots[i].used != 0)
+        if (f->slots[i].used != 0 && f->slots[i].p == p)
         {
-            if (f->slots[i].p == p)
-            {
-                f->slots[i].used = 0;
-                f->slots[i].p = NULL;
-                return;
-            }
+            return &f->slots[i];
         }
     }
     f->bad_free = 1;
+    return NULL;
 }
 
 static void *fault_malloc(void *ctx, size_t size)
@@ -216,6 +213,7 @@ static void *fault_realloc(void *ctx, void *ptr, size_t size)
     string89_test_fault *f;
     struct string89_test_hdr *h;
     struct string89_test_hdr *nh;
+    string89_test_slot *slot;
     unsigned char *base;
     void *user;
 
@@ -232,8 +230,13 @@ static void *fault_realloc(void *ctx, void *ptr, size_t size)
             return NULL;
         }
     }
+    slot = fault_find(f, ptr);
+    if (slot == NULL)
+    {
+        return NULL;
+    }
     h = fault_hdr(ptr);
-    if (h->magic != (f->tag ^ FAULT_MAGIC))
+    if (h->magic != (f->tag ^ FAULT_MAGIC) || h->owner != f)
     {
         f->bad_free = 1;
         return NULL;
@@ -247,11 +250,11 @@ static void *fault_realloc(void *ctx, void *ptr, size_t size)
     {
         return NULL;
     }
-    fault_unregister(f, ptr);
     nh = (struct string89_test_hdr *)base;
     nh->size = size;
     user = base + sizeof(struct string89_test_hdr);
-    fault_register(f, user, size);
+    slot->p = user;
+    slot->size = size;
     return user;
 }
 
@@ -259,6 +262,7 @@ static void fault_free(void *ctx, void *ptr)
 {
     string89_test_fault *f;
     struct string89_test_hdr *h;
+    string89_test_slot *slot;
 
     f = (string89_test_fault *)ctx;
     if (ptr == NULL)
@@ -266,6 +270,11 @@ static void fault_free(void *ctx, void *ptr)
         return;
     }
     f->frees += 1;
+    slot = fault_find(f, ptr);
+    if (slot == NULL)
+    {
+        return;
+    }
     h = fault_hdr(ptr);
     if (h->magic != (f->tag ^ FAULT_MAGIC))
     {
@@ -278,7 +287,9 @@ static void fault_free(void *ctx, void *ptr)
         return;
     }
     h->magic = 0;
-    fault_unregister(f, ptr);
+    slot->used = 0;
+    slot->p = NULL;
+    slot->size = 0;
     f->live -= 1;
     free(h);
 }

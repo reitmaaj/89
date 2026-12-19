@@ -1,11 +1,9 @@
 #include "repl89.h"
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
 
 #include "repl89_priv.h"
 #include "test.h"
-#include "unicode89.h"
 #include "vt.h"
 #include <unicode89/grapheme.h>
 

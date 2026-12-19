@@ -7,7 +7,6 @@
 #include <string.h>
 
 #include <unicode89.h>
-#include <unicode89/identifier.h>
 
 #include "dlx89_priv.h"
 #include "dlx89_test.h"

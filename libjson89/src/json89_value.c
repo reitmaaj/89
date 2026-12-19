@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "json89_priv.h"
-#include "unicode89.h"
 
 /* Record msg in the arena, truncated to the error buffer. */
 void json89_priv_set_error(json89_arena *a, const char *msg)

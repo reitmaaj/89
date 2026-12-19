@@ -223,6 +223,10 @@ void test_key(void)
     split_check("\x1b[201~", REPL89_PRIV_KEY_PASTE_END, "paste end");
 
     expect_key("\x1b[99Z", 5, REPL89_PRIV_KEY_IGNORE, 5, "unknown csi");
+    expect_key("\x1b[4294967299~", 13, REPL89_PRIV_KEY_IGNORE, 13,
+               "overflow parameter is not delete");
+    expect_key("\x1b[99999999999999999999~", 23, REPL89_PRIV_KEY_IGNORE,
+               23, "large parameter ignored");
     expect_key("\x1b[?25h", 6, REPL89_PRIV_KEY_IGNORE, 6, "private csi");
     expect_key("\x1bq", 2, REPL89_PRIV_KEY_IGNORE, 2, "unknown esc");
 

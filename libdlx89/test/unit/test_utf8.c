@@ -175,6 +175,28 @@ static void test_peek(void)
     T_ASSERT(cp == 'B');
 }
 
+static void test_peek_after(void)
+{
+    static const unsigned char valid[] = {0xCF, 0x80, 'B'};
+    static const unsigned char bad_first[] = {0x80, 'B'};
+    static const unsigned char bad_next[] = {'A', 0x80};
+    dlx89_cursor c;
+
+    dlx89_priv_cursor_init(&c, valid, sizeof(valid));
+    T_ASSERT(dlx89_priv_cursor_peek_after(&c) == 'B');
+    T_EQ_SIZE(c.byte, 0);
+    T_EQ_SIZE(c.column, 0);
+    dlx89_priv_cursor_init(&c, valid, 2);
+    T_ASSERT(dlx89_priv_cursor_peek_after(&c) == 0);
+    dlx89_priv_cursor_init(&c, valid, 0);
+    T_ASSERT(dlx89_priv_cursor_peek_after(&c) == 0);
+    dlx89_priv_cursor_init(&c, bad_first, sizeof(bad_first));
+    T_ASSERT(dlx89_priv_cursor_peek_after(&c) == 0);
+    dlx89_priv_cursor_init(&c, bad_next, sizeof(bad_next));
+    T_ASSERT(dlx89_priv_cursor_peek_after(&c) == 0);
+    T_EQ_SIZE(c.byte, 0);
+}
+
 int main(void)
 {
     test_boundaries();
@@ -183,5 +205,6 @@ int main(void)
     test_malformed();
     test_scan_contract();
     test_peek();
+    test_peek_after();
     return dlx89_test_summary();
 }

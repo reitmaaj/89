@@ -7,7 +7,6 @@
 #include <test.h>
 
 #include "build.h"
-#include "expect.h"
 #include "fault_store.h"
 #include "ref_store.h"
 #include "symbols.h"

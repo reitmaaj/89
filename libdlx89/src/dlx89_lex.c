@@ -13,7 +13,6 @@
 #include <string.h>
 
 #include <unicode89.h>
-#include <unicode89/identifier.h>
 
 #include "dlx89_priv.h"
 
@@ -204,23 +203,6 @@ static unsigned int peek_cp(dlx89_lexer *lx)
     r = dlx89_priv_cursor_peek(&lx->cur, &cp);
     (void)r;
     return cp;
-}
-
-static unsigned int peek_after(dlx89_lexer *lx)
-{
-    dlx89_cursor tmp;
-    unsigned int cp;
-    int r;
-
-    tmp = lx->cur;
-    cp = 0;
-    r = dlx89_priv_cursor_next(&tmp, &cp);
-    if (r != 1)
-    {
-        return 0;
-    }
-    r = dlx89_priv_cursor_next(&tmp, &cp);
-    return r == 1 ? cp : 0;
 }
 
 static int at_end(const dlx89_lexer *lx)
@@ -809,7 +791,7 @@ static dlx89_status lex_colon(dlx89_lexer *lx, dlx89_lexer_token *out,
     dlx89_status st;
 
     begin = here(lx);
-    next = peek_after(lx);
+    next = dlx89_priv_cursor_peek_after(&lx->cur);
     if (next != '-')
     {
         st = colon_error(lx, error, begin);
@@ -840,7 +822,7 @@ static dlx89_status lex_minus(dlx89_lexer *lx, dlx89_lexer_token *out,
     unsigned int next;
     dlx89_status st;
 
-    next = peek_after(lx);
+    next = dlx89_priv_cursor_peek_after(&lx->cur);
     if (is_ascii_digit(next) != 0)
     {
         st = lex_integer(lx, out, error, 1);
@@ -856,7 +838,7 @@ static dlx89_status lex_plus(dlx89_lexer *lx, dlx89_error *error)
     dlx89_pos begin;
     dlx89_status st;
 
-    next = peek_after(lx);
+    next = dlx89_priv_cursor_peek_after(&lx->cur);
     if (is_ascii_digit(next) == 0)
     {
         st = lex_unknown(lx, error);

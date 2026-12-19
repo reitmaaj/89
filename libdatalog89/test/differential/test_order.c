@@ -108,31 +108,47 @@ int main(void)
         forward = ref_store_new();
         reversed = ref_store_new();
         oracle = ref_store_new();
-        if (seed_store(forward, &c, 0) != 0)
+        if (forward == NULL || reversed == NULL || oracle == NULL ||
+            seed_store(forward, &c, 0) != 0)
         {
             fprintf(stderr, "seed %lu: seed_store failed\n", seed);
+            ref_store_free(forward);
+            ref_store_free(reversed);
+            ref_store_free(oracle);
             return 1;
         }
         if (seed_store(reversed, &c, 1) != 0)
         {
             fprintf(stderr, "seed %lu: seed_store failed\n", seed);
+            ref_store_free(forward);
+            ref_store_free(reversed);
+            ref_store_free(oracle);
             return 1;
         }
         if (seed_store(oracle, &c, 0) != 0)
         {
             fprintf(stderr, "seed %lu: seed_store failed\n", seed);
+            ref_store_free(forward);
+            ref_store_free(reversed);
+            ref_store_free(oracle);
             return 1;
         }
         st = run_program(forward, &c, 0);
         if (st != DATALOG89_OK)
         {
             fprintf(stderr, "seed %lu: forward run => %d\n", seed, st);
+            ref_store_free(forward);
+            ref_store_free(reversed);
+            ref_store_free(oracle);
             return 1;
         }
         st = run_program(reversed, &c, 1);
         if (st != DATALOG89_OK)
         {
             fprintf(stderr, "seed %lu: reversed run => %d\n", seed, st);
+            ref_store_free(forward);
+            ref_store_free(reversed);
+            ref_store_free(oracle);
             return 1;
         }
         for (i = 0; i < c.rule_count; ++i)
@@ -142,6 +158,9 @@ int main(void)
         if (ref_eval_run(ref_store_datalog89(oracle), rules, c.rule_count) != 0)
         {
             fprintf(stderr, "seed %lu: reference evaluator failed\n", seed);
+            ref_store_free(forward);
+            ref_store_free(reversed);
+            ref_store_free(oracle);
             return 1;
         }
         if (ref_store_equals(forward, oracle) == 0)

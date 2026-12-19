@@ -442,7 +442,7 @@ typedef struct unicode89_priv_crange { unicode89_cp lo; unicode89_cp hi; unsigne
 extern const unicode89_priv_crange unicode89_priv_ccc_ranges[];
 extern const size_t unicode89_priv_ccc_count;
 
-typedef struct unicode89_priv_mapping { unicode89_cp cp; unsigned long offset; unsigned short length; } unicode89_priv_mapping;
+typedef struct unicode89_priv_mapping { unsigned long offset; unicode89_cp cp; unsigned short length; } unicode89_priv_mapping;
 extern const unicode89_cp unicode89_priv_mapping_pool[];
 extern const size_t unicode89_priv_mapping_pool_count;
 extern const unicode89_priv_mapping unicode89_priv_canon[];
@@ -599,27 +599,27 @@ def main():
     parts.append("const size_t unicode89_priv_mapping_pool_count = %d;" % len(pool))
     parts.append("")
 
-    crows = ["{ %dUL, %dUL, %d }" % (cp, off, ln) for (cp, off, ln) in canon_rows]
+    crows = ["{ %dUL, %dUL, %d }" % (off, cp, ln) for (cp, off, ln) in canon_rows]
     parts.append("const unicode89_priv_mapping unicode89_priv_canon[] = {")
     parts.append(_lines(crows, "unicode89_priv_mapping"))
     parts.append("};")
     parts.append("const size_t unicode89_priv_canon_count = %d;" % len(canon_rows))
     parts.append("")
-    krows = ["{ %dUL, %dUL, %d }" % (cp, off, ln) for (cp, off, ln) in compat_rows]
+    krows = ["{ %dUL, %dUL, %d }" % (off, cp, ln) for (cp, off, ln) in compat_rows]
     parts.append("const unicode89_priv_mapping unicode89_priv_compat[] = {")
     parts.append(_lines(krows, "unicode89_priv_mapping"))
     parts.append("};")
     parts.append("const size_t unicode89_priv_compat_count = %d;" % len(compat_rows))
     parts.append("")
 
-    frows = ["{ %dUL, %dUL, %d }" % (cp, off, ln)
+    frows = ["{ %dUL, %dUL, %d }" % (off, cp, ln)
              for (cp, off, ln) in casefold_rows]
     parts.append("const unicode89_priv_mapping unicode89_priv_casefold_map[] = {")
     parts.append(_lines(frows, "unicode89_priv_mapping"))
     parts.append("};")
     parts.append("const size_t unicode89_priv_casefold_map_count = %d;" % len(casefold_rows))
     parts.append("")
-    tro = ["{ %dUL, %dUL, %d }" % (cp, off, ln)
+    tro = ["{ %dUL, %dUL, %d }" % (off, cp, ln)
            for (cp, off, ln) in turkic_rows]
     parts.append("const unicode89_priv_mapping unicode89_priv_casefold_turkic_map[] = {")
     parts.append(_lines(tro, "unicode89_priv_mapping"))

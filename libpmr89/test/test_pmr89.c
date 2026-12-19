@@ -205,6 +205,7 @@ static void test_model(void)
     size_t v;
     unsigned int expected;
     int enabled;
+    pmr89_status st;
 
     instance.rule = &rule;
     instance.binding = binding;
@@ -245,7 +246,8 @@ static void test_model(void)
                 }
             }
             m.mask = 0;
-            assert(pmr89_match(state, &rule, model_visit, &m) == PMR89_OK);
+            st = pmr89_match(state, &rule, model_visit, &m);
+            assert(st == PMR89_OK);
             assert(m.mask == expected);
             pmr89_state_free(state);
         }

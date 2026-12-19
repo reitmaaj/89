@@ -11,7 +11,6 @@
 
 #include "repl89.h"
 #include "repl89_priv.h"
-#include "repl89_priv_tty.h"
 #include "repl89_test.h"
 #include "test.h"
 #include "unicode89.h"

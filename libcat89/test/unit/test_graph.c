@@ -7,7 +7,7 @@
 #include <cat89/graph_boost.h>
 #endif
 #include <assert.h>
-#include <float.h>
+#include <float.h> /* IWYU pragma: keep -- DBL_MAX is used below. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

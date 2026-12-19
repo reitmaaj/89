@@ -1,3 +1,4 @@
+#include "cat89.h"
 #include <cat89/functor.h>
 
 #ifndef CAT89_BACKEND_FIXTURES_H

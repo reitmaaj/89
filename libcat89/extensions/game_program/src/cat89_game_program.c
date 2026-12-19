@@ -3,7 +3,6 @@
 #include "cat89/game.h"
 #include <cat89/extension.h>
 #include <cat89/game_program.h>
-#include <float.h>
 #include <stdlib.h>
 #include <string.h>
 

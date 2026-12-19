@@ -6,7 +6,6 @@
 #include <cat89/acset.h>
 #include <cat89/networkopt.h>
 #include <cat89/polyrel.h>
-#include <cat89/rewrite_opt.h>
 #include <stdlib.h>
 #include <test.h>
 

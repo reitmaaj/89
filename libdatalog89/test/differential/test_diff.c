@@ -65,17 +65,24 @@ int main(void)
         size_t i;
         int st;
 
+        eval = NULL;
         gen_build(&c, seed);
         actual = ref_store_new();
         expected = ref_store_new();
-        if (seed_store(actual, &c) != 0)
+        if (actual == NULL || expected == NULL || seed_store(actual, &c) != 0)
         {
             fprintf(stderr, "seed %lu: seed_store failed\n", seed);
+            datalog89_eval_destroy(eval);
+            ref_store_free(actual);
+            ref_store_free(expected);
             return 1;
         }
         if (seed_store(expected, &c) != 0)
         {
             fprintf(stderr, "seed %lu: seed_store failed\n", seed);
+            datalog89_eval_destroy(eval);
+            ref_store_free(actual);
+            ref_store_free(expected);
             return 1;
         }
         for (i = 0; i < c.rule_count; ++i)
@@ -83,11 +90,13 @@ int main(void)
             rules[i] = c.rules[i].rule;
         }
         config.store = ref_store_datalog89(actual);
-        eval = NULL;
         st = datalog89_eval_create(&config, &eval);
         if (st != DATALOG89_OK)
         {
             fprintf(stderr, "seed %lu: create => %d\n", seed, st);
+            datalog89_eval_destroy(eval);
+            ref_store_free(actual);
+            ref_store_free(expected);
             return 1;
         }
         for (i = 0; i < c.rule_count; ++i)
@@ -98,6 +107,9 @@ int main(void)
                 fprintf(stderr, "seed %lu: add_rule %lu => %d\n", seed,
                         (unsigned long)i, st);
                 gen_print(&c, stderr);
+                datalog89_eval_destroy(eval);
+                ref_store_free(actual);
+                ref_store_free(expected);
                 return 1;
             }
         }
@@ -105,12 +117,18 @@ int main(void)
         if (st != DATALOG89_OK)
         {
             fprintf(stderr, "seed %lu: run => %d\n", seed, st);
+            datalog89_eval_destroy(eval);
+            ref_store_free(actual);
+            ref_store_free(expected);
             return 1;
         }
         if (ref_eval_run(ref_store_datalog89(expected), rules, c.rule_count) !=
             0)
         {
             fprintf(stderr, "seed %lu: reference evaluator failed\n", seed);
+            datalog89_eval_destroy(eval);
+            ref_store_free(actual);
+            ref_store_free(expected);
             return 1;
         }
         if (ref_store_equals(actual, expected) == 0)

@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <dlx89.h>
 
 extern int dlx89_test_failures;
 

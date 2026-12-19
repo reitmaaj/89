@@ -180,13 +180,17 @@ static unsigned int vt_base_cell(const vt_screen *s)
     unsigned int c;
 
     c = s->col;
-    while (c > 0)
+    if (c > VT_COLS)
     {
-        if (!s->cells[s->row][c - 1].cont)
-        {
-            return c - 1;
-        }
+        c = VT_COLS;
+    }
+    while (c != 0)
+    {
         c = c - 1;
+        if (!s->cells[s->row][c].cont)
+        {
+            return c;
+        }
     }
     return 0;
 }

@@ -2,7 +2,6 @@
 #include "cat89/cone.h"
 #include "cat89/limit.h"
 #include "cat89/pullback.h"
-#include <cat89/check.h>
 #include <cat89/finset.h>
 #include <stddef.h>
 #include <test.h>

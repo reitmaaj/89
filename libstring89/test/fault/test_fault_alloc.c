@@ -435,6 +435,50 @@ static void test_domain_lifecycle(void)
                         "domain: A no leak");
 }
 
+static void test_realloc_registry(void)
+{
+    string89_test_fault a;
+    string89_test_fault b;
+    void *p;
+    void *q;
+
+    string89_test_fault_init(&a, 0xB5UL);
+    string89_test_fault_init(&b, 0xB6UL);
+    p = a.alloc.malloc_fn(a.alloc.ctx, 8);
+    string89_test_check(p != NULL, "registry: allocated");
+    if (p == NULL)
+    {
+        return;
+    }
+    string89_test_fault_fail_next(&a, 1);
+    q = a.alloc.realloc_fn(a.alloc.ctx, p, 16);
+    string89_test_check(q == NULL, "registry: injected failure");
+    if (q != NULL)
+    {
+        a.alloc.free_fn(a.alloc.ctx, q);
+        return;
+    }
+    string89_test_check(a.slots[0].p == p && a.slots[0].size == 8,
+                        "registry: unchanged after failure");
+    q = b.alloc.realloc_fn(b.alloc.ctx, p, 16);
+    string89_test_check(q == NULL && b.bad_free != 0,
+                        "registry: rejects foreign pointer");
+    string89_test_fault_fail_next(&a, 0);
+    q = a.alloc.realloc_fn(a.alloc.ctx, p, 16);
+    string89_test_check(q != NULL, "registry: realloc succeeds");
+    if (q == NULL)
+    {
+        a.alloc.free_fn(a.alloc.ctx, p);
+        return;
+    }
+    string89_test_check(a.slots[0].p == q && a.slots[0].size == 16,
+                        "registry: updated slot");
+    string89_test_check(a.live == 1, "registry: one live block");
+    a.alloc.free_fn(a.alloc.ctx, q);
+    string89_test_check(string89_test_fault_leaked(&a) == 0,
+                        "registry: no leak");
+}
+
 int main(void)
 {
     test_from_view_failures();
@@ -447,5 +491,6 @@ int main(void)
     test_cp_failures();
     test_cross_allocator();
     test_domain_lifecycle();
+    test_realloc_registry();
     return string89_test_report();
 }

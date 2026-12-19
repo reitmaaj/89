@@ -21,18 +21,16 @@ static unsigned long count_objects(cat89_enum *enumeration)
 
     it = NULL;
     obj = NULL;
-    if (cat89_obj_iter_open(enumeration, &it) != CAT89_OK)
-    {
-        return 0;
-    }
+    T_STATUS(cat89_obj_iter_open(enumeration, &it), CAT89_OK);
     done = 0;
     n = 0;
     while (!done)
     {
         obj = NULL;
-        cat89_obj_iter_next(enumeration, it, &obj, &done);
+        T_STATUS(cat89_obj_iter_next(enumeration, it, &obj, &done), CAT89_OK);
         if (!done)
         {
+            T_ASSERT(obj != NULL);
             n = n + 1;
         }
     }
@@ -40,67 +38,36 @@ static unsigned long count_objects(cat89_enum *enumeration)
     return n;
 }
 
-static unsigned long collect_morphs(cat89_category *cat,
-                                    cat89_enum *enumeration, cat89_mor ***out)
+static cat89_mor **collect_morphs(cat89_enum *enumeration,
+                                  unsigned long count)
 {
-    cat89_mor_iter *it;
-    cat89_mor *mor;
-    cat89_mor **arr;
-    int done;
-    unsigned long n;
+    cat89_mor_iter *it = NULL;
+    cat89_mor *mor = NULL;
+    cat89_mor **arr = NULL;
+    int done = 0;
+    unsigned long n = 0;
 
-    it = NULL;
-    mor = NULL;
-    if (cat89_mor_iter_open(enumeration, &it) != CAT89_OK)
+    if (count != 0)
     {
-        return 0;
+        arr = (cat89_mor **)calloc(count, sizeof(*arr));
+        T_ASSERT(arr != NULL);
     }
-    done = 0;
-    n = 0;
+    T_STATUS(cat89_mor_iter_open(enumeration, &it), CAT89_OK);
     while (!done)
     {
         mor = NULL;
-        cat89_mor_iter_next(enumeration, it, &mor, &done);
+        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done), CAT89_OK);
         if (!done)
         {
-            cat89_mor_release(cat, mor);
-            n = n + 1;
+            T_ASSERT(n < count);
+            T_ASSERT(arr != NULL);
+            T_ASSERT(mor != NULL);
+            arr[n++] = mor;
         }
     }
     cat89_mor_iter_close(enumeration, it);
-    if (n == 0)
-    {
-        *out = NULL;
-        return 0;
-    }
-
-    arr = (cat89_mor **)malloc(n * sizeof(cat89_mor *));
-    if (arr == NULL)
-    {
-        return 0;
-    }
-    it = NULL;
-    if (cat89_mor_iter_open(enumeration, &it) != CAT89_OK)
-    {
-        free(arr);
-        return 0;
-    }
-    done = 0;
-    n = 0;
-    while (!done)
-    {
-        mor = NULL;
-        cat89_mor_iter_next(enumeration, it, &mor, &done);
-        if (!done)
-        {
-            arr[n] = mor;
-            n = n + 1;
-        }
-    }
-    cat89_mor_iter_close(enumeration, it);
-    (void)cat;
-    *out = arr;
-    return n;
+    T_ASSERT(n == count);
+    return arr;
 }
 
 static void release_all(cat89_category *cat, cat89_mor **arr, unsigned long n)
@@ -120,8 +87,8 @@ static int composable(cat89_category *cat, const cat89_mor *g,
     const cat89_obj *codf;
     const cat89_obj *domg;
 
-    cat89_cod(cat, f, &codf);
-    cat89_dom(cat, g, &domg);
+    T_STATUS(cat89_cod(cat, f, &codf), CAT89_OK);
+    T_STATUS(cat89_dom(cat, g, &domg), CAT89_OK);
     return cat89_obj_same(cat, codf, domg) != 0;
 }
 
@@ -149,8 +116,8 @@ static void check_shape(enum cat89_shape_kind kind, unsigned long expect_obj,
 
     no = count_objects(enumeration);
     T_EQ_UL(no, expect_obj);
-    n = collect_morphs(cat, enumeration, &arr);
-    T_EQ_UL(n, expect_mor);
+    n = expect_mor;
+    arr = collect_morphs(enumeration, n);
 
     if (n > 0)
     {
@@ -191,8 +158,8 @@ static void check_shape(enum cat89_shape_kind kind, unsigned long expect_obj,
             }
         }
         T_ASSERT(assoc_cases > 0);
-        release_all(cat, arr, n);
     }
+    release_all(cat, arr, n);
 
     cat89_enum_release(enumeration);
     cat89_eq_release(eq);

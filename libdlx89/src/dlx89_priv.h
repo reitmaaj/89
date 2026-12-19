@@ -50,6 +50,8 @@ int dlx89_priv_cursor_peek(const dlx89_cursor *c, unsigned int *cp);
 
 /* Decode and advance. Return contract as for dlx89_priv_cursor_peek. */
 int dlx89_priv_cursor_next(dlx89_cursor *c, unsigned int *cp);
+/* Return the following scalar, or zero at EOF or malformed UTF-8. */
+unsigned int dlx89_priv_cursor_peek_after(const dlx89_cursor *c);
 
 /* ---- Unicode identifiers ------------------------------------------------ */
 

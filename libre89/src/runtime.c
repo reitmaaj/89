@@ -288,7 +288,7 @@ int re89_dead(const re89_context *c)
 
 void re89_accept(const re89_context *c, unsigned char *out)
 {
-    if (c->current != NONE)
+    if (c->strategy == RE89_DFA || c->current != NONE)
         memcpy(out, c->labels + c->current * c->p->count, c->p->count);
     else (void)label(c->p, c->scratch, out);
 }
@@ -307,7 +307,7 @@ static int accepting(const re89_context *c)
 {
     size_t i;
     const unsigned char *v;
-    if (c->current != NONE) {
+    if (c->strategy == RE89_DFA || c->current != NONE) {
         v = c->labels + c->current * c->p->count;
         for (i = 0; i < c->p->count; ++i) if (v[i]) return 1;
     } else {

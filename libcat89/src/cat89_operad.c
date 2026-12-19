@@ -44,7 +44,7 @@ cat89_status cat89_operad_identity(const cat89_operad_ops *ops, void *ctx,
                                    cat89_operad_operation **out)
 {
     cat89_operad_operation *op = NULL;
-    cat89_operad_profile p;
+    cat89_operad_profile p = {NULL, 0, NULL};
     cat89_status st;
 
     if (out == NULL)
@@ -119,9 +119,9 @@ cat89_status cat89_operad_insert(const cat89_operad_ops *ops, void *ctx,
                                  const cat89_operad_operation *inner,
                                  cat89_operad_operation **out)
 {
-    cat89_operad_profile a;
-    cat89_operad_profile b;
-    cat89_operad_profile p;
+    cat89_operad_profile a = {NULL, 0, NULL};
+    cat89_operad_profile b = {NULL, 0, NULL};
+    cat89_operad_profile p = {NULL, 0, NULL};
     cat89_operad_operation *op = NULL;
     size_t count;
     cat89_status st;

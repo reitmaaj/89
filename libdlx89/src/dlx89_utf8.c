@@ -192,3 +192,20 @@ int dlx89_priv_cursor_next(dlx89_cursor *c, unsigned int *cp)
     }
     return 1;
 }
+
+unsigned int dlx89_priv_cursor_peek_after(const dlx89_cursor *c)
+{
+    dlx89_cursor tmp;
+    unsigned int cp;
+    int r;
+
+    tmp = *c;
+    r = dlx89_priv_cursor_next(&tmp, NULL);
+    if (r != 1)
+    {
+        return 0;
+    }
+    cp = 0;
+    r = dlx89_priv_cursor_peek(&tmp, &cp);
+    return r == 1 ? cp : 0;
+}

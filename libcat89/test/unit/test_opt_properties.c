@@ -2,12 +2,9 @@
 #include <cat89/networkopt.h>
 #include <cat89/openopt.h>
 #include <cat89/optimization.h>
-#include <cat89/polyrel.h>
-#include <cat89/rewrite_opt.h>
 #ifdef CAT89_TEST_HIGHS
 #include <cat89/solver_highs.h>
 #endif
-#include <float.h>
 #include <stdlib.h>
 #include <test.h>
 

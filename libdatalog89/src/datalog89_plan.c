@@ -696,9 +696,6 @@ static int tarjan_run(const struct rel_tab *tab, const unsigned char *adj,
         {
             tarjan_node_init(&st, v);
         }
-    }
-    if (rc == DATALOG89_OK)
-    {
         for (v = 0; v < n; ++v)
         {
             if (st.index[v] != DATALOG89_PRIV_NO_INDEX)
@@ -707,9 +704,6 @@ static int tarjan_run(const struct rel_tab *tab, const unsigned char *adj,
             }
             tarjan_connect(&st, v);
         }
-    }
-    if (rc == DATALOG89_OK)
-    {
         tarjan_finish(&st, out_comp, out_rec, out_ncomp);
         return DATALOG89_OK;
     }

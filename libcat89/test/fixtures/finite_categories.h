@@ -1,4 +1,4 @@
-#include <cat89/finite.h>
+#include "cat89.h"
 
 #ifndef CAT89_FINITE_FIXTURES_H
 #define CAT89_FINITE_FIXTURES_H

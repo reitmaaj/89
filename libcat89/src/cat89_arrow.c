@@ -1,7 +1,6 @@
 /* cat89_arrow.c - the arrow category C^-> as comma(1_C, 1_C). */
 
 #include "cat89.h"
-#include "cat89_priv.h"
 #include <cat89/arrow.h>
 #include <cat89/comma.h>
 #include <cat89/functor.h>

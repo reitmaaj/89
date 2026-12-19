@@ -182,6 +182,10 @@ static size_t line_begin(const repl89_priv_edit *e)
 {
     size_t i;
 
+    if (e->buf.data == NULL)
+    {
+        return 0;
+    }
     i = e->cursor;
     while (i > 0)
     {

@@ -48,7 +48,7 @@ typedef struct unicode89_priv_crange { unicode89_cp lo; unicode89_cp hi; unsigne
 extern const unicode89_priv_crange unicode89_priv_ccc_ranges[];
 extern const size_t unicode89_priv_ccc_count;
 
-typedef struct unicode89_priv_mapping { unicode89_cp cp; unsigned long offset; unsigned short length; } unicode89_priv_mapping;
+typedef struct unicode89_priv_mapping { unsigned long offset; unicode89_cp cp; unsigned short length; } unicode89_priv_mapping;
 extern const unicode89_cp unicode89_priv_mapping_pool[];
 extern const size_t unicode89_priv_mapping_pool_count;
 extern const unicode89_priv_mapping unicode89_priv_canon[];

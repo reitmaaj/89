@@ -1,7 +1,6 @@
 #ifndef FAULT_MEM_H
 #define FAULT_MEM_H
 
-
 void fault_mem_reset(void);
 void fault_mem_fail_at(unsigned long n);
 void fault_mem_disable(void);
