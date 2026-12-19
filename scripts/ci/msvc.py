@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """MSVC default/C17 portability gate: compile public-library sources, archive, link, run."""
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,20 +13,13 @@ cflags = ["/TC"] + (["/std:c17", "/Zc:__STDC__"] if mode == "c17" else [])
 work = ROOT / ".ci-results" / lib / ("msvc-" + mode)
 work.mkdir(parents=True, exist_ok=True)
 built = {}
-sqlite = Path(os.environ.get("VCPKG_INSTALLATION_ROOT", "C:/vcpkg")) / "installed/x64-windows"
-if lib == "libdldb89":
-    os.environ["PATH"] = str(sqlite / "bin") + os.pathsep + os.environ["PATH"]
-    assert (sqlite / "include/sqlite3.h").exists()
 subprocess.run(["cl"], check=False)
 def run(args):
     print(" ".join(map(str, args)), flush=True)
     subprocess.run(list(map(str, args)), check=True, cwd=work)
 
 def inc_args(name):
-    flags = ["/I" + str(p) for p in includes(name)] + ["/I" + str(ROOT / name / "src")]
-    if name == "libdldb89":
-        flags.append("/I" + str(sqlite / "include"))
-    return flags
+    return ["/I" + str(p) for p in includes(name)] + ["/I" + str(ROOT / name / "src")]
 
 def build(name):
     if name in built:
@@ -53,8 +45,6 @@ if header_only:
 else:
     build(lib)
     links = [built[lib], *(built[dep] for dep in DEPS[lib])]
-if lib == "libdldb89":
-    links.append(sqlite / "lib/sqlite3.lib")
 headers = sorted((ROOT / lib / "include").rglob("*.h"))
 for language, flags in [("c", cflags),
                         ("cpp", ["/TP", "/std:c++latest", "/EHsc", "/Zc:__cplusplus"])]:

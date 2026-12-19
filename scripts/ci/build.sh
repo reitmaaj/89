@@ -36,7 +36,6 @@ set +e
 case "$lib" in
   libcat89) just build test test-core bench-check ;;
   libdatalog89) just test ;;
-  libdldb89) just test ;;
   libdlq89) just test ;;
   libdlx89) just test ;;
   libjson89) just lib test corpus rfc8259 ;;

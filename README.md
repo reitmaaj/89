@@ -4,13 +4,14 @@ C89-first libraries, organized as ordinary directories within one Git repository
 
 ## Public-source migration
 
-The import comprises the twelve repositories listed in
-[imports.tsv](imports.tsv). Ten were public; the additional libre89 and
+The migration comprises the eleven repositories listed in
+[imports.tsv](imports.tsv). Nine were public; the additional libre89 and
 librepl89 snapshots were explicitly approved for publication in this repository.
 Their legacy repositories remain private. Each directory was imported as a
 complete Git tree, preserving tracked files, Git modes, licences and data.
 The manifest records the original source commit and tree SHA, before standalone
 repairs. No submodules or nested Git repositories were imported.
+The standalone libdldb89 repository remains outside this migration.
 
 ## Build and verification
 

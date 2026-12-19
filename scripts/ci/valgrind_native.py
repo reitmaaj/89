@@ -11,7 +11,6 @@ def native_commands(lib):
     smoke = {
         "libcat89": ["smoke", "core/test_extension"],
         "libdatalog89": ["smoke"],
-        "libdldb89": ["smoke", "reject"],
         "libdlq89": ["smoke", "syntax", "failure", "typed"],
         "libdlx89": ["smoke", "test_fault", "test_fault_alloc", "test_fuzz"],
         "libjson89": [],

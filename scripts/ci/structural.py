@@ -42,7 +42,7 @@ work = d / "build/ci-headers"
 src = work / "all-objects.c"
 src.write_text("int main(void) { return 0; }\n")
 exe = work / "all-objects"
-extra = ["-lsqlite3"] if lib == "libdldb89" else ["-lutil"] if lib == "librepl89" else []
+extra = ["-lutil"] if lib == "librepl89" else []
 subprocess.run([os.environ["CC"], str(src), "-Wl,--whole-archive", *map(str, own),
                 "-Wl,--no-whole-archive", *map(str, (p for p in paths if p not in own)),
                 "-Wl,--no-undefined", "-Wl,-z,defs", *extra, "-lm", "-o", str(exe)], check=True)
@@ -52,8 +52,6 @@ needed = set(re.findall(r"\(NEEDED\).*?\[([^]]+)\]", dynamic))
 # Direct runtime dependencies of the whole-archive fixture, not every package
 # present on the runner. Sibling libraries are explicitly linked statically.
 allowed = {"libc.so.6", "libm.so.6", "libgcc_s.so.1"}
-if lib == "libdldb89":
-    allowed.add("libsqlite3.so.0")
 if lib == "librepl89":
     allowed.add("libutil.so.1")
 if needed - allowed:

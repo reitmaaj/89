@@ -5,7 +5,7 @@ cd "$(git rev-parse --show-toplevel)"
 test -z "$(git status --porcelain)" || { echo "Clean checkout required" >&2; exit 1; }
 while read -r lib sha tree; do
     case "$lib" in
-      libcat89|libdatalog89|libdldb89|libdlq89|libdlx89|libjson89|libmcmc89|libpmr89|libstring89|libunicode89) ;;
+      libcat89|libdatalog89|libdlq89|libdlx89|libjson89|libmcmc89|libpmr89|libstring89|libunicode89) ;;
       *) echo "Unexpected library: $lib" >&2; exit 1;;
     esac
     test ! -e "$lib"

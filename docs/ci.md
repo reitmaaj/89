@@ -1,5 +1,9 @@
 # Migration verification and CI
 
+Current scope: eleven libraries. The standalone libdldb89 project has been
+removed from the migration candidate, import manifest and CI inventory.
+Earlier sections below record historical imports and verification.
+
 The import commit preserves all ten public source trees unchanged. The
 subsequent CI commit changes only monorepo infrastructure. Repository-level
 workflows are required because GitHub Actions does not discover nested
@@ -123,7 +127,7 @@ Security checks:
   not automatically identify every C library or external version.
 - Build actual native Linux release candidates; stage their production archives,
   generate per-library CycloneDX 1.5 SBOMs with artifact hashes, checked-out
-  revision, sibling dependencies and exact installed SQLite distribution version,
+  revision and sibling dependencies,
   and scan compiled artifacts with CVE Binary Tool. The SBOM archive is also
   checked with OSV-Scanner. An archive with no scanner-recognized signatures
   is not evidence that it contains no vulnerabilities. The candidate SBOM
@@ -153,7 +157,7 @@ presented as proof of absence of vulnerabilities.
 
 The owner explicitly approved publication of the pinned libre89 and librepl89
 tracked trees. Their original repositories remain private. The public monorepo
-now contains twelve library directories. The imports manifest records the exact
+at that stage contained twelve library directories. The imports manifest records the exact
 pre-repair trees; it does not assert that every current directory matches its
 original tree. The libre89 snapshot contains no separate LICENSE file.
 

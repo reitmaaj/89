@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
-from urllib.parse import quote
 from config import DEPS, ROOT
 
 def run(*args):
@@ -59,25 +58,15 @@ def stage(lib, out):
             files.append({"bom-ref": str(rel), "type": "file",
                           "name": str(rel), "hashes": [{"alg": "SHA-256", "content": digest(path)}]})
             edges.append({"ref": str(rel), "dependsOn": []})
-    packages = []
-    # Record the exact distribution SQLite package, not its apparent upstream version.
-    if "libdldb89" in nodes:
-        package, version, arch = run("dpkg-query", "-W", "-f=${Package} ${Version} ${Architecture}", "libsqlite3-0").split()
-        purl = f"pkg:deb/ubuntu/{package}@{quote(version, safe='')}?arch={arch}&distro=ubuntu-24.04"
-        packages.append({"bom-ref": purl, "type": "library", "name": package,
-                         "version": version, "purl": purl})
-        edges.append({"ref": purl, "dependsOn": []})
     for name, node in nodes.items():
         depends = [nodes[dep]["bom-ref"] for dep in DEPS[name]]
         depends += [f["bom-ref"] for f in files if f["name"].startswith(name + "/")]
-        if name == "libdldb89":
-            depends += [p["bom-ref"] for p in packages]
         edges.append({"ref": node["bom-ref"], "dependsOn": sorted(depends)})
     bom = {
         "bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
         "metadata": {"component": nodes[lib], "properties": [
             {"name": "lib89:scope", "value": "native Linux standard build; optional providers and toolchain runtime inventory excluded"}]},
-        "components": [node for name, node in nodes.items() if name != lib] + packages + files,
+        "components": [node for name, node in nodes.items() if name != lib] + files,
         "dependencies": edges,
     }
     (out / f"{lib}.cdx.json").write_text(json.dumps(bom, indent=2) + "\n", encoding="utf-8")

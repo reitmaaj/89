@@ -30,7 +30,6 @@ and interrupted vulnerability database updates are not waived.
 | --- | --- | --- |
 | libcat89 | Justfile, Makefile | Pending |
 | libdatalog89 | Justfile, Makefile | Pending |
-| libdldb89 | Justfile, Makefile | Pending |
 | libdlq89 | Justfile, Makefile | Pending |
 | libdlx89 | Justfile, Makefile | Pending |
 | libjson89 | Justfile | Pending |

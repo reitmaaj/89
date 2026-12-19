@@ -5,7 +5,6 @@ ROOT = Path(__file__).resolve().parents[2]
 DEPS = {
     "libcat89": [],
     "libdatalog89": [],
-    "libdldb89": ["libdlx89", "libdlq89", "libdatalog89", "libunicode89"],
     "libdlq89": ["libunicode89"],
     "libdlx89": ["libunicode89"],
     "libjson89": ["libstring89", "libunicode89"],
@@ -52,7 +51,6 @@ dependency_order(CI_DEPS)
 SMOKE = {
     "libcat89": "return cat89_status_name((cat89_status)0) ? 0 : 1;",
     "libdatalog89": "return datalog89_status_name((datalog89_status)0) ? 0 : 1;",
-    "libdldb89": "return dldb89_status_name((dldb89_status)0) ? 0 : 1;",
     "libdlq89": "return dlq89_status_name((dlq89_status)0) ? 0 : 1;",
     "libdlx89": "return dlx89_status_name((dlx89_status)0) ? 0 : 1;",
     "libjson89": "return json89_status_name((json89_status)0) ? 0 : 1;",

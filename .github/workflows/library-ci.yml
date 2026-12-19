@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
       - name: Install compilers and public dependencies
-        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 clang-19 libsqlite3-dev
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 clang-19
       - name: Native tests, strict headers and C++98/C++23 link and execution
         run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" "${{ matrix.compiler }}" "${{ matrix.standard }}" "${{ matrix.mode }}"
       - uses: actions/upload-artifact@v4
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
-      - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 libsqlite3-dev binutils
+      - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 binutils
       - run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" gcc "${{ matrix.standard }}" "${{ matrix.mode }}"
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
-      - run: sudo apt-get update && sudo apt-get install -y clang-19 clang-tidy-19 clang-tools-19 cppcheck libsqlite3-dev python3-venv
+      - run: sudo apt-get update && sudo apt-get install -y clang-19 clang-tidy-19 clang-tools-19 cppcheck python3-venv
       - name: Install CodeChecker CTU driver
         if: matrix.analyzer == 'ctu'
         run: |
@@ -99,9 +99,6 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
-      - name: SQLite dependency
-        if: inputs.library == 'libdldb89'
-        run: vcpkg install sqlite3:x64-windows
       - run: python scripts/ci/capture.py ".ci-results/${{ inputs.library }}/msvc" python scripts/ci/msvc.py "${{ inputs.library }}" "${{ matrix.standard }}"
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -118,7 +115,7 @@ jobs:
       - uses: extractions/setup-just@v3
       - name: Install tools for native supplementary recipes
         if: contains(fromJSON('["libcat89","libdatalog89","libunicode89","libstring89","libjson89","libdlx89","librepl89"]'), inputs.library)
-        run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y clang-19 clang-tools-19 valgrind gcc-multilib g++-multilib libsqlite3-dev
+        run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y clang-19 clang-tools-19 valgrind gcc-multilib g++-multilib
       - working-directory: ${{ inputs.library }}
         shell: bash
         run: |
@@ -130,7 +127,7 @@ jobs:
             libdlx89) just api-convention error-convention valgrind coverage coverage-selftest ;;
             librepl89) just lint-split api-convention error-convention ;;
             libre89) echo 'Native regex, generated-code, private and derivative suites run in the main matrix.' ;;
-            libdldb89|libdlq89|libpmr89|libmcmc89) echo 'No additional native convention/Valgrind recipe in imported project.' ;;
+            libdlq89|libpmr89|libmcmc89) echo 'No additional native convention/Valgrind recipe in imported project.' ;;
             *) exit 2 ;;
           esac
   extended:
@@ -147,16 +144,12 @@ jobs:
           persist-credentials: false
       - uses: extractions/setup-just@v3
       - name: Install GCC and analysis tools
-        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 libsqlite3-dev valgrind gcovr
-      - name: Install multilib and target SQLite
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 valgrind gcovr
+      - name: Install multilib
         if: matrix.mode == '32-bit'
-        env:
-          LIBRARY: ${{ inputs.library }}
         run: |
-          sudo dpkg --add-architecture i386
           sudo apt-get update
           sudo apt-get install -y gcc-14-multilib g++-14-multilib
-          if [[ "$LIBRARY" == libdldb89 ]]; then sudo apt-get install -y libsqlite3-dev:i386; fi
       - name: Build and verify
         env:
           LIBRARY: ${{ inputs.library }}
@@ -219,7 +212,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: extractions/setup-just@v3
-      - run: sudo apt-get update && sudo apt-get install -y clang-19 iwyu libsqlite3-dev
+      - run: sudo apt-get update && sudo apt-get install -y clang-19 iwyu
       - env:
           LIBRARY: ${{ inputs.library }}
         run: |

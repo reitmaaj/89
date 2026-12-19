@@ -41,7 +41,7 @@ class SelectionTest(unittest.TestCase):
     def test_transitive(self):
         self.assertEqual(set(select(["libunicode89/src/foo.c"])),
                          {"libunicode89", "libstring89", "libjson89",
-                          "libdlx89", "libdlq89", "libdldb89", "libpmr89",
+                          "libdlx89", "libdlq89", "libpmr89",
                           "libre89", "librepl89"})
 
     def test_optional_repl_dependent(self):
@@ -53,6 +53,8 @@ class SelectionTest(unittest.TestCase):
 
     def test_deleted_or_unknown_top_level(self):
         self.assertEqual(select(["libnew89/src/example.c"]), sorted(DEPS))
+        self.assertEqual(select(["libdldb89/src/dldb89.c"]), sorted(DEPS))
+        self.assertNotIn("libdldb89", DEPS)
 
 class CaptureTest(unittest.TestCase):
     def test_capture_preserves_failure_and_transcript(self):

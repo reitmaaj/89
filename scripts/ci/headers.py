@@ -18,9 +18,7 @@ libs = archives(lib)
 if lib == "libpmr89":
     # The core smoke does not depend on the optional text archive.
     libs = libs[:1]
-if lib == "libdldb89":
-    extra = ["-lsqlite3"]
-elif lib == "librepl89":
+if lib == "librepl89":
     extra = ["-lutil"]
 else:
     extra = []
