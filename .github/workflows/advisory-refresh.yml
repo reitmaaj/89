@@ -1,0 +1,32 @@
+name: Warm verified advisory database
+on:
+  schedule:
+    - cron: '17 0,6,12,18 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/advisory-*.yml'
+      - 'scripts/ci/*advisory*'
+      - 'scripts/ci/patch_cve_bin_tool.py'
+permissions:
+  contents: read
+concurrency:
+  group: advisory-refresh-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/advisory-db.yml
+    with:
+      prewarm: true
+    secrets:
+      nvd_api_key: ${{ secrets.NVD_API_KEY }}
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts/ci -p 'test_ci_advisory_refresh.py'

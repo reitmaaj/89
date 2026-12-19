@@ -1,0 +1,68 @@
+name: Prepare verified advisory database
+on:
+  workflow_call:
+    inputs:
+      prewarm:
+        type: boolean
+        default: false
+    secrets:
+      nvd_api_key:
+        required: false
+    outputs:
+      cache-key:
+        description: Exact cache key of the verified advisory database
+        value: ${{ jobs.prepare.outputs.cache-key }}
+permissions:
+  contents: read
+jobs:
+  prepare:
+    name: Prepare verified vulnerability database
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      cache-key: ${{ steps.advisory-refresh.outputs.cache-key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/ci/install_packages.sh python3-venv
+      - name: Install pinned CVE Binary Tool
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
+          "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
+          "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
+          echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
+      - name: Restore newest independently verified advisory database
+        uses: actions/cache/restore@v4
+        id: advisory-cache
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-
+      - name: Refresh missing or stale database and verify all mandatory feeds
+        id: advisory-refresh
+        env:
+          # Only the trusted default-branch prewarm can receive the optional key.
+          NVD_API_KEY: ${{ inputs.prewarm && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.nvd_api_key || '' }}
+          MAX_AGE: ${{ inputs.prewarm && '43200' || '86400' }}
+          RESTORED_KEY: ${{ steps.advisory-cache.outputs.cache-matched-key }}
+          NEW_KEY: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          db="$HOME/.cache/cve-bin-tool/cve.db"
+          if [[ -n "$RESTORED_KEY" ]] && python3 scripts/ci/verify_advisory_db.py "$db" --max-age "$MAX_AGE"; then
+            echo "cache-key=$RESTORED_KEY" >> "$GITHUB_OUTPUT"
+            echo "refreshed=false" >> "$GITHUB_OUTPUT"
+          else
+            cve-bin-tool --version
+            # 3.4 initializes its database before returning InsufficientArgs (24).
+            bash scripts/ci/refresh_advisory_db.sh "$db" "$MAX_AGE"
+            echo "cache-key=$NEW_KEY" >> "$GITHUB_OUTPUT"
+            echo "refreshed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save verified database independently of candidate success
+        if: steps.advisory-refresh.outputs.refreshed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: ${{ steps.advisory-refresh.outputs.cache-key }}
