@@ -125,6 +125,8 @@ jobs:
     needs: select
     if: needs.select.outputs.cat == 'true'
     uses: ./.github/workflows/libcat89-game.yml
+    with:
+      common_in_extensions: true
   cat-graph:
     needs: select
     if: needs.select.outputs.cat == 'true'
@@ -133,6 +135,8 @@ jobs:
     needs: select
     if: needs.select.outputs.cat == 'true'
     uses: ./.github/workflows/libcat89-optimization.yml
+    with:
+      common_in_extensions: true
   portable-build:
     name: Portable build pilot
     runs-on: ubuntu-24.04

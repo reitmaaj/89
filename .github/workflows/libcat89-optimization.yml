@@ -1,6 +1,10 @@
 name: libcat89 / Optimization verification
 on:
   workflow_call:
+    inputs:
+      common_in_extensions:
+        type: boolean
+        default: false
   workflow_dispatch:
 defaults:
   run:
@@ -13,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cc: [gcc, clang]
+        cc: ${{ fromJSON(inputs.common_in_extensions && '["gcc"]' || '["gcc","clang"]') }}
     steps:
       - uses: actions/checkout@v4
       - run: sh scripts/verify-extension.sh
@@ -25,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/provider-ccache
+        with:
+          profile: highs-1.11.0
       - name: Build pinned HiGHS
         run: |
           git clone --depth 1 --branch v1.11.0 https://github.com/ERGO-Code/HiGHS.git "$RUNNER_TEMP/highs-src"
@@ -36,3 +43,6 @@ jobs:
           export HIGHS_CFLAGS="-isystem $RUNNER_TEMP/highs-install/include/highs"
           export HIGHS_LIBS="-L$RUNNER_TEMP/highs-install/lib -Wl,-rpath,$RUNNER_TEMP/highs-install/lib -lhighs"
           WITH_HIGHS=1 sh scripts/verify-extension.sh
+      - name: Report provider cache statistics
+        if: always() && env.CMAKE_C_COMPILER_LAUNCHER == 'ccache'
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY" || true

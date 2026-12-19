@@ -1,6 +1,10 @@
 name: libcat89 / Game search verification
 on:
   workflow_call:
+    inputs:
+      common_in_extensions:
+        type: boolean
+        default: false
   workflow_dispatch:
 defaults:
   run:
@@ -9,6 +13,8 @@ permissions:
   contents: read
 jobs:
   portable:
+    # The required workflow separately requires the identical extension matrix.
+    if: ${{ !inputs.common_in_extensions }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -35,6 +41,9 @@ jobs:
       OPEN_SPIEL_BUILD_WITH_JULIA: OFF
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/provider-ccache
+        with:
+          profile: openspiel-4956843
       - name: Fetch pinned OpenSpiel and source dependencies
         run: |
           git init "$RUNNER_TEMP/openspiel"
@@ -48,3 +57,6 @@ jobs:
           cmake -S extensions/game_search_openspiel -B build/openspiel -DOPENSPIEL_SOURCE="$RUNNER_TEMP/openspiel"
           cmake --build build/openspiel --target cat89_test_game --parallel 2
           ctest --test-dir build/openspiel -R '^cat89_game_openspiel' --output-on-failure
+      - name: Report provider cache statistics
+        if: always() && env.CMAKE_C_COMPILER_LAUNCHER == 'ccache'
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY" || true

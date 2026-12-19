@@ -293,3 +293,29 @@ Before enabling successful-result reuse, pin complete execution environments
 and establish trusted validation provenance. A source fingerprint or Actions
 cache hit cannot itself establish a successful validation. Security scanners
 and the existing independently verified advisory database remain unchanged.
+
+## Shared static-analysis build and provider compilation caches
+
+For each library and C standard, clang-tidy, Cppcheck and CodeChecker CTU
+consume one fresh native Clang build and its real compilation database.
+The three analyzers remain independent steps with separate transcripts;
+a failure in one does not prevent subsequent analyzers from running.
+Any failed step fails the analysis job and its existing library/aggregate
+gates. The CTU tool installation and aliases remain confined to the CTU
+analysis phase. The combined per-standard artifact retains all three reports,
+the original build transcript and compilation database.
+
+The required workflow runs the common libcat89 GCC/C89 and Clang/C89
+sanitizer verification through the extension workflow once, instead of
+repeating those exact configurations in the game and optimization workflows.
+The game OpenSpiel adapter, GCC rewrite benchmark, HiGHS, Z3 and both Boost
+configurations still execute. Standalone manual workflows retain their
+original complete matrices. The graph workflow retains its explicit C++
+compiler configuration.
+
+OpenSpiel and HiGHS PR builds may use an optional CMake compiler launcher
+(ccache) with independent provider keys. Upstream checkout/install,
+configuration, linking, installation and adapter tests still execute;
+non-PR validation uses fresh compilation. Cached objects are not validation
+receipts. No diagnostic suppression or successful-result reuse enters this
+change. The security workflows retain their existing mandatory checks.

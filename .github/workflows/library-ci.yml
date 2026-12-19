@@ -103,20 +103,30 @@ jobs:
           path: .ci-results/${{ inputs.library }}/
           if-no-files-found: warn
   analysis:
-    name: ${{ matrix.analyzer }} / ${{ matrix.standard }}
+    name: Clang static checks / ${{ matrix.standard }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 270
     strategy:
       fail-fast: false
       matrix:
         standard: [c89, c23]
-        analyzer: [tidy, cppcheck, ctu]
     steps:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
       - run: bash scripts/ci/install_packages.sh clang-19 clang-tidy-19 clang-tools-19 cppcheck python3-venv
+      - name: Build once and collect real compilation commands
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" clang "${{ matrix.standard }}" test
+      - name: clang-tidy
+        if: always() && !cancelled()
+        timeout-minutes: 90
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis-tidy" bash scripts/ci/analyze.sh "${{ inputs.library }}" tidy
+      - name: Cppcheck
+        if: always() && !cancelled()
+        timeout-minutes: 90
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis-cppcheck" bash scripts/ci/analyze.sh "${{ inputs.library }}" cppcheck
       - name: Install CodeChecker CTU driver
-        if: matrix.analyzer == 'ctu'
+        id: ctu-setup
+        if: always() && !cancelled()
         run: |
           python3 -m venv "$RUNNER_TEMP/codechecker"
           "$RUNNER_TEMP/codechecker/bin/pip" install codechecker
@@ -126,15 +136,14 @@ jobs:
             ln -s "$(command -v "$tool-19")" "$RUNNER_TEMP/llvm/$tool"
           done
           echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
-      - name: Build and collect real compilation commands
-        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" clang "${{ matrix.standard }}" test
-      - name: Run independent static analysis even if compilation failed
-        if: always()
-        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis" bash scripts/ci/analyze.sh "${{ inputs.library }}" "${{ matrix.analyzer }}"
+      - name: CodeChecker CTU
+        if: always() && !cancelled()
+        timeout-minutes: 90
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis-ctu" bash scripts/ci/analyze.sh "${{ inputs.library }}" ctu
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: "${{ inputs.library }}-${{ matrix.analyzer }}-${{ matrix.standard }}-analysis"
+          name: "${{ inputs.library }}-static-analysis-${{ matrix.standard }}"
           path: .ci-results/${{ inputs.library }}/
           if-no-files-found: warn
   msvc:

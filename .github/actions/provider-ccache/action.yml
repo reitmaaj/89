@@ -1,0 +1,37 @@
+name: Provider compiler cache
+description: Optional compile-object caching for provider CMake builds on PRs
+inputs:
+  profile:
+    description: Provider build identity
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Prepare optional provider cache
+      id: setup
+      if: github.event_name == 'pull_request'
+      shell: bash
+      run: |
+        if command -v ccache >/dev/null || sudo apt-get install -y ccache || (sudo apt-get update && sudo apt-get install -y ccache); then
+          export CCACHE_DIR="$RUNNER_TEMP/provider-ccache"
+          export CCACHE_COMPILERCHECK=content
+          if ccache --zero-stats; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "CCACHE_DIR=$CCACHE_DIR" >> "$GITHUB_ENV"
+            echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"
+            echo "CCACHE_MAXSIZE=256M" >> "$GITHUB_ENV"
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          fi
+        else
+          echo "::warning::Optional provider compiler cache unavailable"
+        fi
+    - name: Restore/save provider compiler objects
+      if: steps.setup.outputs.enabled == 'true'
+      uses: actions/cache@v4
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/provider-ccache
+        key: provider-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.profile }}-${{ github.sha }}
+        restore-keys: |
+          provider-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.profile }}-
