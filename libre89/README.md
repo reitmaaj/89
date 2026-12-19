@@ -19,7 +19,13 @@ The target produces build/libre89.a and build/re89c.
 
 Patterns denote languages over Unicode scalar values. Input and pattern
 source use UTF-8; offsets and lengths count bytes. NUL is an ordinary
-symbol. Invalid UTF-8 cannot participate in an accepted word. The
+symbol. Invalid UTF-8 cannot participate in an accepted word (prefix
+recognition can still return a valid prefix before malformed input).
+No implicit normalization, case folding, collation, or grapheme
+segmentation occurs; for example, `\u00e9` and `e\u0301` denote distinct
+words. A wildcard matches exactly one scalar, not one grapheme cluster.
+Character ranges use numerical scalar-value order, and complemented
+classes exclude non-scalar values. The
 implementation requires eight-bit bytes and an ASCII-compatible C
 execution character set.
 
@@ -35,16 +41,28 @@ Supported notation:
 | a* | Kleene star |
 | a+ | positive closure |
 | a? | optional |
+| a{3} | exactly three repetitions |
+| a{2,5} | two through five repetitions, inclusive |
+| a{2,} | two or more repetitions |
+| a{,5} | zero through five repetitions |
 | (a) | grouping |
 | [abc], [a-z] | symbol sets |
 | [^a-z] | scalar-set complement |
-| . | any Unicode scalar, including newline |
+| . | any one Unicode scalar, including newline and NUL |
 | backslash followed by n, r, t, 0 | escaped controls |
 | backslash followed by xHH, uHHHH, UHHHHHHHH | hexadecimal scalar |
 
-Escape metacharacters to match them literally. No captures, assertions,
-anchors, recursive rules, backreferences, prioritized alternatives,
-bounded repetition notation, or semantic actions.
+Escape metacharacters to match them literally. Repetition applies to
+the preceding atom (literal, class, wildcard or parenthesized expression)
+and binds more tightly than concatenation, which binds more tightly than
+alternation. Counts are nonnegative decimal integers representable in
+`size_t`; leading zeroes are allowed, spaces and signs are not. Zero
+repetitions denote epsilon even for the empty language. `{,n}` is short
+for `{0,n}`; `{,}`, `{}`, reversed bounds, missing braces, overflow and
+stacked quantifiers are errors. Bounds do not alter the compilation
+resource limits: expressions that exceed those limits fail to compile.
+No captures, assertions, anchors, recursive rules, backreferences,
+prioritized alternatives, or semantic actions.
 
 Compile multiple patterns simultaneously. Each result contains one
 byte (0 or 1) per pattern, in source order. No implicit priority.
@@ -132,8 +150,12 @@ lexer; unrestricted token languages can require unbounded lookahead.
 ## Implementation and verification
 
 The shared compiler parses a normalized six-constructor regex AST,
-then lowers it with an explicit work stack into UTF-8 byte-range
-Thompson fragments. Determinization partitions bytes
+lowering counted repetitions into concatenation, union, epsilon and
+closure. Powers use shared AST subexpressions constructed by repeated
+squaring; automaton lowering still expands independent occurrences under
+the state budget. No new runtime or generated-code instructions result.
+The compiler lowers the AST with an explicit work stack into UTF-8
+byte-range Thompson fragments. Determinization partitions bytes
 into equivalent transition classes, and minimization preserves all
 acceptance labels. Subset construction can require exponentially many
 states. The adaptive runtime avoids unbounded DFA construction.
