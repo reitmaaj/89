@@ -1,0 +1,3 @@
+Natural transformation and injective matching via finite-domain constraints.
+The adapter is independent of the chosen solver. Reconstructed morphisms
+are checked by the ACSet backend.

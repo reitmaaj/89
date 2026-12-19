@@ -1,0 +1,27 @@
+#!/bin/sh -eu
+set -eu
+# gen_compile_db <compiler> <outfile>
+#
+# Emit a compile_commands.json for the given compiler, listing every source
+# translation unit under src/ with the include paths needed to parse it: this
+# project's own include/ and the sibling libunicode89 include tree. green
+# overrides the diagnostic/language profile, so the command only needs correct
+# includes and the file list.
+
+cc="$1"
+out="$2"
+
+root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
+unicode="$root/../libunicode89/include"
+
+mkdir -p "$(dirname "$out")"
+
+printf '[\n' > "$out"
+sep=""
+for f in "$root"/src/*.c; do
+    [ -e "$f" ] || continue
+    printf '%s  {\n    "directory": "%s",\n    "command": "%s -c -I%s/include -I%s/src -I%s -o /dev/null %s",\n    "file": "%s"\n  }\n' \
+        "$sep" "$root" "$cc" "$root" "$root" "$unicode" "$f" "$f" >> "$out"
+    sep=","
+done
+printf ']\n' >> "$out"

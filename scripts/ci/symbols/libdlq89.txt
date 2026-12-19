@@ -1,0 +1,12 @@
+dlq89_cursor_destroy
+dlq89_cursor_next_result
+dlq89_document_destroy
+dlq89_execute
+dlq89_parse
+dlq89_result_boolean
+dlq89_result_column_count
+dlq89_result_column_name
+dlq89_result_kindof
+dlq89_result_next_row
+dlq89_status_message
+dlq89_status_name

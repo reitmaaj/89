@@ -1,0 +1,62 @@
+# libstring89
+
+Owning, validated UTF-8 strings for strict ISO C89. `libstring89` supplies the
+string/storage layer: validated views, owning finalized strings, mutable
+builders, byte-offset editing, and exact byte comparison/search. Every
+Unicode fact comes from the sibling `libunicode89`.
+
+```text
+              libunicode89
+             ^      ^
+            /        \
+      libstring89        \
+            ^          \
+             \          \
+              libjson89 ----+   (JSON strings, keys, \uXXXX syntax)
+```
+
+A `string89` string is an exact sequence of Unicode scalar values encoded as
+well-formed UTF-8, preserving the original byte representation:
+
+- explicit byte length, embedded U+0000 allowed;
+- no `strlen()` semantics, no trailing-NUL requirement;
+- no normalization, case folding, locale, or collation;
+- byte-exact equality; UTF-8 byte offsets;
+- editing only at Unicode scalar boundaries.
+
+## Types
+
+| Type | Meaning |
+|---|---|
+| `string89_view` | borrowed validated UTF-8 bytes |
+| `string89` | owning finalized UTF-8 bytes |
+| `string89_buf` | owning mutable UTF-8 builder |
+
+Allocation is external: `string89_alloc` callbacks are supplied by the owner and
+are never stored inside a value; a NULL allocator means libc.
+
+## Build and test
+
+- `just build` — build `build/libstring89.a` (builds `../libunicode89` first).
+- `just smoke` — one end-to-end path.
+- `just unit` — unit programs, one per concern.
+- `just fault` — allocation-failure and checked-arithmetic tests.
+- `just model` — deterministic reference-model sequences.
+- `just corpus` — UTF-8 validity corpus differential against `libunicode89`.
+- `just guard` — guard-page tests (POSIX; not part of the green gate).
+- `just cpp-check` — C++23 header compile checks.
+- `just test` — smoke, unit, fault, model, corpus.
+- `just build32` — best-effort ILP32 build of `build/32/libstring89.a` (builds
+  the 32-bit libunicode89 first); skips cleanly when 32-bit multilib is absent.
+- `just test32` — the whole fast suite under `-m32`.
+- `just matrix` — gcc/clang x C89/C23 behavioral matrix.
+- `just sanitize` — ASan + UBSan run of the fast suite.
+- `just check` — green gate plus the no-Unicode-codec audit.
+
+## Non-goals
+
+`strlen`-style and NUL-terminated-string APIs, locale, ASCII classification,
+Unicode properties, normalization, case folding, collation, grapheme/word
+segmentation, display width, formatting, numeric conversion, regex,
+tokenization, split/join, JSON escaping, UTF-16/UTF-32 storage, and general
+byte buffers. Those belong to companion libraries or to callers.

@@ -1,0 +1,1 @@
+edge(edge, edge) :- edge_source(edge).

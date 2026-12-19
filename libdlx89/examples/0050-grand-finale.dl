@@ -1,0 +1,26 @@
+ready().
+gamma("γ").
+gamma("g").
+huge(99999999999999999999999999999999999999999999).
+huge(-99999999999999999999999999999999999999999999).
+state().
+state("boot").
+state("a", "b").
+next("a", "b").
+next("b", "c").
+next("c", "d").
+color("a", "red").
+color("c", "red").
+text("line1\nline2").
+text("quote \" q").
+pair("alice", 42).
+pair("alice", 42).
+γονεας("α", "β").
+祖先("甲", "乙").
+reach(x, y) :- next(x, y).
+reach(x, z) :- next(x, y), reach(y, z).
+loop(x) :- next(x, x).
+red_both(x) :- next(x, y), color(x, "red"), color(y, "red").
+tagged(x, "state") :- state(x).
+mixed(x, n) :- pair(x, n), huge(m).
+grand(x, y) :- reach(x, y), γονεας(u, v), 祖先(p, q).

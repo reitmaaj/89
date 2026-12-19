@@ -1,0 +1,3 @@
+edge("a", "a").
+edge("a", "b").
+loop(x) :- edge(x, x).

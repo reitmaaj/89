@@ -1,0 +1,2 @@
+Solver-independent sparse LP/MILP model and primal validation.
+No external solver or CSP dependency. See spec/0010-optimization.md.

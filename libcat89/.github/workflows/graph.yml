@@ -1,0 +1,38 @@
+name: Graph verification
+on:
+  push:
+    branches: [v2-graph]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            cxx: g++
+            boost: 0
+            sanitize: 0
+          - cc: gcc
+            cxx: g++
+            boost: 1
+            sanitize: 0
+          - cc: clang
+            cxx: clang++
+            boost: 1
+            sanitize: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Boost headers
+        if: matrix.boost == 1
+        run: sudo apt-get update && sudo apt-get install -y libboost-dev
+      - name: Verify C89 and optional C++17 provider
+        run: sh scripts/verify-extension.sh
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+          WITH_BOOST: ${{ matrix.boost }}
+          SANITIZE: ${{ matrix.sanitize }}

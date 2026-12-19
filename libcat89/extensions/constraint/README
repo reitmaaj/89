@@ -1,0 +1,3 @@
+Solver-independent finite-domain CSP with equality, disequality and allowed
+relation tables. Problem construction is failure-atomic; SAT assignments are
+validated before publication. No dependency on an external solver.

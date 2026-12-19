@@ -1,0 +1,16 @@
+repl89_edit_cancel
+repl89_edit_hide
+repl89_edit_insert
+repl89_edit_resize
+repl89_edit_show
+repl89_edit_submit
+repl89_edit_text_get
+repl89_feed
+repl89_free
+repl89_history_add
+repl89_history_clear
+repl89_new
+repl89_read
+repl89_start
+repl89_status_message
+repl89_status_name

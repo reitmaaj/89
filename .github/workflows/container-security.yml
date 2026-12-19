@@ -1,0 +1,38 @@
+name: Container vulnerability scan
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Locally built or published image reference, preferably by immutable digest
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Published image reference or digest
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  trivy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Scan image for known vulnerabilities
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: ${{ inputs.image }}
+          scan-type: image
+          scanners: vuln
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: json
+          output: trivy.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-report
+          path: trivy.json
+          if-no-files-found: error

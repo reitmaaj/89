@@ -1,0 +1,15 @@
+at("player", "hall").
+at("apple", "hall").
+at("bread", "hall").
+character("player").
+hungry("player").
+portable("apple").
+portable("bread").
+edible("apple").
+edible("bread").
+
+character(P), at(P, L), at(I, L), portable(I)
+    -> character(P), at(P, L), owns(P, I), portable(I).
+
+hungry(P), owns(P, I), edible(I)
+    -> satisfied(P), edible(I).

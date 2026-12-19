@@ -1,0 +1,128 @@
+name: Reusable artifact security
+on:
+  workflow_call:
+    inputs:
+      libraries:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  advisory:
+    name: Prepare verified vulnerability database
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      cache-key: ${{ steps.advisory-refresh.outputs.cache-key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y python3-venv
+      - name: Install pinned CVE Binary Tool
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
+          "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
+          "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
+          echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
+      - name: Restore newest independently verified advisory database
+        uses: actions/cache/restore@v4
+        id: advisory-cache
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-
+      - name: Refresh missing or stale database and verify all mandatory feeds
+        id: advisory-refresh
+        env:
+          RESTORED_KEY: ${{ steps.advisory-cache.outputs.cache-matched-key }}
+          NEW_KEY: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          db="$HOME/.cache/cve-bin-tool/cve.db"
+          if [[ -n "$RESTORED_KEY" ]] && python3 scripts/ci/verify_advisory_db.py "$db"; then
+            echo "cache-key=$RESTORED_KEY" >> "$GITHUB_OUTPUT"
+            echo "refreshed=false" >> "$GITHUB_OUTPUT"
+          else
+            cve-bin-tool --version
+            # 3.4 initializes its database before returning InsufficientArgs (24).
+            status=0
+            cve-bin-tool --update now --nvd json-mirror || status=$?
+            test "$status" -eq 24
+            python3 scripts/ci/verify_advisory_db.py "$db"
+            echo "cache-key=$NEW_KEY" >> "$GITHUB_OUTPUT"
+            echo "refreshed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save verified database independently of candidate success
+        if: steps.advisory-refresh.outputs.refreshed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: ${{ steps.advisory-refresh.outputs.cache-key }}
+  binaries:
+    needs: advisory
+    if: always() && !cancelled()
+    name: CVE Binary Tool and candidate SBOMs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 python3-venv file binutils cpio rpm2cpio cabextract
+      - name: Build and stage the selected library artifacts
+        env:
+          LIBRARIES: ${{ inputs.libraries }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          libraries = json.loads(os.environ["LIBRARIES"])
+          if not libraries:
+              raise SystemExit("empty library selection")
+          failed = []
+          for library in libraries:
+              try:
+                  subprocess.run(["bash", "scripts/ci/build.sh", library, "gcc", "c89", "release"], check=True)
+                  subprocess.run(["python3", "scripts/ci/artifact_sbom.py", library, f"security-results/{library}"], check=True)
+              except subprocess.CalledProcessError:
+                  failed.append(library)
+          if failed:
+              raise SystemExit("Failed builds/SBOMs: " + ", ".join(failed))
+          PY
+      - name: Require completed advisory preparation
+        if: always() && !cancelled()
+        env:
+          ADVISORY_RESULT: ${{ needs.advisory.result }}
+        run: test "$ADVISORY_RESULT" = success
+      - name: Install pinned CVE Binary Tool
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
+          "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
+          "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
+          echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
+      - name: Restore the exact verified database
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: ${{ needs.advisory.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Scan actual candidate artifacts
+        run: |
+          set -euo pipefail
+          test -d security-results
+          python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db"
+          cve-bin-tool --offline --update never security-results -f json -o "$RUNNER_TEMP/cve-report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-sboms
+          path: security-results/**/*.cdx.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cve-binary-report
+          path: ${{ runner.temp }}/cve-report.json
+          if-no-files-found: warn

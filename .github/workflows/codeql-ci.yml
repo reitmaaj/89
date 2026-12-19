@@ -1,0 +1,51 @@
+name: Reusable CodeQL
+on:
+  workflow_call:
+    inputs:
+      library:
+        type: string
+        required: true
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+jobs:
+  security:
+    name: CodeQL / ${{ matrix.standard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [c89, c23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y clang-19
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: security-extended
+      - name: Trace native compilation
+        env:
+          LIBRARY: ${{ inputs.library }}
+          STANDARD: ${{ matrix.standard }}
+        run: bash scripts/ci/build.sh "$LIBRARY" clang "$STANDARD" test
+      - name: Analyze and upload findings
+        if: always()
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:c-cpp/library:${{ inputs.library }}/standard:${{ matrix.standard }}
+          output: codeql-results
+      - name: Reject unresolved findings
+        if: always()
+        run: python3 scripts/ci/check_sarif.py codeql-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codeql-${{ inputs.library }}-${{ matrix.standard }}
+          path: codeql-results/
+          if-no-files-found: error

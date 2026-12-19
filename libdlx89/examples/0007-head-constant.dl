@@ -1,0 +1,2 @@
+q("seed").
+p("fixed") :- q(y).

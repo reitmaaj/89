@@ -1,0 +1,16 @@
+re89_accept
+re89_compile
+re89_context_free
+re89_context_new
+re89_dead
+re89_dfa_view
+re89_emit_c
+re89_lexer_free
+re89_lexer_new
+re89_lexer_next
+re89_match
+re89_pattern_count
+re89_prefix
+re89_program_free
+re89_reset
+re89_step

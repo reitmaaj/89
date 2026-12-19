@@ -1,0 +1,3 @@
+Simultaneous point assignments to an immutable family of finite functions.
+No expression evaluator, state enumeration, scheduling or game semantics.
+Duplicate writes are rejected and failures publish no output references.

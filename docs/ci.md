@@ -1,0 +1,267 @@
+# Migration verification and CI
+
+Current scope: eleven libraries. The standalone libdldb89 project has been
+removed from the migration candidate, import manifest and CI inventory.
+Earlier sections below record historical imports and verification.
+
+The import commit preserves all ten public source trees unchanged. The
+subsequent CI commit changes only monorepo infrastructure. Repository-level
+workflows are required because GitHub Actions does not discover nested
+workflow directories. Each library wrapper uses path filters for itself,
+its public dependencies and shared CI files. The reusable workflow runs:
+
+- GCC 14 and Clang 19, strict C89 (long long exception) and C23, with real
+  native unit/integration suites. C++98 and C++23 header inclusion, repeated
+  inclusion in different orders, and real C library linkage/execution use
+  both compiler families and C implementation language modes.
+- ASan and UBSan in each compiler/C-standard configuration, with leak
+  detection. GCC LTO and -fanalyzer in each C language mode.
+- clang-tidy (all enabled checks, errors), Cppcheck (all, inconclusive findings
+  fail), and CodeChecker Clang Static Analyzer CTU, from actual compiler
+  invocations, including compiled tests and examples. No blanket exclusions.
+- Static archive namespace and declared-symbol inventory, whole-archive
+  link resolution and linked-dependency reports in the LTO jobs.
+- MSVC C11 and C++ latest portability compilation, archive linkage and smoke
+  execution; MSVC does not offer a strict C89/C23 equivalent.
+- Repository-native convention, Valgrind, 32-bit and coverage checks where
+  the imported build provides them. The Green C requirement is suspended.
+- Existing libcat89 optional Z3, HiGHS, Boost and OpenSpiel jobs, adapted to
+  the new layout.
+
+The compiler driver replaces the hardcoded C language mode of native recipes
+without editing the imported code. It applies sanitizer and analyzer flags to
+compilation and linkage. The commands log records invocations and reconstructs
+compile-only entries for multi-source link commands. The initial public-symbol
+inventories were extracted from public headers and require human review;
+private static-archive symbols may need individually documented exceptions.
+ABI comparisons require a designated stable release baseline and do not yet
+run. The dependency report is not yet a reviewed external-symbol allowlist.
+Full cross-unit analysis of mutually exclusive configurations, optional
+adapter static-analysis coverage, callback-specific C++ clients, analyzer
+version/standard capability auditing, public symbol inventory review and
+branch protection remain outstanding. Do not interpret these as passing gates.
+
+Phase one deliberately omits pmri (depends on non-public librepl89); PMR core,
+text, fault and adventure tests use the imported public siblings.
+
+Known initial GCC 14/C89 results: string89, dlq89, dlx89, pmr89 and mcmc89
+passed native tests and the added C++ checks. cat89 and datalog89 failed
+C++ linkage; json89 references missing tracked json89/value.h;
+unicode89's normalization conformance test failed strict C89 compilation
+(e.g. strtok_r). dldb89 requires SQLite development headers, unavailable
+in the local test environment. These are findings to repair, not reasons
+to weaken the gates. Additional CI findings are expected.
+
+## Phase two: standalone repairs
+
+The migration branch retains the same ten public library directories and
+dependency topology. No private source, dependency fetching, or new package
+management enters this phase.
+
+- Cat89 and Datalog89 headers now provide C linkage for C++ clients. Real
+  allocator/store callbacks and a Cat89 extension client are exercised in
+  C++98 and C++23, against the C archive.
+- JSON89 restores the absent `json89/value.h` owned-value interface from the
+  implementation and documentation, with tests for allocation and C++
+  linkage. The original missing header cannot establish historical enum
+  numeric values; the recovered declaration uses the documented type order
+  null, boolean, number, string, array, object (0 through 5).
+- Unicode89 replaces the non-C89 conformance tokenizer, rejects incomplete
+  or invalid rows and bounds field and code-point parsing. The local
+  conformance run checks 20,034 normalization and 766 grapheme rows.
+- String89's existing C++ layout test now compiles in C++98 as well as C++23.
+- Datalog89 checks nonempty-plan component invariants and regression-tests an
+  empty program, cached plan and subsequent rebuild. Empty fixture scans
+  return without writing to a null index array. Tests stop before reading
+  invalid plan introspection outputs. Cat89 optimization tests likewise
+  check failed result retrieval before reading output objects.
+
+Local GCC 14 strict C89 and C23 native suites and C++98/C++23 smoke
+checks completed for the nine libraries not requiring unavailable SQLite
+development headers. The final Datalog89 C89 test and GCC fanalyzer runs
+also pass 30,000 differential cases and the new empty-plan regression.
+Local sanitizer execution encounters a LeakSanitizer/ptrace environment
+restriction; leak checking remains enabled in hosted CI. Hosted Clang,
+MSVC, analyzer, adapter and sanitizer results still need confirmation.
+These repairs do not constitute a complete CI acceptance, and the draft
+migration is not ready to merge until applicable gates pass.
+
+## Integration and security verification
+
+The required workflow (`.github/workflows/required.yml`) always executes on
+pull requests, merge queue candidates, main, tags and the daily schedule.
+It verifies that every lib*89 directory is registered in the CI manifest and
+selects changed libraries and transitive dependents using the checked-out
+merge candidate and PR base SHA. Shared or unrecognized paths select everything.
+Manual runs may select a library or all libraries. The individual library
+workflows remain available for manual diagnosis; automatic checks are routed
+through the aggregate workflow to avoid duplicate pushes and PR runs.
+Protect main using the stable **Required CI gate** job check; it rejects all
+non-success results except cat89 provider jobs skipped because cat89 was not
+selected. A cancelled or absent aggregate check must not allow merging.
+Repository rulesets, strict up-to-date branch protection and Dependabot alert
+and security-update settings require GitHub administration; a workflow file
+does not enable these settings by itself.
+
+The Linux compiler matrix now explicitly runs debug (-O0), release (-O2)
+and ASan/UBSan builds, the GCC analyzer and LTO modes, and extra GCC/C89
+32-bit, coverage and Valgrind smoke modes. Valgrind mode instruments
+the generated C and C++ header/link clients, existing C++ clients and explicitly
+selected native unit, smoke and fault tests for each library. Native Valgrind
+recipes are retained where provided; not every integration, stress or differential
+invocation is replayed under Memcheck. The
+coverage report records executed lines without imposing an arbitrary ratio.
+MSVC default C mode (long long extension, no strict C89 claim) and C17 use
+strict MSVC warnings and latest C++ mode for header/link smoke tests.
+Configured libraries receive clang-format verification without rewriting source.
+
+Security checks:
+
+- CodeQL C/C++ manual build tracing uses security-extended in C89 and C23
+  per selected library. The SARIF gate fails on any unsuppressed reported
+  finding, malformed/missing reports or unsuccessful analysis. Uploads and
+  alerts require GitHub code scanning availability. Optional provider builds
+  need additional traced CodeQL configurations.
+- OSV-Scanner scans the source tree on PRs, pushes to main/tags and daily.
+  Vendored source detection is heuristic; current source-tree scanning does
+  not automatically identify every C library or external version.
+- Build actual native Linux release candidates; stage their production archives,
+  generate per-library CycloneDX 1.5 SBOMs with artifact hashes, checked-out
+  revision and sibling dependencies,
+  and scan compiled artifacts with CVE Binary Tool. The SBOM archive is also
+  checked with OSV-Scanner. An archive with no scanner-recognized signatures
+  is not evidence that it contains no vulnerabilities. The candidate SBOM
+  covers the standard Linux configuration, not optional provider SDKs or
+  all compiler/runtime components. It must not be used as a claim about a
+  different release artifact.
+- Trivy image verification is exposed as a reusable/manual workflow for actual
+  built or published image refs. There are no Dockerfiles/Containerfiles in the
+  imported monorepo. The aggregate gate rejects the addition of a container
+  recipe until it is explicitly integrated; no fictitious image is scanned.
+- Dependabot configuration checks GitHub Actions daily once merged to main.
+  C dependencies outside supported ecosystems require the explicit inventory
+  and scanner checks above. Repository-administrator settings remain separate.
+
+All newly added workflows are proposed merge gates, not verified passing
+results. ABI comparisons still require approved baseline artifacts/versions
+for each stable contract; the inherited ABI and external-symbol inventory
+limitations remain. IWYU runs on the actual C89 compilation database; its packaged Clang version
+and unsupported modes must be assessed before extending its coverage. Full-suite
+Valgrind, optional provider analysis and
+release-specific SBOM coverage require further library integration and review.
+A scan reports only what the tool can identify; missing coverage must not be
+presented as proof of absence of vulnerabilities.
+
+
+## Phase three: regex and REPL imports
+
+The owner explicitly approved publication of the pinned libre89 and librepl89
+tracked trees. Their original repositories remain private. The public monorepo
+at that stage contained twelve library directories. The imports manifest records the exact
+pre-repair trees; it does not assert that every current directory matches its
+original tree. The libre89 snapshot contains no separate LICENSE file.
+
+- libre89: run the native regex, lexer, C emission (direct and table), derivative,
+  private and C++ suites with and without the adjacent Unicode89 provider in the
+  shared Linux matrix; run C++98 and C++23 generated-code clients in each
+  configuration. Standard release artifacts and coverage reports cover the
+  dependency-free variant. The optional Unicode configuration is exercised by
+  CI but not shipped in the standard artifact/SBOM inventory. Optional external
+  parser examples and third-party comparative benchmarks remain outside the
+  imported dependency graph.
+- librepl89: build Unicode89 first, then run the native REPL, terminal, session,
+  geometry, allocation-fault and example tests. The native split/API/error
+  convention gates run independently. MSVC checks public C and C++ headers only:
+  the current implementation uses POSIX terminal APIs, so no Windows native
+  archive/link/execution support is claimed. Linux retains full gates.
+- PMR: restore the existing pmri batch acceptance test using adjacent librepl89.
+  Changes to either REPL89 or its Unicode dependency select PMR checks as well.
+  CI-only optional dependency edges do not alter default-archive SBOMs or MSVC
+  build dependencies. Green's external executable/format policy is not vendored.
+- Preserve the strict private symbol naming rule by renaming two internal regex
+  functions from re89_private_* to re89_priv_* and emit declarations before
+  exported generated-code definitions (required by -Wmissing-prototypes).
+  Public headers and signatures remain unchanged.
+
+## Standalone CI repair: diagnostics and verification
+
+Follow-up to run 50403481339 (f4e020d): retain every existing gate and
+all twelve library directories. No package/dependency management changes,
+ABI redesign, public-name renames, or Green C enforcement.
+
+- Repair checked output lifetimes, optimized test harness failure paths,
+  clause-list size arithmetic and corrupt/empty SQLite rule handling.
+  The grapheme conformance reader consumes marker/scalar pairs directly.
+- Preserve established Cat89 extension namespaces with explicit checker
+  mappings rather than renaming public declarations. Declare the actual
+  public-header prerequisites and apply the two CI-generated formatter
+  patches. Review subsequent formatter results for changed files.
+- Narrow Unicode variable scope, eliminate redundant test diagnostic
+  formatting buffers and declare direct includes where indicated by the
+  downloaded IWYU report. Preserve intentional independent-header tests
+  and test-hook prototypes. IWYU suggestions for generated data and glibc
+  internal headers require separate review; never include private libc
+  implementation headers merely to satisfy IWYU.
+- Record full compiler/analyzer/IWYU transcripts and original return codes
+  separately from gate results. No analyzer result is converted to success.
+- CVE Binary Tool 3.4 validates its database before returning the documented
+  no-scan-input status 24 (upstream tag v3.4, cli.py). Require this precise
+  result, a readable SQLite database no more than 24h old, a successful
+  quick integrity check, required nonempty advisory feeds and affected
+  version ranges. Cache the verified data before candidate scanning even
+  if findings later fail the scan. Verify freshness again before using
+  the scanner's no-update mode. The full remote refresh remains untested.
+
+Local GCC 14 evidence: Cat89 and MCMC89 C89/C23 normal native suites;
+Unicode89 C89/C23 GCC analyzer builds with 457598 unit checks, 20034
+normalization rows, 766 grapheme rows and all 15 table comparisons;
+String89 and PMR89 GCC C89/C23 LTO suites and artifact inspections.
+Some sibling archives were reused during local runs; the remote matrix
+must build the exact candidate from clean checkouts. The SQLite headers
+and Clang/MSVC/Cppcheck/CTU/IWYU executables were unavailable locally.
+The SQLite corrupt-rule regression and the remaining broader analyzer,
+security and include-dependency findings require CI verification. Do
+not merge the draft while any required check fails.
+
+## Follow-up to run 50412013199
+
+The run reported 312 successful jobs, 102 failed jobs, one cancelled,
+one running, and one skipped in the Actions dashboard. The failure count
+includes 84 static/include-analysis jobs and twelve downstream gates.
+The fixes in this increment target independently reported correctness
+issues and direct include ownership, not a relaxation of check severity.
+
+- Retain the strict C89/C23, C++98/C++23, sanitizer, MSVC and all analysis
+  matrices. Public APIs and inter-library dependency management remain
+  unchanged. Test status/predicate checks that establish the validity
+  of later pointer accesses fail immediately after reporting an error.
+- Make direct include ownership explicit using the C89 IWYU reports.
+  Map implementation-only libc termios and signal headers to their
+  portable public owner. Do not copy libc private headers into sources.
+  Synchronize generated Unicode source with its generator. Leave
+  public-header removals and ambiguous multi-configuration proposals
+  for further review.
+- Use actual compiler float.h characteristics for Cppcheck's RNG
+  platform check instead of suppressing preprocessor errors.
+- Isolate vulnerability-data preparation from the candidate build and
+  scan. The successful preparation job saves a verified cache before
+  candidate work; the scanner restores the exact cache key and independently
+  verifies freshness/integrity/feed coverage again before offline scanning.
+  Missing, stale, invalid or failed preparation remains a hard gate failure.
+  The scheduled required verification can seed the cache on main.
+  A cold-start feed download still depends on upstream availability.
+- Omit package installation only for supplementary jobs whose complete
+  native test recipes already run in the required main matrix.
+
+Local GCC 14 C89 and C23 native suites completed for eleven libraries;
+SQLite development headers were unavailable for libdldb89. The CI
+harness tests passed. Exact hosted clang-tidy, Cppcheck, CTU, IWYU,
+MSVC, formatting, advisory preparation and the remaining semantic/style
+findings require another CI run; the PR must remain draft.
+
+The focused GCC analyzer rerun also diagnosed the exhaustive product
+fixture's heap initialization. Zero-initialize its allocation, retain
+explicit per-slot initialization before the constructor and verify that
+the populated count equals the allocated count. The previously failing
+strict GCC C89 -fanalyzer translation unit then compiled successfully;
+the full analyzer suite still requires a clean rerun.

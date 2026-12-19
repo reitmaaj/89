@@ -1,0 +1,17 @@
+dlx89_alloc_init
+dlx89_lexer_close
+dlx89_lexer_next
+dlx89_lexer_open
+dlx89_lexer_text
+dlx89_limits_default
+dlx89_options_init
+dlx89_parse
+dlx89_parse_ex
+dlx89_program_clause_at
+dlx89_program_clause_count
+dlx89_program_destroy
+dlx89_status_message
+dlx89_status_name
+dlx89_version_string
+dlx89_write
+dlx89_write_clause

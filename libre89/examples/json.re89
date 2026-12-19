@@ -1,0 +1,13 @@
+# JSON lexical elements, not JSON syntax.
+TRUE = /true/;
+FALSE = /false/;
+NULL_VALUE = /null/;
+NUMBER = /-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/;
+STRING = /"([^"\\\u0000-\u001f]|\\["\\\/bfnrt]|\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F])*"/;
+SPACE = /[ \t\r\n]+/;
+LBRACE = /\{/;
+RBRACE = /\}/;
+LBRACKET = /\[/;
+RBRACKET = /\]/;
+COLON = /:/;
+COMMA = /,/;

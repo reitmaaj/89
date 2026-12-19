@@ -1,0 +1,10 @@
+primary("a", "b").
+primary("b", "c").
+backup("a", "d").
+backup("d", "c").
+link(x, y) :- primary(x, y).
+link(x, y) :- backup(x, y).
+path(x, y) :- link(x, y).
+path(x, z) :- link(x, y), path(y, z).
+failover(x, y) :- primary(x, y).
+failover(x, y) :- backup(x, y).

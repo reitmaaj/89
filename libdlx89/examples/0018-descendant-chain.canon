@@ -1,0 +1,5 @@
+next("a", "b").
+next("b", "c").
+next("c", "d").
+descendant(x, y) :- next(x, y).
+descendant(x, z) :- descendant(x, y), next(y, z).

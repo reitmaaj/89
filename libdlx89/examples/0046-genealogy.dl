@@ -1,0 +1,9 @@
+mother("anna", "boris").
+father("carl", "anna").
+mother("boris", "dana").
+father("boris", "erik").
+ancestor(x, y) :- mother(x, y).
+ancestor(x, y) :- father(x, y).
+ancestor(x, z) :- mother(x, y), ancestor(y, z).
+ancestor(x, z) :- father(x, y), ancestor(y, z).
+common_ancestor(x, y, a) :- ancestor(a, x), ancestor(a, y).

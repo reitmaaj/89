@@ -1,0 +1,2 @@
+Finite ordinal sets, total functions, packed predicates and constructive
+pullbacks. Public API: cat89/finset.h. Depends on shape for pullback witnesses.

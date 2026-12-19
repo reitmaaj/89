@@ -1,0 +1,23 @@
+Native grounded finite-function games, using finset_expr for all guards,
+effects, postconditions, terminal predicates and weighted evaluations.
+No game-specific code, callbacks into the host, or enumeration of reachable
+states. Immutable snapshots currently copy the flattened tables; this
+reference implementation is not yet a performance-optimized interpreter.
+Only fixed grounded write targets, deterministic two-player zero-sum games
+and explicitly specified terminal predicates are supported. Expressions
+and model descriptors are borrowed and validated at construction.
+
+An opt-in terminal_no_actions policy treats a controller with no legal
+successor as terminal (for example, mate/stalemate). Winner predicates
+still determine terminal utilities. Menus are lazily cached per immutable
+snapshot, and the program is single-threaded. The explicit terminal
+predicate and game-length bound retain their original semantics.
+
+Immutable field tables can be marked explicitly. Successor states share
+those borrowed tables; only mutable cells are copied. Imports must agree
+with every immutable field, and writes to immutable fields reject model
+construction. The flat import/export contract remains unchanged.
+
+cat89_game_program_perft counts exact-length legal action sequences in C,
+with an optional expanded-state budget. This provides a rule-execution
+benchmark independent of the search algorithm and heuristic evaluator.

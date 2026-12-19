@@ -1,0 +1,7 @@
+KEYWORD = /if/;
+IDENT = /[a-z]+/;
+NUMBER = /[0-9]+/;
+EMPTY = /()/;
+NONE = /[]/;
+GREEK = /[\u03b1-\u03c9]+/;
+ANY = /./;

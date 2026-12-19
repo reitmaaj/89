@@ -1,0 +1,244 @@
+name: Reusable library checks
+on:
+  workflow_call:
+    inputs:
+      library:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  portable:
+    name: ${{ matrix.compiler }} / ${{ matrix.standard }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        standard: [c89, c23]
+        mode: [debug, release, sanitize]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - name: Install compilers and public dependencies
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 clang-19
+      - name: Native tests, strict headers and C++98/C++23 link and execution
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" "${{ matrix.compiler }}" "${{ matrix.standard }}" "${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  gcc-analysis:
+    name: GCC / ${{ matrix.standard }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [c89, c23]
+        mode: [fanalyzer, lto]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 binutils
+      - run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" gcc "${{ matrix.standard }}" "${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-gcc-${{ matrix.standard }}-${{ matrix.mode }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  analysis:
+    name: ${{ matrix.analyzer }} / ${{ matrix.standard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [c89, c23]
+        analyzer: [tidy, cppcheck, ctu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y clang-19 clang-tidy-19 clang-tools-19 cppcheck python3-venv
+      - name: Install CodeChecker CTU driver
+        if: matrix.analyzer == 'ctu'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/codechecker"
+          "$RUNNER_TEMP/codechecker/bin/pip" install codechecker
+          echo "$RUNNER_TEMP/codechecker/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/llvm"
+          for tool in clang clang++ clang-tidy clang-extdef-mapping; do
+            ln -s "$(command -v "$tool-19")" "$RUNNER_TEMP/llvm/$tool"
+          done
+          echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
+      - name: Build and collect real compilation commands
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" clang "${{ matrix.standard }}" test
+      - name: Run independent static analysis even if compilation failed
+        if: always()
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis" bash scripts/ci/analyze.sh "${{ inputs.library }}" "${{ matrix.analyzer }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "${{ inputs.library }}-${{ matrix.analyzer }}-${{ matrix.standard }}-analysis"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  msvc:
+    name: Windows / MSVC ${{ matrix.standard }} and C++ latest portability
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [default, c17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - run: python scripts/ci/capture.py ".ci-results/${{ inputs.library }}/msvc" python scripts/ci/msvc.py "${{ inputs.library }}" "${{ matrix.standard }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-msvc-${{ matrix.standard }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  supplementary:
+    name: Native convention and deeper tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - name: Install tools for native supplementary recipes
+        if: contains(fromJSON('["libcat89","libdatalog89","libunicode89","libstring89","libjson89","libdlx89","librepl89"]'), inputs.library)
+        run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y clang-19 clang-tools-19 valgrind gcc-multilib g++-multilib
+      - working-directory: ${{ inputs.library }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.library }}" in
+            libcat89|libdatalog89|libunicode89) just api-convention error-convention ;;
+            libstring89) just api-convention error-convention valgrind test32 ;;
+            libjson89) just api-convention error-convention valgrind test32 ;;
+            libdlx89) just api-convention error-convention valgrind coverage coverage-selftest ;;
+            librepl89) just lint-split api-convention error-convention ;;
+            libre89) echo 'Native regex, generated-code, private and derivative suites run in the main matrix.' ;;
+            libdlq89|libpmr89|libmcmc89) echo 'No additional native convention/Valgrind recipe in imported project.' ;;
+            *) exit 2 ;;
+          esac
+  extended:
+    name: Linux / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [32-bit, coverage, valgrind]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - name: Install GCC and analysis tools
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 valgrind gcovr
+      - name: Install multilib
+        if: matrix.mode == '32-bit'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-14-multilib g++-14-multilib
+      - name: Build and verify
+        env:
+          LIBRARY: ${{ inputs.library }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          case "$MODE" in
+            32-bit) bash scripts/ci/build.sh "$LIBRARY" gcc c89 release 32 ;;
+            coverage)
+              bash scripts/ci/build.sh "$LIBRARY" gcc c89 coverage
+              gcovr --root "$LIBRARY" --gcov-executable gcov-14 --json-summary ".ci-results/$LIBRARY/coverage-summary.json" "$LIBRARY/build"
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["line_total"] > 0, "missing coverage"' ".ci-results/$LIBRARY/coverage-summary.json"
+              ;;
+            valgrind) bash scripts/ci/build.sh "$LIBRARY" gcc c89 valgrind ;;
+            *) exit 2 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.mode == 'coverage'
+        with:
+          name: ${{ inputs.library }}-coverage
+          path: .ci-results/${{ inputs.library }}/coverage-summary.json
+          if-no-files-found: error
+  formatting:
+    name: Formatting (configured projects)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y clang-format-19
+      - env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          if [[ ! -f "$LIBRARY/.clang-format" ]]; then
+            echo "No checked-in format policy; formatting check not applicable."
+          else
+            git ls-files -z -- "$LIBRARY/*.c" "$LIBRARY/*.h" "$LIBRARY/*.cpp" "$LIBRARY/*.hpp" |
+              xargs -0 -r clang-format-19 --dry-run --Werror
+          fi
+      - name: Produce formatter patch for review
+        if: failure()
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          test -f "$LIBRARY/.clang-format"
+          git ls-files -z -- "$LIBRARY/*.c" "$LIBRARY/*.h" "$LIBRARY/*.cpp" "$LIBRARY/*.hpp" |
+            xargs -0 -r clang-format-19 -i
+          git diff --binary -- "$LIBRARY" > "$RUNNER_TEMP/format.patch"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-format-patch"
+          path: ${{ runner.temp }}/format.patch
+          if-no-files-found: warn
+  iwyu:
+    name: Include dependency analysis (C89 configuration)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - run: sudo apt-get update && sudo apt-get install -y clang-19 iwyu
+      - env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/build" bash scripts/ci/build.sh "$LIBRARY" clang c89 test
+          include-what-you-use --version
+          driver=$(command -v iwyu_tool || command -v iwyu_tool.py)
+          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/iwyu" "$driver" -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --mapping_file="$GITHUB_WORKSPACE/scripts/ci/iwyu.imp" -Xiwyu --error=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "${{ inputs.library }}-iwyu-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  gate:
+    name: Library verification complete
+    if: always()
+    runs-on: ubuntu-24.04
+    needs: [portable, gcc-analysis, analysis, msvc, supplementary, extended, formatting, iwyu]
+    env:
+      RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ["RESULTS"])
+          expected = {"portable", "gcc-analysis", "analysis", "msvc", "supplementary", "extended", "formatting", "iwyu"}
+          if set(results) != expected or any(job["result"] != "success" for job in results.values()):
+              raise SystemExit("Library checks incomplete: " + json.dumps(results))
+          PY

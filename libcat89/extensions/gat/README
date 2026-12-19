@@ -1,0 +1,4 @@
+Explicit dependent-sort generalized algebraic signatures, type checking via
+substitution closures, typed equations and model interpretation callbacks.
+Type conversion is syntactic after substitution; no general equational
+conversion or completion engine. Caller-owned finite ASTs.

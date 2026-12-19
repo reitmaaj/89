@@ -1,0 +1,2 @@
+Finite spans modulo isomorphism of their witnesses, represented by sparse
+natural-number multiplicities. Public API: cat89/span.h. Depends on finset.

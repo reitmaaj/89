@@ -1,0 +1,9 @@
+edge("a", "b").
+edge("b", "c").
+edge("c", "d").
+red("a").
+red("c").
+any_red(x) :- edge(x, y), red(x).
+any_red(x) :- edge(x, y), red(y).
+tagged(x, "red") :- red(x).
+tagged(x, "reach") :- edge(x, y), edge(y, z).

@@ -1,0 +1,36 @@
+name: Optimization verification
+on:
+  push:
+    branches: [v2-optimization, v2-optimization-transition]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/verify-extension.sh
+        env:
+          CC: ${{ matrix.cc }}
+          SANITIZE: ${{ matrix.cc == 'clang' && '1' || '0' }}
+          BENCH_REWRITE: ${{ matrix.cc == 'gcc' && '1' || '0' }}
+  highs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned HiGHS
+        run: |
+          git clone --depth 1 --branch v1.11.0 https://github.com/ERGO-Code/HiGHS.git "$RUNNER_TEMP/highs-src"
+          cmake -S "$RUNNER_TEMP/highs-src" -B "$RUNNER_TEMP/highs-build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/highs-install" -DCMAKE_INSTALL_LIBDIR=lib
+          cmake --build "$RUNNER_TEMP/highs-build" --parallel 2
+          cmake --install "$RUNNER_TEMP/highs-build"
+      - name: Verify LP/MILP
+        run: |
+          export HIGHS_CFLAGS="-isystem $RUNNER_TEMP/highs-install/include/highs"
+          export HIGHS_LIBS="-L$RUNNER_TEMP/highs-install/lib -Wl,-rpath,$RUNNER_TEMP/highs-install/lib -lhighs"
+          WITH_HIGHS=1 sh scripts/verify-extension.sh
