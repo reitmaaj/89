@@ -8,6 +8,7 @@
  * allocations a path performs.
  */
 
+#include <stddef.h>
 #include <stdlib.h>
 
 #include "datalog89_priv.h"

@@ -1,6 +1,7 @@
-#include <mcmc89.h>
 #include <float.h>
 #include <limits.h>
+#include <mcmc89.h>
+#include <stddef.h>
 
 int mcmc89_finite(double value)
 {

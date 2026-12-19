@@ -1,6 +1,8 @@
 /* cat89_test_finite.c - finite backend: builder, store, category, eq, enum. */
+#include "cat89.h"
 #include <cat89/finite.h>
 #include <fault_alloc.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

@@ -1,9 +1,12 @@
+#include "cat89.h"
+#include "cat89/cone.h"
+#include "cat89/functor.h"
+#include "cat89/limit.h"
+#include "cat89/pullback.h"
 #include <cat89/extension.h>
 #include <cat89/finset.h>
 #include <cat89/shape.h>
-#include <limits.h>
 #include <stdlib.h>
-#include <string.h>
 
 struct pair
 {

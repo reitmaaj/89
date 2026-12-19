@@ -2,8 +2,6 @@
 #define RE89_PRIVATE_H
 #include "re89.h"
 #include <stdlib.h>
-#include <string.h>
-#include <limits.h>
 #define NONE ((size_t)-1)
 #define EPS 256
 struct node { size_t head, id; int productive; };

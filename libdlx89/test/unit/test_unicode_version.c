@@ -3,6 +3,7 @@
  * These assertions fail loudly if the sibling libunicode89 tables change, so
  * a host Unicode upgrade cannot silently redefine the DLX language. */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include <unicode89.h>

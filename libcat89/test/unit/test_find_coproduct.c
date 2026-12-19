@@ -5,6 +5,7 @@
  * factor of a real candidate cocone via cat89_colimit_factor (CAT-I9). Also
  * verifies NOT_FOUND when no coproduct exists and INVALID on unusable
  * arguments. */
+#include "cat89.h"
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>

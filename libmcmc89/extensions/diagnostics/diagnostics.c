@@ -1,8 +1,9 @@
 #include <mcmc89/extensions/diagnostics.h>
+#include "mcmc89.h"
+#include <float.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include <float.h>
 
 static int shape(size_t m, size_t n)
 {

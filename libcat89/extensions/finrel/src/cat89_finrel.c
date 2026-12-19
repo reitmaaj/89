@@ -1,8 +1,7 @@
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <cat89/finrel.h>
 #include <cat89/finset.h>
-#include <limits.h>
-#include <string.h>
 
 static const char rel_token = 0;
 #include <stdlib.h>

@@ -1,8 +1,9 @@
+#include "direct.h"
 #include "re89.h"
 #include "re89_lexer.h"
-#include "direct.h"
 #include "table.h"
 #include <assert.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 

@@ -116,7 +116,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
-      - run: sudo apt-get update && sudo apt-get install -y clang-19 clang-tools-19 valgrind gcc-multilib g++-multilib libsqlite3-dev
+      - name: Install tools for native supplementary recipes
+        if: contains(fromJSON('["libcat89","libdatalog89","libunicode89","libstring89","libjson89","libdlx89","librepl89"]'), inputs.library)
+        run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y clang-19 clang-tools-19 valgrind gcc-multilib g++-multilib libsqlite3-dev
       - working-directory: ${{ inputs.library }}
         shell: bash
         run: |
@@ -224,7 +226,7 @@ jobs:
           python3 scripts/ci/capture.py ".ci-results/$LIBRARY/build" bash scripts/ci/build.sh "$LIBRARY" clang c89 test
           include-what-you-use --version
           driver=$(command -v iwyu_tool || command -v iwyu_tool.py)
-          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/iwyu" "$driver" -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --error=1
+          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/iwyu" "$driver" -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --mapping_file="$GITHUB_WORKSPACE/scripts/ci/iwyu.imp" -Xiwyu --error=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

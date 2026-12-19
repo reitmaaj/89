@@ -1,5 +1,6 @@
 /* A C++98/C++23 store provider interoperates with the C evaluator. */
 #include <datalog89.h>
+#include <stddef.h>
 
 struct store_state
 {

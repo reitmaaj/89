@@ -1,6 +1,9 @@
 /* test_unicode_corpus.c - UTF-8 validity differential against libunicode89. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include "unicode89.h"
+#include <stddef.h>
 
 static void test_scalar_boundaries(void)
 {

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run Cppcheck; do not mistake uncalled public library exports for dead code."""
+import json
 import re
 import subprocess
 import sys
@@ -47,6 +48,38 @@ def unresolved(report, root, inventories):
     return failures
 
 
+
+def target_float_definitions(db):
+    """Use the real compiler's float.h constants for the RNG platform guard.
+
+    Cppcheck's synthetic platform model does not consistently expand float.h,
+    which made it explore an impossible #error alternative. Never invent
+    target characteristics or suppress preprocessor errors.
+    """
+    entries = json.loads(db.read_text())
+    definitions = set()
+    for entry in entries:
+        if not Path(entry["file"]).as_posix().endswith("/libmcmc89/stdlib/rng.c"):
+            continue
+        compiler, *arguments = entry["arguments"]
+        target = [a for a in arguments if a.startswith(("-std=", "-m", "--target="))]
+        result = subprocess.run(
+            [compiler, *target, "-E", "-P", "-x", "c", "-"],
+            input="#include <float.h>\nCI_RADIX FLT_RADIX\nCI_MANT DBL_MANT_DIG\n",
+            text=True, capture_output=True, check=True, cwd=entry["directory"],
+        )
+        radix = re.search(r"^CI_RADIX ([0-9]+)$", result.stdout, re.M)
+        mantissa = re.search(r"^CI_MANT ([0-9]+)$", result.stdout, re.M)
+        if radix is None or mantissa is None:
+            raise ValueError("could not determine the real target float.h values")
+        definitions.add((radix[1], mantissa[1]))
+    if len(definitions) > 1:
+        raise ValueError("mixed floating-point targets in Cppcheck compilation database")
+    if not definitions:
+        return []
+    radix, mantissa = definitions.pop()
+    return [f"-DFLT_RADIX={radix}", f"-DDBL_MANT_DIG={mantissa}"]
+
 def main():
     db = Path(sys.argv[1]).resolve()
     report = db.with_name("cppcheck.xml")
@@ -57,6 +90,7 @@ def main():
     result = subprocess.run(
         ["cppcheck", "--project=" + str(db), "--enable=all", "--inconclusive",
          "--platform=unix64", "--suppress=missingIncludeSystem",
+         *target_float_definitions(db),
          "--xml", "--xml-version=2", "--error-exitcode=42"],
         cwd=ROOT, stderr=subprocess.PIPE, check=False,
     )

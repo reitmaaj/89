@@ -4,6 +4,7 @@
 /* Exact-relation assertions over the reference store. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include "ref_store.h"
 

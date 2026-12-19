@@ -1,4 +1,7 @@
+#include "cat89.h"
+#include "cat89/operad.h"
 #include <cat89/wiring.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

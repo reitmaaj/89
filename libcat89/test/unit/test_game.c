@@ -1,3 +1,6 @@
+#include "cat89.h"
+#include "cat89/game.h"
+#include "cat89/game_search.h"
 #include <cat89/game_search_native.h>
 #ifdef CAT89_TEST_OPENSPIEL
 #include <cat89/game_search_openspiel.h>

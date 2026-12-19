@@ -5,6 +5,7 @@
  * exhaustively checks identity + associativity over the collected slice
  * morphisms, using an externally supplied equality on the underlying triangle
  * legs. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/slice.h>
 #include <stdlib.h>

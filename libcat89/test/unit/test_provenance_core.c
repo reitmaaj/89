@@ -3,7 +3,9 @@
  * Uses the counted mock backend (F01): rejection must happen before any
  * representation callback, observable through per-op counters. Also covers the
  * mandatory-owns-vtable contract (OW01/OW02) and exact 0/1 normalization. */
+#include "cat89.h"
 #include <cat89_mock_backend.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

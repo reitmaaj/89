@@ -1,7 +1,9 @@
 /* test_overflow.c - checked size arithmetic and overflow paths. */
 
+#include "string89.h"
 #include "string89_priv.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 static void test_add(void)
 {

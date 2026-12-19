@@ -7,8 +7,10 @@
  * C, so body length is independent of the call stack. Written to the green
  * worker/controller discipline. */
 
+#include "datalog89.h"
 #include "datalog89_priv.h"
 #include "datalog89_priv_plan.h"
+#include <stddef.h>
 
 /* --- pure value workers ------------------------------------------------- */
 

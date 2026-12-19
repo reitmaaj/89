@@ -1,6 +1,7 @@
 /* test_recursive.c - recursive fixed-point semantics. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

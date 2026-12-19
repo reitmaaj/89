@@ -1,7 +1,16 @@
+#include "cat89.h"
+#include "cat89/cocone.h"
+#include "cat89/colimit.h"
+#include "cat89/cone.h"
+#include "cat89/construct.h"
+#include "cat89/diagram.h"
+#include "cat89/functor.h"
+#include "cat89/limit.h"
 #include <cat89/check.h>
 #include <cat89/finset.h>
 #include <cat89/finset_construct.h>
 #include <cat89/shape.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

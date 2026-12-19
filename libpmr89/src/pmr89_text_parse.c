@@ -230,8 +230,8 @@ static pmr89_status u4(parser *p, unsigned int *out)
 
 static pmr89_status escape(parser *p, unicode89_cp *cp)
 {
-    unsigned int a;
-    unsigned int b;
+    unsigned int a = 0;
+    unsigned int b = 0;
     pmr89_status st;
     unsigned char c;
 
@@ -300,8 +300,8 @@ static pmr89_status string_literal(parser *p, string89 *out)
 {
     string89_buf buf;
     pmr89_status st;
-    unicode89_cp cp;
-    size_t next;
+    unicode89_cp cp = 0;
+    size_t next = 0;
     int closed;
 
     string89_buf_init(&buf);

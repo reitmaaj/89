@@ -1,5 +1,6 @@
 /* test_set.c - whole-content replacement. */
 
+#include "string89.h"
 #include <string.h>
 
 #include "string89_test.h"

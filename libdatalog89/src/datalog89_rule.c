@@ -4,6 +4,7 @@
  * delegate to workers; pure helpers carry GREEN_PURE so they may appear in
  * expression position. */
 
+#include "datalog89.h"
 #include <string.h>
 
 #include "datalog89_priv.h"

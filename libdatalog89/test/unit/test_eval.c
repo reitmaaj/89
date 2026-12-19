@@ -1,6 +1,7 @@
 /* test_eval.c - nonrecursive joins, unification, constants, nullary bodies. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

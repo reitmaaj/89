@@ -1,7 +1,8 @@
 #include <mcmc89/stdlib/gibbs.h>
-#include <mcmc89/stdlib/rng.h>
-#include <math.h>
+#include "mcmc89.h"
 #include <float.h>
+#include <math.h>
+#include <mcmc89/stdlib/rng.h>
 
 static double relative_weight(double lp, double best)
 {

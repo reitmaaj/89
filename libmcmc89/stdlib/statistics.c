@@ -1,4 +1,5 @@
 #include <mcmc89/stdlib/statistics.h>
+#include "mcmc89.h"
 #include <limits.h>
 #include <math.h>
 

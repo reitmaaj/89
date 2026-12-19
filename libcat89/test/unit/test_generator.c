@@ -1,3 +1,4 @@
+#include "cat89.h"
 #include <cat89/finset.h>
 #include <cat89/generator.h>
 #include <stdlib.h>

@@ -1,6 +1,10 @@
 /* dldb89.c - lifecycle, errors, SQLite schema, value interning, catalog. */
 
+#include "dldb89.h"
 #include "dldb89_priv.h"
+#include "dlq89.h"
+#include "dlx89.h"
+#include <sqlite3.h>
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,4 +1,5 @@
 #include <mcmc89/stdlib/transform.h>
+#include "mcmc89.h"
 #include <math.h>
 
 static int valid_result(const mcmc89_transform_result *r)

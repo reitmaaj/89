@@ -2,9 +2,10 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "re89.h"
+#include <fcntl.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <fcntl.h>
 #include <sys/stat.h>
 #ifdef _WIN32
 #include <io.h>

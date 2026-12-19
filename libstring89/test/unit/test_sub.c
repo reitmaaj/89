@@ -1,6 +1,8 @@
 /* test_sub.c - subview construction. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 static const unsigned char mixed[] = {0x41, 0xE2, 0x82, 0xAC, 0xF0,
                                       0x90, 0x8D, 0x88, 0x00};

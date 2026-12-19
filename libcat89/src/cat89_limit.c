@@ -1,10 +1,12 @@
 /* cat89_limit.c - limits and colimits. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>
 #include <cat89/limit.h>
+#include <stddef.h>
 
 struct cat89_limit
 {

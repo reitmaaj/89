@@ -1,5 +1,7 @@
 /* test_cp.c - Unicode scalar insertion. */
 
+#include "string89.h"
+#include "unicode89.h"
 #include <string.h>
 
 #include "string89_test.h"

@@ -1,5 +1,7 @@
+#include "cat89.h"
 #include <cat89/game.h>
 #include <float.h>
+#include <stddef.h>
 
 cat89_status cat89_game_validate(const cat89_game *g)
 {

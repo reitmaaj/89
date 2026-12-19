@@ -5,6 +5,7 @@
  * not depend on enumeration behavior. Bound scans use a binary-searched
  * per-position order so stress workloads stay tractable. */
 
+#include "datalog89.h"
 #include <stdlib.h>
 #include <string.h>
 

@@ -912,7 +912,7 @@ size_t unicode89_grapheme_next(const unsigned char *s, size_t n, size_t pos)
     size_t q;
     size_t c;
 
-    if (pos >= n)
+    if (s == NULL || pos >= n)
     {
         return n;
     }
@@ -926,7 +926,7 @@ size_t unicode89_grapheme_prev(const unsigned char *s, size_t n, size_t pos)
 {
     size_t q;
 
-    if (pos == 0)
+    if (s == NULL || pos == 0 || pos > n)
     {
         return 0;
     }

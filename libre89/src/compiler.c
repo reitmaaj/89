@@ -1,4 +1,8 @@
 #include "private.h"
+#include "re89.h"
+#include <limits.h>
+#include <stdlib.h>
+#include <string.h>
 #ifdef RE89_WITH_UNICODE89
 #include "unicode89.h"
 #endif

@@ -1,8 +1,10 @@
 /* cat89_test_check.c - local law checkers over the finite backend. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/finite.h>
 #include <cat89_priv.h>
 #include <cat89_test.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

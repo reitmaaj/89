@@ -1,5 +1,7 @@
 /* test_model.c - randomized valid-operation sequences against a byte model. */
 
+#include "string89.h"
+#include "unicode89.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

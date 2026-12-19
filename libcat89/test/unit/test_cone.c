@@ -1,9 +1,11 @@
 /* cat89_test_cone.c - cone/cocone over the C2 groupoid as its own diagram. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/cocone.h>
 #include <cat89/cone.h>
 #include <cat89/functor.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

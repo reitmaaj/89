@@ -3,6 +3,7 @@
  * Poison equality/enumeration capabilities count invocations so a provenance
  * rejection can be proven to precede any effect callback. Counted functor,
  * natural-transformation and cone ops do the same for mapping/leg callbacks. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
@@ -15,6 +16,7 @@
 #include <cat89/split.h>
 #include <cat89_mock_backend.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

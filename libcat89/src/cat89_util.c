@@ -2,6 +2,8 @@
 
 #include "cat89_priv.h"
 #include <cat89.h>
+#include <limits.h>
+#include <string.h>
 
 static unsigned long drop_one(unsigned long *refs)
 {

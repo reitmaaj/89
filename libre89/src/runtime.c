@@ -1,5 +1,8 @@
 #include "private.h"
+#include "re89.h"
 #include "re89_dfa.h"
+#include <stdlib.h>
+#include <string.h>
 
 void *re89_priv_array(size_t n, size_t width)
 {
@@ -277,7 +280,8 @@ void re89_step(re89_context *c, unsigned char byte)
 int re89_dead(const re89_context *c)
 {
     size_t i;
-    if (c->current != NONE) return !c->live[c->current];
+    if (c->strategy == RE89_DFA || c->current != NONE)
+        return !c->live[c->current];
     for (i = 0; i < c->p->n; ++i) if (c->scratch[i]) return 0;
     return 1;
 }

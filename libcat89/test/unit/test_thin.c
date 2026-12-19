@@ -1,5 +1,7 @@
 /* cat89_test_thin.c - thin category over a 3-element chain preorder. */
+#include "cat89.h"
 #include <cat89/thin.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

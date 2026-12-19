@@ -1,6 +1,9 @@
+#include "cat89.h"
+#include "cat89/presentation.h"
 #include <cat89/acset.h>
 #include <cat89/extension.h>
 #include <cat89/rewriting.h>
+#include <stddef.h>
 
 #define ABSENT ((size_t)-1)
 

@@ -1,3 +1,5 @@
+#include "cat89.h"
+#include "cat89/presentation.h"
 #include <cat89/acset.h>
 #include <cat89/extension.h>
 #include <string.h>

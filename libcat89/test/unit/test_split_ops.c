@@ -1,7 +1,9 @@
 /* cat89_test_split_ops.c - split identity/composition over the C2 groupoid. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/split.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

@@ -5,6 +5,7 @@
  * structural dom/cod/identity). Core, opposite, and functor operations must
  * work on it with no capability at all; only capability-demanding checkers must
  * refuse with CAT89_NOT_SUPPORTED rather than silently succeed. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/functor.h>
 #include <cat89/opposite.h>

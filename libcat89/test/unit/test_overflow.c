@@ -3,10 +3,12 @@
  * White-box: uses the internal checked-size helpers, the internal vector and
  * the test-only refcount hooks declared in cat89_priv.h. No public API is
  * added for corruption. */
+#include "cat89.h"
 #include <cat89/finite.h>
 #include <cat89_mock_backend.h>
 #include <cat89_priv.h>
 #include <cat89_test.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

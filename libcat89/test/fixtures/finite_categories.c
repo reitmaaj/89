@@ -4,6 +4,7 @@
 #include <cat89/finite.h>
 #include <cat89_priv.h>
 #include <cat89_test.h>
+#include <stddef.h>
 
 static cat89_status build_terminal(cat89_category **cat, cat89_eq **eq,
                                    cat89_enum **enumeration)

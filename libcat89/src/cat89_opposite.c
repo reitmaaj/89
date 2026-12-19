@@ -1,7 +1,9 @@
 /* cat89_opposite.c - the opposite category C^op. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/opposite.h>
+#include <stddef.h>
 
 struct om
 {

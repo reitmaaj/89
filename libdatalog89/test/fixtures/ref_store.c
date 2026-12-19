@@ -7,6 +7,7 @@
  * independent oracle store for differential tests.
  */
 
+#include "datalog89.h"
 #include <stdlib.h>
 #include <string.h>
 

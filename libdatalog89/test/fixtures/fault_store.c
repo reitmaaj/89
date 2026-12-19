@@ -5,6 +5,8 @@
  * once. A hook runs at the start of every scan_open for reentrancy tests.
  */
 
+#include "datalog89.h"
+#include <stddef.h>
 #include <stdlib.h>
 
 #include "fault_store.h"

@@ -1,3 +1,4 @@
+#include "cat89.h"
 #include <cat89/networkopt.h>
 #include <cat89/openopt.h>
 #include <cat89/optimization.h>

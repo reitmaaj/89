@@ -1,5 +1,8 @@
+#include "cat89.h"
+#include "cat89/optimization.h"
 #include <cat89/extension.h>
 #include <cat89/openopt.h>
+#include <stddef.h>
 
 struct cat89_openopt
 {

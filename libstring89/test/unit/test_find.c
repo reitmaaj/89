@@ -1,6 +1,8 @@
 /* test_find.c - byte substring search. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 static string89_view view_of_bytes(const unsigned char *b, size_t n)
 {

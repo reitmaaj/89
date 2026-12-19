@@ -1,4 +1,6 @@
+#include "dlq89.h"
 #include "dlq89_priv.h"
+#include <stddef.h>
 
 void dlq89_priv_diag(dlq89_diagnostic *diagnostic, dlq89_status status,
                      size_t offset, size_t end_offset, size_t line,

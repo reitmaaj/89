@@ -1,4 +1,11 @@
+#include "cat89.h"
+#include "cat89/cocone.h"
+#include "cat89/colimit.h"
+#include "cat89/cone.h"
+#include "cat89/diagram.h"
+#include "cat89/limit.h"
 #include <cat89/construct.h>
+#include <stddef.h>
 
 static int valid(cat89_diagram *diagram, cat89_enum *shape)
 {

@@ -1,4 +1,7 @@
+#include "cat89.h"
+#include "cat89/optimization.h"
 #include <cat89/lexopt.h>
+#include <stddef.h>
 #ifdef CAT89_TEST_HIGHS
 #include <cat89/solver_highs.h>
 #endif

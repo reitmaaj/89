@@ -1,7 +1,9 @@
 #include <mcmc89/stdlib/hmc.h>
-#include <mcmc89/stdlib/rng.h>
+#include "mcmc89/stdlib/metropolis.h"
+#include "mcmc89/stdlib/vector.h"
 #include <float.h>
 #include <math.h>
+#include <mcmc89/stdlib/rng.h>
 
 mcmc89_status mcmc89_leapfrog(const void *config,
     const mcmc89_gradient_target *target, const mcmc89_metric *metric,

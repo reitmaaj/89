@@ -2,7 +2,7 @@
 #define DLX89_TEST_H
 
 #include <stdio.h>
-#include <string.h>
+#include <stdlib.h>
 
 #include <dlx89.h>
 
@@ -14,7 +14,7 @@ extern int dlx89_test_failures;
         if (!(expr))                                                           \
         {                                                                      \
             fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #expr);    \
-            dlx89_test_failures = dlx89_test_failures + 1;                     \
+            exit(EXIT_FAILURE);                                                \
         }                                                                      \
     } while (0)
 
@@ -26,7 +26,7 @@ extern int dlx89_test_failures;
         {                                                                      \
             fprintf(stderr, "FAIL %s:%d: %s => %d (expected %d)\n", __FILE__,  \
                     __LINE__, #expr, t_status_, (int)(expected));              \
-            dlx89_test_failures = dlx89_test_failures + 1;                     \
+            exit(EXIT_FAILURE);                                                \
         }                                                                      \
     } while (0)
 

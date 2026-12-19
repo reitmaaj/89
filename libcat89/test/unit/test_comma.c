@@ -5,6 +5,7 @@
  * commuting squares. Exercises object interning, square verification (commuting
  * squares accepted, non-commuting rejected) and the category laws over the
  * full arrow-category morphism set using an externally supplied equality. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/comma.h>
 #include <cat89/functor.h>

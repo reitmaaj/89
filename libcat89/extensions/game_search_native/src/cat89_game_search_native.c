@@ -1,3 +1,6 @@
+#include "cat89.h"
+#include "cat89/game.h"
+#include "cat89/game_search.h"
 #include <cat89/game_search_native.h>
 #include <float.h>
 #include <stdlib.h>

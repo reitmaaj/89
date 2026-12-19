@@ -6,6 +6,7 @@
  * predicates, duplicate rules, and empty relations. The same seed always
  * yields the same case. */
 
+#include "datalog89.h"
 #include <string.h>
 
 #include "gen.h"

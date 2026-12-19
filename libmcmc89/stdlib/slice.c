@@ -1,7 +1,8 @@
 #include <mcmc89/stdlib/slice.h>
-#include <mcmc89/stdlib/rng.h>
-#include <math.h>
+#include "mcmc89.h"
 #include <float.h>
+#include <math.h>
+#include <mcmc89/stdlib/rng.h>
 
 mcmc89_status mcmc89_coordinate_direction(const void *config,
     size_t n, mcmc89_rng *rng, double *direction)

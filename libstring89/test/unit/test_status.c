@@ -1,5 +1,6 @@
 /* test_status.c - CONVENTIONS.md section 14 status surface. */
 
+#include "string89.h"
 #include <string.h>
 
 #include "string89_test.h"

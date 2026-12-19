@@ -1,4 +1,6 @@
+#include "cat89.h"
 #include <cat89/operad.h>
+#include <stddef.h>
 
 static int complete(const cat89_operad_ops *ops)
 {

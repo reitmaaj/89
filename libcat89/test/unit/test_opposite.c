@@ -1,7 +1,9 @@
 /* cat89_test_opposite.c - opposite category over the walking composable pair.
  */
+#include "cat89.h"
 #include <cat89/opposite.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

@@ -1,7 +1,8 @@
 #include <mcmc89/stdlib/metropolis.h>
-#include <mcmc89/stdlib/rng.h>
+#include "mcmc89.h"
 #include <float.h>
 #include <math.h>
+#include <mcmc89/stdlib/rng.h>
 
 mcmc89_status mcmc89_accept(double delta, double correction,
     mcmc89_rng *rng, int *accepted, double *probability)

@@ -18,6 +18,7 @@
  * per-element loops delegate to early-return step workers so no effectful call
  * sits inside a nested block, and every nested block holds at most one glue. */
 
+#include "cat89.h"
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>
@@ -26,7 +27,6 @@
 #include <cat89/functor.h>
 #include <cat89/limit.h>
 #include <cat89/shape.h>
-#include <limits.h>
 #include <string.h>
 
 struct fmor

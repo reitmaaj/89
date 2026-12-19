@@ -1,5 +1,6 @@
 /* test_nul.c - embedded U+0000 regression suite. */
 
+#include "string89.h"
 #include <string.h>
 
 #include "string89_test.h"

@@ -7,8 +7,8 @@
  * tokens owned by the store. One logical builder mutation is one vector append,
  * so a failed mutation leaves the builder exactly as it was. */
 
+#include "cat89.h"
 #include <cat89/extension.h>
-#include <limits.h>
 #include <string.h>
 #ifdef CAT89_TESTING
 #include "cat89_finite_test.h"

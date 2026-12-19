@@ -1,6 +1,8 @@
 /* cat89_test_find.c - finite terminal/initial object finders. */
+#include "cat89.h"
 #include "finite_categories.h"
 #include <cat89/find.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

@@ -1,4 +1,8 @@
+#include "cat89.h"
+#include "cat89/optimization.h"
+#include "cat89/rewriting.h"
 #include <cat89/rewrite_opt.h>
+#include <stddef.h>
 
 static cat89_status add_candidates(cat89_opt_problem *p, size_t n,
                                    const double *weights)

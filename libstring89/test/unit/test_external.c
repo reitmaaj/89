@@ -7,6 +7,7 @@
  * unchanged and both allocation domains leak-free afterwards.
  */
 
+#include "string89.h"
 #include <string.h>
 
 #include "string89_test.h"

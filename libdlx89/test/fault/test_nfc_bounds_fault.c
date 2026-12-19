@@ -1,6 +1,9 @@
 /* Exercise dependency failures without allocating multi-exabyte inputs.
  * The test-only link substitutes the three Unicode normalization functions;
  * production and ordinary conformance tests link the real implementation. */
+#include "dlx89.h"
+#include "unicode89.h"
+#include <stddef.h>
 #include <unicode89/normalize.h>
 
 #include "dlx89_priv.h"

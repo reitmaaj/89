@@ -1,5 +1,7 @@
 /* test_smoke.c - end-to-end dldb89 lifecycle. */
 
+#include "dlq89.h"
+#include "dlx89.h"
 #include <dldb89.h>
 
 #include <stdio.h>

@@ -4,6 +4,7 @@
  * verifies the returned cat89_colimit: apex Q (not the decoy W), the cocone
  * legs into Y, Z, and the universal factor of a real candidate cocone via
  * cat89_colimit_factor (CAT-I9). Also NOT_FOUND and INVALID. */
+#include "cat89.h"
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>

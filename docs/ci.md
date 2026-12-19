@@ -218,3 +218,39 @@ and Clang/MSVC/Cppcheck/CTU/IWYU executables were unavailable locally.
 The SQLite corrupt-rule regression and the remaining broader analyzer,
 security and include-dependency findings require CI verification. Do
 not merge the draft while any required check fails.
+
+## Follow-up to run 50412013199
+
+The run reported 312 successful jobs, 102 failed jobs, one cancelled,
+one running, and one skipped in the Actions dashboard. The failure count
+includes 84 static/include-analysis jobs and twelve downstream gates.
+The fixes in this increment target independently reported correctness
+issues and direct include ownership, not a relaxation of check severity.
+
+- Retain the strict C89/C23, C++98/C++23, sanitizer, MSVC and all analysis
+  matrices. Public APIs and inter-library dependency management remain
+  unchanged. Test status/predicate checks that establish the validity
+  of later pointer accesses fail immediately after reporting an error.
+- Make direct include ownership explicit using the C89 IWYU reports.
+  Map implementation-only libc termios and signal headers to their
+  portable public owner. Do not copy libc private headers into sources.
+  Synchronize generated Unicode source with its generator. Leave
+  public-header removals and ambiguous multi-configuration proposals
+  for further review.
+- Use actual compiler float.h characteristics for Cppcheck's RNG
+  platform check instead of suppressing preprocessor errors.
+- Isolate vulnerability-data preparation from the candidate build and
+  scan. The successful preparation job saves a verified cache before
+  candidate work; the scanner restores the exact cache key and independently
+  verifies freshness/integrity/feed coverage again before offline scanning.
+  Missing, stale, invalid or failed preparation remains a hard gate failure.
+  The scheduled required verification can seed the cache on main.
+  A cold-start feed download still depends on upstream availability.
+- Omit package installation only for supplementary jobs whose complete
+  native test recipes already run in the required main matrix.
+
+Local GCC 14 C89 and C23 native suites completed for eleven libraries;
+SQLite development headers were unavailable for libdldb89. The CI
+harness tests passed. Exact hosted clang-tidy, Cppcheck, CTU, IWYU,
+MSVC, formatting, advisory preparation and the remaining semantic/style
+findings require another CI run; the PR must remain draft.

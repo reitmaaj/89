@@ -1,3 +1,4 @@
+#include "repl89.h"
 #include <string.h>
 
 #include "test.h"
@@ -41,6 +42,13 @@ void test_buf(void)
     rp_check(b.len == 3, "len 3 after delete");
     rp_check(b.data != NULL && b.len == 3 &&
                  memcmp(b.data, "abc", 3) == 0, "content abc again");
+
+    rp_check(repl89_priv_buf_reserve(&b, (size_t)-1) == REPL89_ENOMEM,
+             "overflow reserve rejected");
+    rp_check(repl89_priv_buf_delete(&b, b.len, 1) == REPL89_EINVAL,
+             "out-of-range delete rejected");
+    rp_check(b.data != NULL && b.len == 3 &&
+                 memcmp(b.data, "abc", 3) == 0, "invalid mutation unchanged");
 
     memset(big, 'x', sizeof big);
     repl89_test_mem_set_hooks(fail_alloc, fail_grow, fail_release);

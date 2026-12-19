@@ -3,6 +3,7 @@
  * Builds each finite shape, checks object/morphism cardinalities, and runs the
  * local identity/associativity laws exhaustively over every applicable case so
  * a shape can be trusted as a lawful diagram source. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/shape.h>
 #include <stdlib.h>

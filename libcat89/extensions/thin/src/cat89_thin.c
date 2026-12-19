@@ -1,8 +1,8 @@
 /* cat89_thin.c - thin category derived from a preorder. */
 
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <cat89/thin.h>
-#include <limits.h>
 #include <string.h>
 
 static const char thin_token = 0;

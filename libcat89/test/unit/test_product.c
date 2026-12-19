@@ -5,6 +5,7 @@
  * wrapped product using an externally supplied equality that compares product
  * morphisms by their two components. Test code is not green-owned; it only must
  * compile strict-C89 warning-clean. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/product.h>
 #include <stdlib.h>
@@ -263,9 +264,11 @@ static unsigned long build_product(struct base_pair *l, struct base_pair *r,
     {
         for (j = 0; j < r->nmorphs; j = j + 1)
         {
+            pm[k] = NULL;
             T_STATUS(cat89_product_mor_new(product, l->morphs[i], r->morphs[j],
                                            &pm[k]),
                      CAT89_OK);
+            T_ASSERT(pm[k] != NULL);
             k = k + 1;
         }
     }

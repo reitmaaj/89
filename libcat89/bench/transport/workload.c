@@ -1,8 +1,8 @@
 #include "workload.h"
+#include "cat89.h"
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 void transport_require(int condition, const char *message)
 {

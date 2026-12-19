@@ -1,5 +1,6 @@
 /* test_string.c - owning string lifecycle, copy, and free. */
 
+#include "string89.h"
 #include <string.h>
 
 #include "string89_test.h"

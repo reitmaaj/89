@@ -12,6 +12,7 @@
  *   B: scalars {null,false,0,"a"}, arrays 0..1, objects 0..1 over key "a",
  *      depth <= 6 (deep and narrow: 254 models)
  */
+#include "json89.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -110,12 +111,16 @@ static json89_value *build_model(const struct universe *u, size_t index)
 {
     const struct model *m;
     json89_value *value;
-    json89_value *kids[2];
+    json89_value *kids[2] = {NULL, NULL};
     json89_value_member members[2];
     size_t i;
 
     m = &u->models[index];
     value = NULL;
+    if (m->count < 0 || m->count > 2)
+    {
+        return NULL;
+    }
     if (m->tag == MODEL_NULL)
     {
         json89_value_null_new(NULL, &value);
@@ -144,6 +149,11 @@ static json89_value *build_model(const struct universe *u, size_t index)
             kids[i] = build_model(u, (size_t)m->child[i]);
             if (kids[i] == NULL)
             {
+                while (i != 0)
+                {
+                    --i;
+                    json89_value_release(kids[i]);
+                }
                 return NULL;
             }
         }
@@ -161,6 +171,11 @@ static json89_value *build_model(const struct universe *u, size_t index)
         members[i].value = build_model(u, (size_t)m->child[i]);
         if (members[i].value == NULL)
         {
+            while (i != 0)
+            {
+                --i;
+                json89_value_release((json89_value *)members[i].value);
+            }
             return NULL;
         }
     }

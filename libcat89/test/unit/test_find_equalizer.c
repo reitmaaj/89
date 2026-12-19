@@ -5,6 +5,7 @@
  * the leg e : E -> X (dom E, cod X), and the universal factor of a real
  * candidate cone via cat89_limit_factor (CAT-I9). Also NOT_FOUND and
  * INVALID. */
+#include "cat89.h"
 #include <cat89/cone.h>
 #include <cat89/diagram.h>
 #include <cat89/find.h>

@@ -68,6 +68,10 @@ repl89_status repl89_priv_buf_reserve(repl89_priv_buf *b, size_t extra)
     size_t cap;
     char *p;
 
+    if (b->len > b->cap || extra > (size_t)-1 - b->len)
+    {
+        return REPL89_ENOMEM;
+    }
     if (extra <= b->cap - b->len)
     {
         return REPL89_OK;
@@ -120,6 +124,10 @@ repl89_status repl89_priv_buf_delete(repl89_priv_buf *b, size_t pos, size_t n)
     if (n == 0)
     {
         return REPL89_OK;
+    }
+    if (b->data == NULL || pos > b->len || n > b->len - pos)
+    {
+        return REPL89_EINVAL;
     }
     tail = b->len - pos - n;
     if (tail > 0)

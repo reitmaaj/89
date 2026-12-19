@@ -1,6 +1,10 @@
+#include "cat89.h"
+#include "cat89/functor.h"
+#include "cat89/iso.h"
 #include "cat89_priv.h"
 #include <cat89/monoidal.h>
 #include <cat89/product.h>
+#include <string.h>
 
 struct cat89_monoidal
 {

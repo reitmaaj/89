@@ -1,4 +1,5 @@
 /* print.c - JSON rendering for libjson89. */
+#include "json89.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,7 @@
-#include <limits.h>
 #include "test.h"
 #include "unicode89.h"
+#include <limits.h>
+#include <stddef.h>
 #include <unicode89/grapheme.h>
 
 /* Check cluster count, forward/backward traversal, inverse relation, and the

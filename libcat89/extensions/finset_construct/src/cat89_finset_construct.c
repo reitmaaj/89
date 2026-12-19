@@ -1,6 +1,14 @@
+#include "cat89.h"
+#include "cat89/cocone.h"
+#include "cat89/colimit.h"
+#include "cat89/cone.h"
+#include "cat89/construct.h"
+#include "cat89/diagram.h"
+#include "cat89/limit.h"
 #include <cat89/extension.h>
 #include <cat89/finset.h>
 #include <cat89/finset_construct.h>
+#include <stddef.h>
 
 struct point
 {

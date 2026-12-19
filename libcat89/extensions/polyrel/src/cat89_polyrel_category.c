@@ -1,5 +1,9 @@
+#include "cat89.h"
+#include "cat89/openopt.h"
+#include "cat89/optimization.h"
 #include <cat89/extension.h>
 #include <cat89/polyrel.h>
+#include <stddef.h>
 
 static const char token = 0;
 

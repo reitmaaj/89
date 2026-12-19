@@ -1,6 +1,8 @@
 /* test_reject.c - unacceptable inputs must fail atomically. */
 
 #define _POSIX_C_SOURCE 200809L
+#include "dlq89.h"
+#include "dlx89.h"
 #include <dldb89.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -139,7 +141,7 @@ int main(void)
         fclose(f);
         fail("write text file");
     }
-    if (fclose(f) != 0)
+    else if (fclose(f) != 0)
     {
         fail("close text file");
     }

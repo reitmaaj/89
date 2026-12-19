@@ -1,4 +1,5 @@
 #include <mcmc89/stdlib/compose.h>
+#include "mcmc89.h"
 #include <mcmc89/stdlib/rng.h>
 
 static int valid_workspace(const mcmc89_composite_workspace *w, size_t n)

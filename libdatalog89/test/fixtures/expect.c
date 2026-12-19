@@ -1,6 +1,7 @@
 /* expect.c - exact-relation assertions over the reference store. */
 
 #include "expect.h"
+#include "datalog89.h"
 
 #include <test.h>
 

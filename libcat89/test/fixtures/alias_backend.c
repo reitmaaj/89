@@ -1,7 +1,9 @@
 /* cat89_alias_backend.c - alias-object category fixture (F04). */
 
 #include "alias_backend.h"
+#include "cat89.h"
 #include <cat89_priv.h>
+#include <stddef.h>
 
 struct alias_mor
 {

@@ -1,7 +1,9 @@
+#include "mcmc89.h"
+#include <float.h>
+#include <math.h>
 #include <mcmc89/stdlib/hmc.h>
 #include <mcmc89/stdlib/rng.h>
-#include <math.h>
-#include <float.h>
+#include <stddef.h>
 
 mcmc89_status mcmc89_unit_momentum(const void *config, size_t n,
     mcmc89_rng *rng, double *p)

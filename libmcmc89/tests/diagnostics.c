@@ -1,8 +1,9 @@
 #include <mcmc89/extensions/diagnostics.h>
+#include "mcmc89.h"
+#include <math.h>
 #include <mcmc89/stdlib/rng.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 
 #define CHECK(e) do { if (!(e)) { fprintf(stderr, "%s:%d: %s\n", \
     __FILE__, __LINE__, #e); exit(1); } } while (0)

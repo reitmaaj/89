@@ -1,3 +1,4 @@
+#include "dlq89.h"
 #include "dlq89_priv.h"
 
 #include <string.h>

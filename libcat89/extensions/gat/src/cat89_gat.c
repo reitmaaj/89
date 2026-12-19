@@ -1,5 +1,7 @@
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <cat89/gat.h>
+#include <stddef.h>
 
 /* Substitution closures avoid allocating temporary substituted trees.
  * A variable under an environment refers to one argument in its

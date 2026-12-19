@@ -1,5 +1,7 @@
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <limits.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

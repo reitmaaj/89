@@ -8,6 +8,7 @@
  * scanning the store) until a round derives nothing new. Variant structure
  * is static; the scheduler only selects which precompiled variants fire. */
 
+#include "datalog89.h"
 #include <string.h>
 
 #include "datalog89_priv.h"

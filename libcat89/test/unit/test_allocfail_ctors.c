@@ -10,6 +10,7 @@
  * failure the produced handle is NULL (no partial object escapes) and the call
  * returns CAT89_NOMEM; past the last allocation it succeeds and releases
  * cleanly. Running under ASan+LSan, any partial-failure leak fails the run. */
+#include "cat89.h"
 #include <cat89/arrow.h>
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>

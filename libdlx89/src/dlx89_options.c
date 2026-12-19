@@ -6,6 +6,7 @@
  */
 
 #include <dlx89.h>
+#include <stddef.h>
 
 void dlx89_limits_default(dlx89_limits *limits)
 {

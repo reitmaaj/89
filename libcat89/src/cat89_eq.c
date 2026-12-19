@@ -2,6 +2,7 @@
 
 #include "cat89_priv.h"
 #include <cat89.h>
+#include <stddef.h>
 
 struct cat89_eq
 {

@@ -5,6 +5,7 @@
  * ambient. Over the reference fixtures it must report zero failures and its
  * `checked` count must match an independently written exhaustive loop; a
  * missing eq/enum capability must yield CAT89_NOT_SUPPORTED, never silence. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <stdlib.h>
 
@@ -42,17 +43,24 @@ static void reference_count(cat89_category *cat, cat89_enum *en,
     cap = 64;
     n = 0;
     tmp = (cat89_mor **)malloc(cap * sizeof(cat89_mor *));
-    cat89_mor_iter_open(en, &it);
+    if (tmp == NULL || cat89_mor_iter_open(en, &it) != CAT89_OK)
+    {
+        free(tmp);
+        abort();
+    }
     done = 0;
     while (!done)
     {
         cat89_mor *m = NULL;
-        cat89_mor_iter_next(en, it, &m, &done);
+        if (cat89_mor_iter_next(en, it, &m, &done) != CAT89_OK)
+        {
+            abort();
+        }
         if (!done)
         {
             if (n == cap)
             {
-                break;
+                abort();
             }
             tmp[n] = m;
             n = n + 1;
@@ -61,6 +69,10 @@ static void reference_count(cat89_category *cat, cat89_enum *en,
     cat89_mor_iter_close(en, it);
 
     arr = (struct morrec *)malloc(n * sizeof(struct morrec));
+    if (n != 0 && arr == NULL)
+    {
+        abort();
+    }
     for (i = 0; i < n; i = i + 1)
     {
         const cat89_obj *dm = NULL;

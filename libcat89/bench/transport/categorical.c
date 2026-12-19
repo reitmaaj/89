@@ -1,3 +1,8 @@
+#include "cat89.h"
+#include "cat89/cone.h"
+#include "cat89/limit.h"
+#include "cat89/predicate.h"
+#include "cat89/pullback.h"
 #include "workload.h"
 
 #include <cat89/finset.h>

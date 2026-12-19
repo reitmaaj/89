@@ -1,5 +1,7 @@
 #define _DEFAULT_SOURCE 1
 
+#include "repl89.h"
+#include "repl89_priv.h"
 #include <errno.h>
 #include <pty.h>
 #include <string.h>

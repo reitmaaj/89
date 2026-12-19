@@ -3,6 +3,7 @@
  * Two independent instances of each derived backend are used: components of
  * instance B must be rejected by instance A before any cast/retain/map, and
  * every raw accessor returns NULL for foreign or NULL handles. */
+#include "cat89.h"
 #include <backend_fixtures.h>
 #include <cat89/arrow.h>
 #include <cat89/comma.h>
@@ -11,6 +12,7 @@
 #include <cat89/product.h>
 #include <cat89/slice.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

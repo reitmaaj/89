@@ -1,8 +1,10 @@
 /* cat89_test_check_functor.c - functor identity/composition + naturality. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/functor.h>
 #include <cat89/nat.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

@@ -1,3 +1,4 @@
+#include "dlx89.h"
 #include <string.h>
 /* dlx89_parse.c - recursive-descent parser and public dlx89_parse.
  *

@@ -8,7 +8,60 @@ on:
 permissions:
   contents: read
 jobs:
+  advisory:
+    name: Prepare verified vulnerability database
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      cache-key: ${{ steps.advisory-refresh.outputs.cache-key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y python3-venv
+      - name: Install pinned CVE Binary Tool
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
+          "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
+          "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
+          echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
+      - name: Restore newest independently verified advisory database
+        uses: actions/cache/restore@v4
+        id: advisory-cache
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-
+      - name: Refresh missing or stale database and verify all mandatory feeds
+        id: advisory-refresh
+        env:
+          RESTORED_KEY: ${{ steps.advisory-cache.outputs.cache-matched-key }}
+          NEW_KEY: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          db="$HOME/.cache/cve-bin-tool/cve.db"
+          if [[ -n "$RESTORED_KEY" ]] && python3 scripts/ci/verify_advisory_db.py "$db"; then
+            echo "cache-key=$RESTORED_KEY" >> "$GITHUB_OUTPUT"
+            echo "refreshed=false" >> "$GITHUB_OUTPUT"
+          else
+            cve-bin-tool --version
+            # 3.4 initializes its database before returning InsufficientArgs (24).
+            status=0
+            cve-bin-tool --update now --nvd json-mirror || status=$?
+            test "$status" -eq 24
+            python3 scripts/ci/verify_advisory_db.py "$db"
+            echo "cache-key=$NEW_KEY" >> "$GITHUB_OUTPUT"
+            echo "refreshed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save verified database independently of candidate success
+        if: steps.advisory-refresh.outputs.refreshed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: ${{ steps.advisory-refresh.outputs.cache-key }}
   binaries:
+    needs: advisory
+    if: always() && !cancelled()
     name: CVE Binary Tool and candidate SBOMs
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -38,52 +91,29 @@ jobs:
           if failed:
               raise SystemExit("Failed builds/SBOMs: " + ", ".join(failed))
           PY
+      - name: Require completed advisory preparation
+        if: always() && !cancelled()
+        env:
+          ADVISORY_RESULT: ${{ needs.advisory.result }}
+        run: test "$ADVISORY_RESULT" = success
       - name: Install pinned CVE Binary Tool
-        if: always()
         run: |
           python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
           "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
           "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
           echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
-      - name: Date for the advisory database cache
-        if: always()
-        id: advisory-date
-        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      - name: Restore advisory database cache
-        if: always()
+      - name: Restore the exact verified database
         uses: actions/cache/restore@v4
-        id: advisory-cache
         with:
           path: ~/.cache/cve-bin-tool/
-          key: cve-bin-tool-3.4-verified-v1-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
-          restore-keys: cve-bin-tool-3.4-verified-v1-${{ runner.os }}-
-      - name: Refresh and validate advisory database independently of candidate findings
-        id: advisory-refresh
-        if: always() && !cancelled()
-        run: |
-          cve-bin-tool --version
-          # With no scan input, pinned 3.4 validates the populated database
-          # before returning InsufficientArgs (24). No other status is accepted.
-          # Revalidate this behavior on tool upgrades.
-          status=0
-          cve-bin-tool --update daily --nvd json-mirror || status=$?
-          test "$status" -eq 24
-          python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db"
-      - name: Save successfully refreshed advisory database before scanning
-        if: always() && !cancelled() && steps.advisory-refresh.outcome == 'success' && steps.advisory-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/cve-bin-tool/
-          key: cve-bin-tool-3.4-verified-v1-${{ runner.os }}-${{ steps.advisory-date.outputs.day }}
+          key: ${{ needs.advisory.outputs.cache-key }}
+          fail-on-cache-miss: true
       - name: Scan actual candidate artifacts
-        id: candidate-scan
-        if: always() && !cancelled() && steps.advisory-refresh.outcome == 'success'
         run: |
-          set -o pipefail
+          set -euo pipefail
           test -d security-results
           python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db"
-          # Nonzero status (finding or scanner failure) fails the gate.
-          cve-bin-tool --update never security-results -f json -o "$RUNNER_TEMP/cve-report.json"
+          cve-bin-tool --offline --update never security-results -f json -o "$RUNNER_TEMP/cve-report.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

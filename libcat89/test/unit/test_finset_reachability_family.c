@@ -1,5 +1,7 @@
+#include "cat89.h"
 #include <cat89/finset.h>
 #include <cat89/finset_reachability.h>
+#include <stddef.h>
 #include <test.h>
 
 #define N 5

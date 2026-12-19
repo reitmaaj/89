@@ -1,4 +1,6 @@
+#include "dlq89.h"
 #include "dlq89_priv.h"
+#include "unicode89.h"
 
 #include <string.h>
 

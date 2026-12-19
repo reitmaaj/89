@@ -1,5 +1,6 @@
 /* test_fault_alloc.c - exhaustive injected-allocation failure sweeps. */
 
+#include "string89.h"
 #include <stdlib.h>
 #include <string.h>
 

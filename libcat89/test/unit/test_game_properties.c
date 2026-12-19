@@ -1,3 +1,6 @@
+#include "cat89.h"
+#include "cat89/game.h"
+#include "cat89/game_search.h"
 #include <cat89/game_search_native.h>
 #ifdef CAT89_TEST_OPENSPIEL
 #include <cat89/game_search_openspiel.h>
@@ -45,8 +48,11 @@ static void generate(graph *g, unsigned long seed)
         if (i && random_value(g) % 5UL == 0)
             g->count[i] = 0;
         g->player[i] = g->count[i] ? (size_t)(random_value(g) % 2UL) : 2;
-        for (a = 0; a < g->count[i]; ++a)
-            g->edge[i][a] = i + 1 + (size_t)(random_value(g) % remaining);
+        if (remaining != 0)
+        {
+            for (a = 0; a < g->count[i]; ++a)
+                g->edge[i][a] = i + 1 + (size_t)(random_value(g) % remaining);
+        }
     }
 }
 

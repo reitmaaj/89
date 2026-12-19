@@ -1,6 +1,8 @@
 /* cat89_test_iso.c - isomorphisms over the C2 groupoid (s is self-inverse). */
+#include "cat89.h"
 #include <cat89/iso.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

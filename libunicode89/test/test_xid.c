@@ -1,5 +1,6 @@
 #include "test.h"
 #include "unicode89.h"
+#include <stddef.h>
 #include <unicode89/identifier.h>
 
 typedef int (*identifier_predicate)(unicode89_cp);

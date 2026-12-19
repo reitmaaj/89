@@ -7,6 +7,7 @@
  * capability (equality or an enumeration) is absent, and a must-reject case
  * (a non-commuting cone reports failing cells). Test code is not green-owned.
  */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/cocone.h>
 #include <cat89/cone.h>

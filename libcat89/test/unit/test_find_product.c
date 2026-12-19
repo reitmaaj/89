@@ -4,6 +4,7 @@
  * cat89_limit: apex, projections (dom/cod), and the universal factor of a
  * real candidate cone via cat89_limit_factor (CAT-I9). Also verifies
  * NOT_FOUND when no product exists and INVALID on unusable arguments. */
+#include "cat89.h"
 #include <cat89/cone.h>
 #include <cat89/diagram.h>
 #include <cat89/find.h>

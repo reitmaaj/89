@@ -1,7 +1,6 @@
 #ifndef FAULT_STORE_H
 #define FAULT_STORE_H
 
-#include <stddef.h>
 
 #include <datalog89.h>
 

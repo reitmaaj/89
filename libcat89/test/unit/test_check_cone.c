@@ -1,9 +1,11 @@
 /* cat89_test_check_cone.c - check_cone/check_cocone over identity diagrams. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/cocone.h>
 #include <cat89/cone.h>
 #include <cat89/functor.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

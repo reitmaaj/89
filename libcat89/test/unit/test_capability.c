@@ -1,5 +1,7 @@
 /* cat89_test_capability.c - eq/enum capability object lifecycle tests. */
+#include "cat89.h"
 #include <cat89_mock_backend.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

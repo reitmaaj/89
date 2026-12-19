@@ -1,7 +1,7 @@
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <cat89/finset.h>
 #include <cat89/finset_reachability.h>
-#include <limits.h>
 #include <string.h>
 
 #define INF ((size_t)-1)

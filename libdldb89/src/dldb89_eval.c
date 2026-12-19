@@ -1,6 +1,10 @@
 /* dldb89_eval.c - datalog89 store adapter and fixed-point materialization. */
 
+#include "datalog89.h"
+#include "dldb89.h"
 #include "dldb89_priv.h"
+#include "dlx89.h"
+#include <sqlite3.h>
 
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,8 @@
 /* test_replace.c - replacement of scalar-aligned ranges. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 static string89_view vbytes(const unsigned char *b, size_t n)
 {

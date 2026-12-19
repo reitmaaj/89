@@ -1,4 +1,6 @@
+#include "cat89.h"
 #include <cat89/gat.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

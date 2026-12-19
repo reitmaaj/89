@@ -1,5 +1,7 @@
 /* test_unicode.c - Tier 2: XID_Start/XID_Continue and NFC verification. */
 
+#include "dlx89.h"
+#include "unicode89.h"
 #include <string.h>
 
 #include "dlx89_priv.h"

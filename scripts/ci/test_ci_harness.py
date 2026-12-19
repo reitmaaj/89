@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from select_libraries import select, validate_inventory
 from check_sarif import check
-from cppcheck_gate import unresolved
+from cppcheck_gate import unresolved, target_float_definitions
 from artifact_sbom import closure, digest
 from config import DEPS, CI_DEPS, dependency_order
 from valgrind_native import native_commands
@@ -70,6 +70,27 @@ class CaptureTest(unittest.TestCase):
             self.assertEqual(json.loads(stem.with_suffix(".json").read_text())[
                 "returncode"], 7)
             self.assertEqual(result.stdout.decode(), log)
+
+
+class CppcheckPlatformTest(unittest.TestCase):
+    def test_float_macros_from_compiler_not_hardcoded(self):
+        with tempfile.TemporaryDirectory() as work:
+            db = Path(work) / "compile_commands.json"
+            db.write_text(json.dumps([{
+                "file": "/repo/libmcmc89/stdlib/rng.c",
+                "directory": work,
+                "arguments": ["clang-19", "-std=c89", "-c", "rng.c"],
+            }]))
+            with patch("cppcheck_gate.subprocess.run") as run:
+                run.return_value.stdout = "CI_RADIX 2\nCI_MANT 64\n"
+                self.assertEqual(target_float_definitions(db),
+                                 ["-DFLT_RADIX=2", "-DDBL_MANT_DIG=64"])
+                self.assertIn("-std=c89", run.call_args.args[0])
+                run.return_value.stdout = "CI_RADIX unknown\n"
+                with self.assertRaises(ValueError):
+                    target_float_definitions(db)
+            db.write_text("[]")
+            self.assertEqual(target_float_definitions(db), [])
 
 
 class SecurityHarnessTest(unittest.TestCase):

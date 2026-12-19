@@ -1,6 +1,7 @@
 /* test_utf8.c - Tier 1: strict UTF-8 validation and scalar-position tracking.
  */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include <unicode89.h>

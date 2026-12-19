@@ -1,3 +1,4 @@
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <cat89/graph.h>
 #include <float.h>
@@ -79,6 +80,11 @@ static cat89_status graph_index(size_t vertices, size_t edges,
     if (status != CAT89_OK)
         goto fail;
     graph->offset = ptr;
+    if (graph->offset == NULL)
+    {
+        status = CAT89_NOMEM;
+        goto fail;
+    }
     status = array_new(&graph->allocator, edges, sizeof(cat89_graph_arc), &ptr);
     if (status != CAT89_OK)
         goto fail;
@@ -87,6 +93,12 @@ static cat89_status graph_index(size_t vertices, size_t edges,
     if (status != CAT89_OK)
         goto fail;
     cursor = ptr;
+    if ((vertices != 0 && cursor == NULL) ||
+        (edges != 0 && graph->arcs == NULL))
+    {
+        status = CAT89_NOMEM;
+        goto fail;
+    }
     for (i = 0; i < n; ++i)
         graph->offset[i] = 0;
     for (i = 0; i < edges; ++i)
@@ -125,6 +137,8 @@ cat89_status cat89_graph_new(size_t vertices, size_t edges,
     if (status != CAT89_OK)
         return status;
     indexed = ptr;
+    if (edges != 0 && indexed == NULL)
+        return CAT89_NOMEM;
     for (i = 0; i < edges; ++i)
     {
         indexed[i].source = arc[i].source;

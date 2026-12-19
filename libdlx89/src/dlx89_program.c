@@ -5,6 +5,7 @@
  * so destruction is a single walk of the chunk list.
  */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include "dlx89_priv.h"

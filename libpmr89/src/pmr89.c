@@ -57,15 +57,25 @@ static int same_shape(const pmr89_atom *a, const pmr89_atom *b)
     return a->predicate == b->predicate && a->arity == b->arity;
 }
 
-static pmr89_term resolve(pmr89_term term, const pmr89_term *binding)
+static int resolve(pmr89_term term, const pmr89_term *binding, pmr89_term *out)
 {
-    return term < 0 ? binding[(size_t)variable(term)] : term;
+    if (term < 0)
+    {
+        if (binding == NULL)
+        {
+            return 0;
+        }
+        term = binding[(size_t)variable(term)];
+    }
+    *out = term;
+    return 1;
 }
 
 static size_t lookup(const pmr89_state *state, const pmr89_atom *atom,
                      const pmr89_term *binding)
 {
     const pmr89_atom *candidate;
+    pmr89_term term;
     size_t i;
     size_t j;
 
@@ -78,7 +88,9 @@ static size_t lookup(const pmr89_state *state, const pmr89_atom *atom,
         }
         for (j = 0; j < atom->arity; ++j)
         {
-            if (candidate->terms[j] != resolve(atom->terms[j], binding))
+            if (candidate->terms == NULL || atom->terms == NULL ||
+                !resolve(atom->terms[j], binding, &term) ||
+                candidate->terms[j] != term)
             {
                 break;
             }
@@ -149,7 +161,12 @@ static pmr89_status add(pmr89_state *state, const pmr89_atom *atom,
     terms = p;
     for (j = 0; j < atom->arity; ++j)
     {
-        terms[j] = resolve(atom->terms[j], binding);
+        if (terms == NULL || atom->terms == NULL ||
+            !resolve(atom->terms[j], binding, &terms[j]))
+        {
+            free(terms);
+            return PMR89_EINVAL;
+        }
     }
     status = reserve(state);
     if (status != PMR89_OK)
@@ -499,7 +516,8 @@ pmr89_status pmr89_apply(const pmr89_state *state,
         for (j = 0; j < rule->nlhs; ++j)
         {
             k = lookup(next, &rule->lhs[j], instances[i].binding);
-            if (k == next->count || next->facts[k].count == 0)
+            if (k == next->count || next->facts == NULL ||
+                next->facts[k].count == 0)
             {
                 pmr89_state_free(next);
                 return PMR89_CONFLICT;

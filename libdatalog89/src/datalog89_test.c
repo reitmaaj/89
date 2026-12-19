@@ -5,6 +5,7 @@
  * validates its arguments. */
 
 #include "datalog89_test.h"
+#include "datalog89.h"
 #include "datalog89_priv.h"
 #include "datalog89_priv_plan.h"
 

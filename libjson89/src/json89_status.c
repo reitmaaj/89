@@ -6,6 +6,7 @@
  * storage.
  */
 
+#include "json89.h"
 #include "json89_priv.h"
 
 void json89_priv_set_status(json89_arena *a, json89_status status)

@@ -4,7 +4,9 @@
  * are accepted, cross-instance and cross-backend handles are rejected, results
  * are owned, retained handles stay registered, and live-registry unlink works
  * for head/middle/tail removals (sanitizer-checked teardown). */
+#include "cat89.h"
 #include <backend_fixtures.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

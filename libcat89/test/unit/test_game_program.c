@@ -1,3 +1,7 @@
+#include "cat89.h"
+#include "cat89/finset_expr.h"
+#include "cat89/game.h"
+#include "cat89/game_search.h"
 #include <assert.h>
 #include <cat89/game_program.h>
 #include <cat89/game_search_native.h>

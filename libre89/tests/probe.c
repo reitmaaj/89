@@ -3,6 +3,7 @@
  * two ASCII digits. Zero in the second digit means no accepted prefix. */
 #include "re89.h"
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 static int probe(const char *pattern)

@@ -1,10 +1,12 @@
 /* cat89_test_limit.c - limit/colimit with identity mediating factor (C2). */
+#include "cat89.h"
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>
 #include <cat89/functor.h>
 #include <cat89/limit.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

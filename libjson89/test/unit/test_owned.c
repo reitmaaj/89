@@ -1,6 +1,8 @@
 /* test_owned.c - json89/value.h scalars, containers, and ownership. */
+#include "json89.h"
 #include <float.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <json89/value.h>
@@ -18,6 +20,7 @@ static void check(int condition, const char *msg)
     if (!condition)
     {
         fail(msg);
+        exit(EXIT_FAILURE);
     }
 }
 

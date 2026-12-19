@@ -4,6 +4,7 @@
  * verifies the returned cat89_limit: apex P (not the decoy W), the cone
  * legs into X, Y, Z, and the universal factor of a real candidate cone via
  * cat89_limit_factor (CAT-I9). Also NOT_FOUND and INVALID. */
+#include "cat89.h"
 #include <cat89/cone.h>
 #include <cat89/diagram.h>
 #include <cat89/find.h>

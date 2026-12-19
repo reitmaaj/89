@@ -1,5 +1,6 @@
 /* smoke.c - one end-to-end path: validate, copy, build, take, compare, free. */
 
+#include "string89.h"
 #include <string.h>
 
 #include "string89_test.h"

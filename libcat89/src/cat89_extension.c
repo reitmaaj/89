@@ -1,5 +1,7 @@
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/extension.h>
+#include <stddef.h>
 
 void *cat89_extension_alloc(const cat89_allocator *allocator, size_t size)
 {

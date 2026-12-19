@@ -1,6 +1,5 @@
-#include <string.h>
 #include "test.h"
-#include "unicode89.h"
+#include <string.h>
 #include <unicode89/width.h>
 
 void test_width(void)

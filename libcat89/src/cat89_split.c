@@ -1,8 +1,10 @@
 /* cat89_split.c - split (section/retraction) structures. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/iso.h>
 #include <cat89/split.h>
+#include <stddef.h>
 
 struct cat89_split_mono
 {

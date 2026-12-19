@@ -6,6 +6,7 @@
  * remaining atoms from the store. Newly inserted facts enter the worklist.
  */
 
+#include "datalog89.h"
 #include <stdlib.h>
 #include <string.h>
 

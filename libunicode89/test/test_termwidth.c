@@ -1,5 +1,5 @@
 #include "test.h"
-#include "unicode89.h"
+#include "unicode89/width.h"
 #include <string.h>
 #include <unicode89/termwidth.h>
 

@@ -1,4 +1,7 @@
+#include "cat89.h"
+#include "cat89/constraint.h"
 #include <cat89/solver_native.h>
+#include <stddef.h>
 
 static cat89_status initialize(const cat89_constraint_problem *p, size_t *a,
                                size_t n, int *empty)

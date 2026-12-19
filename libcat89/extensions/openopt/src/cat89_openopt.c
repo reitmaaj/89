@@ -1,5 +1,8 @@
+#include "cat89.h"
+#include "cat89/optimization.h"
 #include <cat89/extension.h>
 #include <cat89/openopt.h>
+#include <stddef.h>
 
 static cat89_status append_variables(cat89_opt_problem *out,
                                      const cat89_opt_problem *p)

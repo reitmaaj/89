@@ -1,7 +1,9 @@
 /* cat89_test_diagram.c - diagram is a functor (shape -> ambient category). */
+#include "cat89.h"
 #include <cat89/diagram.h>
 #include <cat89/functor.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

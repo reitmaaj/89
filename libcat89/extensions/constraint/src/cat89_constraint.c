@@ -1,3 +1,4 @@
+#include "cat89.h"
 #include <cat89/constraint.h>
 #include <cat89/extension.h>
 #include <string.h>

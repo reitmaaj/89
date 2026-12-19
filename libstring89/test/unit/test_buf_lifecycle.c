@@ -1,6 +1,8 @@
 /* test_buf_lifecycle.c - init, clear, free, and reserve. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 static void test_lifecycle(void)
 {

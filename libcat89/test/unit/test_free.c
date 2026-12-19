@@ -1,7 +1,9 @@
 /* cat89_test_free.c - free category over a small directed graph. */
+#include "cat89.h"
 #include "fault_alloc.h"
 #include <cat89/finset.h>
 #include <cat89/free.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

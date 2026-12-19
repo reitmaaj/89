@@ -7,6 +7,8 @@
  *   remaining control scalar as \u{HH}.
  */
 
+#include "dlx89.h"
+#include <stddef.h>
 #include <unicode89.h>
 
 #include "dlx89_priv.h"

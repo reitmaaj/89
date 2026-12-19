@@ -9,6 +9,7 @@
  * binding pattern is precomputed from the variables bound by earlier steps.
  * Written to the green worker/controller discipline. */
 
+#include "datalog89.h"
 #include <string.h>
 
 #include "datalog89_priv.h"

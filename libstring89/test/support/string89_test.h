@@ -1,6 +1,7 @@
 #ifndef STRING89_TEST_H
 #define STRING89_TEST_H
 
+#include "unicode89.h"
 #include <stddef.h>
 
 #include "string89.h"

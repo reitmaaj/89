@@ -4,6 +4,7 @@
  * coslice objects (arrows out of the source) and exhaustively checks identity +
  * associativity over the collected coslice morphisms, with an externally
  * supplied equality on the underlying triangle legs. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/coslice.h>
 #include <stdlib.h>

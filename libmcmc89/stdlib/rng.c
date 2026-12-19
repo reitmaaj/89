@@ -1,6 +1,8 @@
 #include <mcmc89/stdlib/rng.h>
-#include <math.h>
+#include "mcmc89.h"
 #include <float.h>
+#include <math.h>
+#include <stddef.h>
 
 #if FLT_RADIX != 2 || DBL_MANT_DIG < 53
 #error libmcmc89 stdlib needs binary double with at least 53 significand bits

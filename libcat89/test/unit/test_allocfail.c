@@ -6,6 +6,7 @@
  * error-atomicity: on failure the produced handle is NULL (no partial object
  * escapes) and the call returns an error status. The suite also runs under
  * ASan+LSan, so any partial-failure leak is reported. */
+#include "cat89.h"
 #include <cat89/finite.h>
 #include <cat89/shape.h>
 #include <stdlib.h>

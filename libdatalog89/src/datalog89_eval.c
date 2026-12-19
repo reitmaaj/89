@@ -1,7 +1,9 @@
 /* datalog89_eval.c - evaluator lifetime, arity registry, facts, and run entry.
  */
 
+#include "datalog89.h"
 #include "datalog89_priv.h"
+#include <stddef.h>
 
 GREEN_PURE
 static int ops_complete(const datalog89_store_ops *ops)

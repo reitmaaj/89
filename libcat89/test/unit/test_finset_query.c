@@ -1,6 +1,9 @@
+#include "cat89.h"
+#include "cat89/constraint.h"
 #include <cat89/finset.h>
 #include <cat89/finset_query.h>
 #include <cat89/solver_native.h>
+#include <stddef.h>
 #ifdef CAT89_TEST_Z3
 #include <cat89/solver_z3.h>
 #endif

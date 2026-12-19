@@ -6,6 +6,7 @@
  * returned CAT89_INVALID on a NULL handle or a cross-category-instance
  * argument WITHOUT nulling *out, leaving the caller a stale handle it could
  * mistake for owned. Every such failure must leave *out == NULL. */
+#include "cat89.h"
 #include <cat89/iso.h>
 #include <cat89/split.h>
 #include <stdlib.h>

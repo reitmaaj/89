@@ -6,6 +6,7 @@
  * decoy object X is NOT the universal apex. This test locks their topology
  * (object/morphism cardinalities) and the specific composition equations the
  * finder and its factor rely on, so later finder tests can trust them. */
+#include "cat89.h"
 #include <stdlib.h>
 
 #include <finite_categories.h>

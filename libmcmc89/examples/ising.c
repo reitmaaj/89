@@ -1,4 +1,7 @@
 /* A sparse overlay transaction: O(1) state and energy work per spin flip. */
+#include "mcmc89.h"
+#include "mcmc89/stdlib/metropolis.h"
+#include "mcmc89/stdlib/rng.h"
 #include <mcmc89/stdlib.h>
 #include <stdio.h>
 #include <stdlib.h>

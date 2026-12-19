@@ -1,4 +1,6 @@
 /* value.c - arena and node-tree storage for libjson89. */
+#include "json89.h"
+#include "string89.h"
 #include <stdlib.h>
 #include <string.h>
 

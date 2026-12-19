@@ -1,7 +1,10 @@
+#include "cat89.h"
+#include "cat89/functor.h"
+#include "cat89/monoidal.h"
+#include "cat89/symmetric.h"
 #include <cat89/extension.h>
 #include <cat89/finset.h>
 #include <cat89/product.h>
-#include <limits.h>
 #include <string.h>
 
 struct tensor_ctx

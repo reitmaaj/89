@@ -4,6 +4,7 @@
  * bearing capability must reject mismatched category instances with
  * CAT89_INVALID before any equality/enumeration callback. Poison capabilities
  * count invocations. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
@@ -19,6 +20,7 @@
 #include <cat89/split.h>
 #include <cat89_mock_backend.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

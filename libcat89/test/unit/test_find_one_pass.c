@@ -3,9 +3,11 @@
  * A wrapper enumeration counts object-iterator openings and fails any second
  * opening, so a count-then-re-enumerate implementation fails deterministically
  * while a one-pass collector succeeds. */
+#include "cat89.h"
 #include <cat89/find.h>
 #include <cat89/limit.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

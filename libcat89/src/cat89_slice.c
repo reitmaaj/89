@@ -1,7 +1,9 @@
 /* cat89_slice.c - the slice category C/A. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/slice.h>
+#include <stddef.h>
 
 struct snode
 {

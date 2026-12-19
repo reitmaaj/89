@@ -4,7 +4,6 @@
    Exit 0 when all rows pass, nonzero otherwise. */
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "unicode89.h"

@@ -1,5 +1,8 @@
 #include "private.h"
+#include "re89.h"
 #include "re89_lexer.h"
+#include <stdlib.h>
+#include <string.h>
 
 struct re89_lexer {
     re89_context *dfa;

@@ -1,5 +1,7 @@
 /* cat89_test_core.c - Stage 1 category-core unit tests. */
+#include "cat89.h"
 #include <cat89_mock_backend.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

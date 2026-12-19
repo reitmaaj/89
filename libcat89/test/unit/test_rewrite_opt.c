@@ -1,5 +1,10 @@
+#include "cat89.h"
+#include "cat89/optimization.h"
+#include "cat89/presentation.h"
+#include "cat89/rewriting.h"
 #include <cat89/acset.h>
 #include <cat89/rewrite_opt.h>
+#include <stddef.h>
 #ifdef CAT89_TEST_HIGHS
 #include <cat89/solver_highs.h>
 #endif

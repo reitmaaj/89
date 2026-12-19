@@ -7,6 +7,7 @@
  * Implementation limits are checked separately.
  */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include "dlx89_priv.h"

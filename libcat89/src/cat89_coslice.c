@@ -1,7 +1,9 @@
 /* cat89_coslice.c - the coslice category A/C. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/coslice.h>
+#include <stddef.h>
 
 struct cnnode
 {

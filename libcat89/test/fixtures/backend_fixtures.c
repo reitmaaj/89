@@ -10,6 +10,7 @@
 #include <cat89/product.h>
 #include <cat89/slice.h>
 #include <cat89/thin.h>
+#include <stddef.h>
 
 /* ------------------------------------------------------- finite base */
 

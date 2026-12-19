@@ -1,5 +1,6 @@
 /* test_lexer_api.c - lexer extension boundary behaviour. */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include <dlx89/lexer.h>

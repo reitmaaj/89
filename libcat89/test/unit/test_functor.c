@@ -1,6 +1,8 @@
 /* cat89_test_functor.c - identity functor, composition, instance checks. */
+#include "cat89.h"
 #include "finite_categories.h"
 #include <cat89/functor.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

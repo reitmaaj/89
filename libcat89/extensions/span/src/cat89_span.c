@@ -1,8 +1,8 @@
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <cat89/finset.h>
 #include <cat89/span.h>
 #include <limits.h>
-#include <string.h>
 
 static const char span_token = 0;
 #include <stdlib.h>

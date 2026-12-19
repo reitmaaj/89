@@ -1,6 +1,7 @@
 /* smoke.c - one end-to-end path: create, add fact, add rule, run, query. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

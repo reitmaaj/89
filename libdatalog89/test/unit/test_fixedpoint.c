@@ -1,6 +1,7 @@
 /* test_fixedpoint.c - idempotence, reruns, monotonicity, nullary recursion. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

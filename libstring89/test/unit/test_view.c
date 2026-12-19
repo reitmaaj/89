@@ -1,6 +1,8 @@
 /* test_view.c - string89_view_init and view accessors. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 static void test_init_empty(void)
 {

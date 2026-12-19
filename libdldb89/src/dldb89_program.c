@@ -1,6 +1,9 @@
 /* dldb89_program.c - DLX ingestion, canonical dump, and integrity checks. */
 
+#include "dldb89.h"
 #include "dldb89_priv.h"
+#include "dlx89.h"
+#include <sqlite3.h>
 
 #include <stdlib.h>
 #include <string.h>

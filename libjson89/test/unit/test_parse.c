@@ -1,5 +1,4 @@
 /* test_parse.c - unit tests for libjson89. */
-#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 

@@ -128,6 +128,11 @@ static void test_identity(void)
     T_EQ_SIZE(dlx89_program_clause_count(p), 1);
     c = dlx89_program_clause_at(p, 0);
     T_ASSERT(c != NULL);
+    if (c == NULL)
+    {
+        dlx89_program_destroy(p);
+        return;
+    }
     T_ASSERT(c->is_rule == 1);
     T_EQ_STR(c->head.predicate, "p");
     T_EQ_SIZE(c->head.arity, 1);

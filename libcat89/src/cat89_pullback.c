@@ -1,5 +1,8 @@
+#include "cat89.h"
+#include "cat89/limit.h"
 #include "cat89_priv.h"
 #include <cat89/pullback.h>
+#include <stddef.h>
 
 struct cat89_pullback
 {

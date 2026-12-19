@@ -1,4 +1,7 @@
+#include "cat89.h"
+#include "cat89/iso.h"
 #include <cat89/monoidal.h>
+#include <stddef.h>
 
 /* All arrays contain owned handles; failed operations leave slots NULL. */
 static void release(cat89_category *c, cat89_iso **isos, size_t ni,
@@ -88,9 +91,9 @@ cat89_monoidal_check_pentagon(const cat89_monoidal *m, const cat89_eq *eq,
                               const cat89_obj *c, const cat89_obj *d, int *out)
 {
     cat89_category *category = cat89_monoidal_category(m);
-    const cat89_obj *ab;
-    const cat89_obj *bc;
-    const cat89_obj *cd;
+    const cat89_obj *ab = NULL;
+    const cat89_obj *bc = NULL;
+    const cat89_obj *cd = NULL;
     cat89_iso *i[5] = {NULL, NULL, NULL, NULL, NULL};
     cat89_mor *f[7] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     cat89_status st;

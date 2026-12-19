@@ -5,7 +5,10 @@
  * offsets, lines, and scalar columns.
  */
 
+#include "dlx89.h"
 #include "dlx89_priv.h"
+#include "unicode89.h"
+#include <stddef.h>
 
 static dlx89_status null_status(size_t size)
 {

@@ -5,6 +5,8 @@
  * is not in NFC and is rejected without being rewritten.
  */
 
+#include "dlx89.h"
+#include "unicode89.h"
 #include <string.h>
 
 #include <unicode89/identifier.h>

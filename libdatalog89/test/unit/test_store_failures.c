@@ -2,6 +2,7 @@
  */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

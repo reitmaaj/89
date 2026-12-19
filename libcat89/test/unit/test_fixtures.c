@@ -5,6 +5,7 @@
  * reference fixture and independently cross-checks the object/morphism
  * cardinalities. test_exhaustive.c additionally compares the library's law-case
  * count against an independently written loop. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <stdlib.h>
 

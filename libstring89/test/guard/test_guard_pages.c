@@ -7,6 +7,7 @@
 
 #define _GNU_SOURCE
 
+#include "string89.h"
 #include <string.h>
 #include <sys/mman.h>
 #include <unistd.h>

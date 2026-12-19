@@ -6,12 +6,14 @@
  * mediator for any candidate, so a two-mediator candidate cannot arise from a
  * finder-returned limit; the finder instead rejects the non-universal apex,
  * which the *-absent tests cover.) */
+#include "cat89.h"
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>
 #include <cat89/find.h>
 #include <cat89/limit.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

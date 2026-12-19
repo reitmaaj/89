@@ -1,6 +1,7 @@
 /* test_api.c - evaluator construction, null inputs, missing callbacks. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

@@ -1,6 +1,8 @@
+#include "cat89.h"
 #include <cat89/extension.h>
 #include <cat89/fincospan.h>
 #include <cat89/finset.h>
+#include <stddef.h>
 
 #define ABSENT ((size_t)-1)
 

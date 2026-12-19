@@ -1,6 +1,7 @@
 /* test_store.c - store abstraction, enumeration order, binding patterns. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

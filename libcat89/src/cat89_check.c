@@ -1,5 +1,6 @@
 /* cat89_check.c - explicit law checking (local witness checks). */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/check.h>
 #include <cat89/cocone.h>
@@ -9,6 +10,7 @@
 #include <cat89/iso.h>
 #include <cat89/nat.h>
 #include <cat89/split.h>
+#include <stddef.h>
 
 static cat89_status compose_and_compare(cat89_category *category, cat89_eq *eq,
                                         const cat89_mor *a, const cat89_mor *b,

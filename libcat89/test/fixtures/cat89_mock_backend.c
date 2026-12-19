@@ -7,6 +7,7 @@
  * frees only the ctx. The test frees the observer with cat89_mock_free once it
  * is done reading counters. This avoids the category-destroy use-after-free. */
 
+#include "cat89.h"
 #include <stdlib.h>
 
 #include <cat89_mock_backend.h>

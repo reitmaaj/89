@@ -1,5 +1,6 @@
 /* test_lexer.c - Tier 3: tokenization, payload decoding, and lexical errors. */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include <dlx89/lexer.h>

@@ -1,5 +1,6 @@
 /* cat89_fault_alloc.c - allocation-failure injection fixture (F07). */
 
+#include "cat89.h"
 #include <stdlib.h>
 
 #include "fault_alloc.h"

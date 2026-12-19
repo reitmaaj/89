@@ -1,6 +1,8 @@
 /* test_take.c - zero-copy ownership transfer. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 static void test_take_empty(void)
 {

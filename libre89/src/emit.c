@@ -1,4 +1,8 @@
 #include "private.h"
+#include "re89.h"
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
 
 static int identifier(const char *s)
 {

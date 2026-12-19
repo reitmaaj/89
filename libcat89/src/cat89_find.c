@@ -1,7 +1,9 @@
 /* cat89_find.c - finite universal-object finders. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/find.h>
+#include <stddef.h>
 
 /* Collect all borrowed objects of the enumeration into a heap array. One
  * iterator opening only; the array grows with checked arithmetic. */

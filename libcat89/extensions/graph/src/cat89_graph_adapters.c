@@ -1,7 +1,10 @@
+#include "cat89.h"
+#include "cat89/presentation.h"
 #include <cat89/acset.h>
 #include <cat89/extension.h>
 #include <cat89/finset.h>
 #include <cat89/graph.h>
+#include <stddef.h>
 
 static cat89_status specs_new(size_t edges, const double *costs, size_t count,
                               const cat89_allocator *allocator,

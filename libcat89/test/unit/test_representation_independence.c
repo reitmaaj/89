@@ -4,12 +4,14 @@
  * categorical object and morphisms whose stored endpoints use alternate
  * representatives. Generic algorithms must use cat89_obj_same, never C pointer
  * identity. */
+#include "cat89.h"
 #include <alias_backend.h>
 #include <cat89/check.h>
 #include <cat89/cone.h>
 #include <cat89/find.h>
 #include <cat89/functor.h>
 #include <cat89/limit.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

@@ -1,6 +1,8 @@
 /* test_boundary.c - scalar boundary detection. */
 
+#include "string89.h"
 #include "string89_test.h"
+#include <stddef.h>
 
 /* bytes: 41 E2 82 AC F0 90 8D 88 00
  * scalars: A, U+20AC, U+10348, U+0000

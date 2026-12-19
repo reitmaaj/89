@@ -1,7 +1,8 @@
+#include "cat89.h"
+#include "cat89/predicate.h"
 #include "cat89_finset_priv.h"
 #include <cat89/extension.h>
 #include <cat89/finset.h>
-#include <limits.h>
 #include <string.h>
 
 struct logic

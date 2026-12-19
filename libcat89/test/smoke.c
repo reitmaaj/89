@@ -2,7 +2,9 @@
  *
  * Builds the instrumented mock category, constructs identities, checks
  * dom/cod, and composes g o f, then releases everything. */
+#include "cat89.h"
 #include <cat89_mock_backend.h>
+#include <stddef.h>
 
 int cat89_test_failures = 0;
 

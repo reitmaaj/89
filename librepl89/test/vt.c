@@ -3,6 +3,7 @@
  * erase line/screen, bracketed-paste toggles, and printable UTF-8. Cell
  * widths use the same libunicode89 facts as the renderer policy. */
 
+#include "unicode89/width.h"
 #include <string.h>
 
 #include "vt.h"

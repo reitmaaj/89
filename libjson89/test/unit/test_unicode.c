@@ -6,7 +6,6 @@
  * the parser must delegate scalar validity to libunicode89 and own only the
  * JSON lexical rules. */
 #include <stdio.h>
-#include <string.h>
 
 #include "json89.h"
 

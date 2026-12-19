@@ -1,6 +1,10 @@
+#include "cat89.h"
+#include "cat89/functor.h"
+#include "cat89/nat.h"
 #include <cat89/comonad.h>
 #include <cat89/finset.h>
 #include <cat89/monad.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

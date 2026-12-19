@@ -1,3 +1,4 @@
+#include "cat89.h"
 #include <cat89/graph.h>
 #include <float.h>
 #include <string.h>

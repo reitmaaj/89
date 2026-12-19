@@ -1,9 +1,9 @@
 /* parse.c - recursive-descent JSON parser for libjson89. */
+#include "json89.h"
+#include "string89.h"
 #include <float.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include "json89_priv.h"
 #include "unicode89.h"

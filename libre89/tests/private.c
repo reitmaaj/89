@@ -1,5 +1,7 @@
 #include "private.h"
 #include <assert.h>
+#include <stdio.h>
+#include <string.h>
 
 /* Test minimality by the independent table-filling decision procedure:
  * every distinct pair must be distinguishable by some suffix. */

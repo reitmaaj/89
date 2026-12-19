@@ -1,7 +1,9 @@
 /* cat89_product.c - the product category C x D. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/product.h>
+#include <stddef.h>
 
 struct pobj
 {

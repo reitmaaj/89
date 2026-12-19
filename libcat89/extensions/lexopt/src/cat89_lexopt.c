@@ -1,3 +1,5 @@
+#include "cat89.h"
+#include "cat89/optimization.h"
 #include <cat89/extension.h>
 #include <cat89/lexopt.h>
 

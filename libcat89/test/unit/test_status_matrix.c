@@ -10,8 +10,10 @@
  * surfaced through wrapper composition must not be observed as CAT89_CALLBACK.
  * Runs clean under ASan+LSan (no live allocation left on a failing callback).
  */
+#include "cat89.h"
 #include <cat89/opposite.h>
 #include <cat89_mock_backend.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

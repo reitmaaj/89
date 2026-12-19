@@ -1,6 +1,7 @@
 /* build.c - rule/atom/term builders for the unit tests. */
 
 #include "build.h"
+#include "datalog89.h"
 
 void mk_const(datalog89_term *term, datalog89_const constant)
 {

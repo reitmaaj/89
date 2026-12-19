@@ -1,7 +1,6 @@
 #include <dlq89.h>
 
 #include <stdlib.h>
-#include <string.h>
 
 struct dlq89_snapshot
 {

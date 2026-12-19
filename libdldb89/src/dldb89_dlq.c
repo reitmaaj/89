@@ -1,9 +1,11 @@
 /* dldb89_dlq.c - libdlq89 database adapter over SQLite-backed relations. */
 
+#include "dldb89.h"
 #include "dldb89_priv.h"
+#include "dlq89.h"
+#include <sqlite3.h>
 
 #include <stdlib.h>
-#include <string.h>
 
 struct dldb89_snapshot
 {

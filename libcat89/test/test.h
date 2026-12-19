@@ -5,6 +5,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 
 extern int cat89_test_failures;
 
@@ -17,7 +18,7 @@ extern int cat89_test_failures;
         if (!(expr))                                                           \
         {                                                                      \
             fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #expr);    \
-            cat89_test_failures = cat89_test_failures + 1;                     \
+            exit(EXIT_FAILURE);                                                \
         }                                                                      \
     } while (0)
 
@@ -30,7 +31,7 @@ extern int cat89_test_failures;
             fprintf(stderr, "FAIL %s:%d: %s => %s (expected %s)\n", __FILE__,  \
                     __LINE__, #expr, cat89_status_name(cat89_st_),             \
                     cat89_status_name(expected));                              \
-            cat89_test_failures = cat89_test_failures + 1;                     \
+            exit(EXIT_FAILURE);                                                \
         }                                                                      \
     } while (0)
 

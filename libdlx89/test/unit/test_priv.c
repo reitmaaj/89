@@ -1,5 +1,6 @@
 /* test_priv.c - private seams and boundary guards. */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include "dlx89_priv.h"

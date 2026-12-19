@@ -9,6 +9,7 @@
  * orchestrate with thin blocks; workers compute at their own top level.
  */
 
+#include "dlx89.h"
 #include <string.h>
 
 #include <unicode89.h>
@@ -214,9 +215,12 @@ static unsigned int peek_after(dlx89_lexer *lx)
     tmp = lx->cur;
     cp = 0;
     r = dlx89_priv_cursor_next(&tmp, &cp);
+    if (r != 1)
+    {
+        return 0;
+    }
     r = dlx89_priv_cursor_next(&tmp, &cp);
-    (void)r;
-    return cp;
+    return r == 1 ? cp : 0;
 }
 
 static int at_end(const dlx89_lexer *lx)

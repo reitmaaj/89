@@ -1,7 +1,9 @@
 /* cat89_iso.c - isomorphisms as packaged ordinary morphisms. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/iso.h>
+#include <stddef.h>
 
 struct cat89_iso
 {

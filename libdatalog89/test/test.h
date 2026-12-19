@@ -2,6 +2,7 @@
 #define DATALOG89_TEST_H
 
 #include <stdio.h>
+#include <stdlib.h>
 
 extern int datalog89_test_failures;
 
@@ -11,7 +12,7 @@ extern int datalog89_test_failures;
         if (!(expr))                                                           \
         {                                                                      \
             fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #expr);    \
-            datalog89_test_failures = datalog89_test_failures + 1;             \
+            exit(EXIT_FAILURE);                                                \
         }                                                                      \
     } while (0)
 
@@ -23,7 +24,7 @@ extern int datalog89_test_failures;
         {                                                                      \
             fprintf(stderr, "FAIL %s:%d: %s => %d (expected %d)\n", __FILE__,  \
                     __LINE__, #expr, t_status_, (expected));                   \
-            datalog89_test_failures = datalog89_test_failures + 1;             \
+            exit(EXIT_FAILURE);                                                \
         }                                                                      \
     } while (0)
 

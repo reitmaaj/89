@@ -1,6 +1,7 @@
 /* test_facts.c - fact insertion, set semantics, persistence, nullary. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 #include <test.h>
 

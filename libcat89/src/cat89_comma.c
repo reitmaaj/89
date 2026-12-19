@@ -1,8 +1,10 @@
 /* cat89_comma.c - the comma category F ↓ G. */
 
+#include "cat89.h"
 #include "cat89_priv.h"
 #include <cat89/comma.h>
 #include <cat89/functor.h>
+#include <stddef.h>
 
 struct cnode
 {

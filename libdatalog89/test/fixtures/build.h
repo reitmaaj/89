@@ -4,6 +4,7 @@
 /* Small builders shared by the unit tests. */
 
 #include <datalog89.h>
+#include <stddef.h>
 
 void mk_const(datalog89_term *term, datalog89_const constant);
 void mk_var(datalog89_term *term, datalog89_var variable);

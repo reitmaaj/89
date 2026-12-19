@@ -1,6 +1,7 @@
 /* cat89_core.c - the minimal category core. */
 
 #include "cat89_priv.h"
+#include <stddef.h>
 #ifdef CAT89_TESTING
 #include "cat89_test.h"
 #endif

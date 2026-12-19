@@ -4,6 +4,7 @@
  * that commuting squares build while non-commuting squares are rejected, then
  * exhaustively checks identity + associativity over the collected arrow
  * morphisms with an externally supplied equality. */
+#include "cat89.h"
 #include <cat89/arrow.h>
 #include <cat89/check.h>
 #include <cat89/comma.h>

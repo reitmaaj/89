@@ -1,8 +1,10 @@
 /* cat89_test_check_iso.c - iso/split witness checkers over the C2 groupoid. */
+#include "cat89.h"
 #include <cat89/check.h>
 #include <cat89/iso.h>
 #include <cat89/split.h>
 #include <finite_categories.h>
+#include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;

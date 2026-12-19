@@ -1,6 +1,7 @@
 #ifndef CAT89_FINITE_TEST_H
 #define CAT89_FINITE_TEST_H
 
+#include "cat89.h"
 #include <cat89/finite.h>
 
 /* Internal test hooks; not part of the installed API. */
