@@ -352,3 +352,28 @@ to the repository's GHCR package with a revision tag; use its resulting
 immutable digest for subsequent equivalence testing. Existing hosted
 runner checks are not replaced until the image is built, scanned, published
 and its execution equivalence verified. No image is published from PRs.
+
+## Toolchain execution-equivalence pilot
+
+The image now includes Just and SQLite development headers. On a candidate
+toolchain change the required image workflow compares four representative
+native build profiles on the hosted runner and actual image, using separate
+clean Git archives, no compiler cache and a network-disabled non-root
+container. Both must pass the original build harness, and their normalized
+compilation command inventories must agree. Logs remain available for both.
+Image scanning and all other required gates remain in force.
+
+After merge to protected main, manually publish the scanned image; the
+publisher attests its exact OCI digest. The separate `Full portable toolchain
+equivalence` manual workflow accepts only that digest, verifies the source
+repository/ref and publisher workflow attestation, and compares all 132
+portable configurations against the host. A complete successful matrix
+produces an attested equivalence manifest with source fingerprints and
+comparison artifact digests. No PR workflow attests success.
+
+An equivalence manifest is evidence of this comparison, not a proof of
+arbitrary future equivalence. Prior to activation, confirm default branch
+protection, audit signer workflow changes and pin the approved image digest
+and signer policy. The container strategy covers the portable Linux matrix;
+other analysis, Windows, provider and security checks retain their original
+execution, and result reuse remains disabled.

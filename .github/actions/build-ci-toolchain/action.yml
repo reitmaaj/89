@@ -36,6 +36,7 @@ runs:
           clang++-19 --version
           python3 --version
           make --version
+          just --version
           ccache --version
           dpkg-query -W
         '

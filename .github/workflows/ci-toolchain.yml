@@ -12,3 +12,21 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/build-ci-toolchain
+      - uses: extractions/setup-just@v3
+      - name: Install host comparison toolchain
+        run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libsqlite3-dev
+      - name: Compare representative host and container configurations
+        run: |
+          set -uo pipefail
+          failed=0
+          bash scripts/ci/run_toolchain_equivalence.sh lib89-ci:verify libmcmc89 gcc c89 debug || failed=1
+          bash scripts/ci/run_toolchain_equivalence.sh lib89-ci:verify libre89 clang c23 sanitize || failed=1
+          bash scripts/ci/run_toolchain_equivalence.sh lib89-ci:verify libjson89 gcc c23 release || failed=1
+          bash scripts/ci/run_toolchain_equivalence.sh lib89-ci:verify libpmr89 clang c89 debug || failed=1
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-toolchain-equivalence-pilot
+          path: ci-equivalence-results/
+          if-no-files-found: warn

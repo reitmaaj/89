@@ -4,6 +4,8 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
+  attestations: write
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
@@ -21,9 +23,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish scanned image with revision tag
+        id: publish
         run: |
           set -euo pipefail
-          image="ghcr.io/${GITHUB_REPOSITORY,,}-ci:$GITHUB_SHA"
+          name="ghcr.io/${GITHUB_REPOSITORY,,}-ci"
+          image="$name:$GITHUB_SHA"
           docker tag lib89-ci:verify "$image"
           docker push "$image"
-          docker image inspect "$image" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
+          reference=$(docker image inspect "$image" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -F "$name@sha256:")
+          digest="${reference##*@}"
+          [[ "$reference" == "$name@$digest" && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "$reference" >> "$GITHUB_STEP_SUMMARY"
+      - name: Attest the scanned immutable image
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ steps.publish.outputs.name }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
