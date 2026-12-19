@@ -319,3 +319,36 @@ configuration, linking, installation and adapter tests still execute;
 non-PR validation uses fresh compilation. Cached objects are not validation
 receipts. No diagnostic suppression or successful-result reuse enters this
 change. The security workflows retain their existing mandatory checks.
+
+## Advisory prewarming and validation observations
+
+The reusable advisory preparation workflow is also called by a standalone
+default-branch schedule twice daily. Prewarming refreshes databases older
+than 12 hours; the required security scan retains the existing maximum
+24-hour age and complete NVD/OSV/GAD/REDHAT integrity checks. A failed
+download is retried once with a bounded timeout. A failed refresh never
+publishes a cache or permits candidate scanning with a stale database.
+The schedule becomes active once the workflow is on main.
+
+Portable Linux checks now record the source fingerprint, observed hosted
+runner image, package inventory hash, compiler and tool executable hashes
+and versions, job profile, checkout revision, run identity and actual
+validation outcome. The small per-job artifacts are diagnostic only.
+`validation_receipt.py compare` reports matching successful observations;
+it does not authorize skipped validation. The observed environment is not
+a fully closed execution environment, and artifacts from candidate code
+are not a trust root. No mandatory check is skipped by this mechanism.
+
+## OCI toolchain pilot
+
+The portable Linux toolchain recipe builds against a registry-resolved
+Ubuntu base digest, and its actual image is scanned using the same Trivy
+severity and unfixed-vulnerability policy as the existing container scanner.
+The required gate requires this build/scan on changes to the recipe or its
+integration and on full verification runs. Unintegrated container recipes
+still fail selection. BuildKit layer caching is separate from validation.
+The default-branch-only manual publish workflow can publish a scanned image
+to the repository's GHCR package with a revision tag; use its resulting
+immutable digest for subsequent equivalence testing. Existing hosted
+runner checks are not replaced until the image is built, scanned, published
+and its execution equivalence verified. No image is published from PRs.

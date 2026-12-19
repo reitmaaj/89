@@ -64,8 +64,30 @@ jobs:
             echo "::warning::Compiler cache initialization failed; disabling cache"
             echo "CI_USE_CCACHE=0" >> "$GITHUB_ENV"
           fi
+      - name: Record observed validation inputs
+        id: observation
+        continue-on-error: true
+        env:
+          LIBRARY: ${{ inputs.library }}
+          PROFILE: ${{ matrix.compiler }}/${{ matrix.standard }}/${{ matrix.mode }}
+        run: python3 scripts/ci/validation_receipt.py capture "$LIBRARY" "$PROFILE" "$RUNNER_TEMP/validation-observation.json"
       - name: Native tests, strict headers and C++98/C++23 link and execution
+        id: native
         run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" "${{ matrix.compiler }}" "${{ matrix.standard }}" "${{ matrix.mode }}"
+      - name: Record observed validation outcome
+        if: always() && steps.observation.outcome == 'success'
+        continue-on-error: true
+        env:
+          OUTCOME: ${{ steps.native.outcome }}
+        run: python3 scripts/ci/validation_receipt.py finish "$RUNNER_TEMP/validation-observation.json" "$OUTCOME"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.observation.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: "${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-validation-observation"
+          path: ${{ runner.temp }}/validation-observation.json
+          retention-days: 7
+          if-no-files-found: warn
       - name: Report compiler cache statistics
         if: always() && steps.ccache.outputs.enabled == 'true'
         run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY" || true

@@ -1,0 +1,58 @@
+name: Build and verify portable CI toolchain image
+description: Build an immutable candidate from a resolved base and scan it
+runs:
+  using: composite
+  steps:
+    - name: Resolve Ubuntu base to an immutable digest
+      id: base
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker pull ubuntu:24.04
+        image=$(docker image inspect ubuntu:24.04 --format '{{index .RepoDigests 0}}')
+        case "$image" in *@sha256:*) ;; *) exit 1 ;; esac
+        echo "reference=$image" >> "$GITHUB_OUTPUT"
+        echo "Base: $image" >> "$GITHUB_STEP_SUMMARY"
+    - uses: docker/setup-buildx-action@v3
+    - name: Build candidate toolchain
+      uses: docker/build-push-action@v6
+      with:
+        context: ci/toolchain
+        file: ci/toolchain/Dockerfile
+        build-args: BASE_IMAGE=${{ steps.base.outputs.reference }}
+        no-cache: ${{ github.event_name != 'pull_request' }}
+        load: true
+        tags: lib89-ci:verify
+        cache-from: type=gha,scope=lib89-ci-toolchain-v1
+        cache-to: type=gha,scope=lib89-ci-toolchain-v1,mode=max
+    - name: Verify the installed tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker run --rm lib89-ci:verify sh -ec '
+          gcc-14 --version
+          g++-14 --version
+          clang-19 --version
+          clang++-19 --version
+          python3 --version
+          make --version
+          ccache --version
+          dpkg-query -W
+        '
+    - name: Scan actual candidate image
+      uses: aquasecurity/trivy-action@v0.35.0
+      with:
+        image-ref: lib89-ci:verify
+        scan-type: image
+        scanners: vuln
+        severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+        ignore-unfixed: false
+        exit-code: '1'
+        format: json
+        output: ci-toolchain-trivy.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ci-toolchain-trivy
+        path: ci-toolchain-trivy.json
+        if-no-files-found: warn

@@ -25,6 +25,7 @@ jobs:
     outputs:
       libraries: ${{ steps.select.outputs.libraries }}
       cat: ${{ steps.select.outputs.cat }}
+      toolchain: ${{ steps.container.outputs.toolchain }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,12 +55,28 @@ jobs:
           fi
       - name: Validate selection and CI harness
         run: python3 -m unittest discover -s scripts/ci -p 'test_ci_*.py'
-      - name: Require an explicit container scan when container recipes are introduced
+      - name: Require explicit container security integration
+        id: container
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git ls-files | grep -E '(^|/)(Dockerfile|Containerfile)(\.[^/]+)?$'; then
-            echo "Container recipes need an explicit build and container-security workflow integration."
+          set -euo pipefail
+          recipes=$(git ls-files | grep -E '(^|/)(Dockerfile|Containerfile)(\.[^/]+)?$' | grep -v '^ci/toolchain/Dockerfile$' || true)
+          if [[ -n "$recipes" ]]; then
+            echo "Unintegrated container recipes: $recipes"
             exit 1
           fi
+          test -f ci/toolchain/Dockerfile
+          # Rebuild/scan when recipe integration changes, and for full runs.
+          if [[ -z "$BASE" ]] || ! git diff --quiet "$BASE" HEAD -- ci/toolchain .github/actions/build-ci-toolchain .github/workflows/ci-toolchain.yml .github/workflows/publish-ci-toolchain.yml .github/workflows/required.yml; then
+            echo "toolchain=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "toolchain=false" >> "$GITHUB_OUTPUT"
+          fi
+  toolchain:
+    needs: select
+    if: needs.select.outputs.toolchain == 'true'
+    uses: ./.github/workflows/ci-toolchain.yml
   libraries:
     needs: select
     strategy:
@@ -190,10 +207,11 @@ jobs:
     name: Required CI gate
     if: always()
     runs-on: ubuntu-24.04
-    needs: [select, libraries, codeql, artifacts, osv, osv-sbom, cat-extensions, cat-game, cat-graph, cat-optimization, portable-build]
+    needs: [select, libraries, codeql, artifacts, osv, osv-sbom, cat-extensions, cat-game, cat-graph, cat-optimization, portable-build, toolchain]
     env:
       RESULTS: ${{ toJSON(needs) }}
       CAT_REQUIRED: ${{ needs.select.outputs.cat }}
+      TOOLCHAIN_REQUIRED: ${{ needs.select.outputs.toolchain }}
     steps:
       - name: Reject failed, cancelled or unexpectedly skipped checks
         run: |
@@ -202,12 +220,16 @@ jobs:
           results = json.loads(os.environ["RESULTS"])
           common = {"select", "libraries", "codeql", "artifacts", "osv", "osv-sbom", "portable-build"}
           optional = {"cat-extensions", "cat-game", "cat-graph", "cat-optimization"}
-          expected = common | optional
-          if set(results) != expected or os.environ["CAT_REQUIRED"] not in ("true", "false"):
+          expected = common | optional | {"toolchain"}
+          if (set(results) != expected
+                  or os.environ["CAT_REQUIRED"] not in ("true", "false")
+                  or os.environ["TOOLCHAIN_REQUIRED"] not in ("true", "false")):
               raise SystemExit("Incomplete selection or check inventory")
           errors = []
           for name, result in results.items():
-              want = "skipped" if name in optional and os.environ["CAT_REQUIRED"] == "false" else "success"
+              skip = ((name in optional and os.environ["CAT_REQUIRED"] == "false")
+                      or (name == "toolchain" and os.environ["TOOLCHAIN_REQUIRED"] == "false"))
+              want = "skipped" if skip else "success"
               if result["result"] != want:
                   errors.append(f"{name}: {result['result']} (expected {want})")
           if errors:
