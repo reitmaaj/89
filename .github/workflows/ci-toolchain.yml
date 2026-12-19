@@ -22,7 +22,7 @@ jobs:
       - name: Install host comparison toolchain
         id: host
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.just.outcome == 'success' }}
-        run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libsqlite3-dev
+        run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libclang-rt-19-dev libsqlite3-dev
       - name: Compare representative host and container configurations
         if: ${{ !cancelled() && steps.host.outcome == 'success' }}
         run: |

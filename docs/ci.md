@@ -323,12 +323,18 @@ change. The security workflows retain their existing mandatory checks.
 ## Advisory prewarming and validation observations
 
 The reusable advisory preparation workflow is also called by a standalone
-default-branch schedule twice daily. Prewarming refreshes databases older
+default-branch schedule every six hours. Prewarming refreshes databases older
 than 12 hours; the required security scan retains the existing maximum
 24-hour age and complete NVD/OSV/GAD/REDHAT integrity checks. A failed
 download is retried once with a bounded timeout. A failed refresh never
 publishes a cache or permits candidate scanning with a stale database.
-The schedule becomes active once the workflow is on main.
+The schedule becomes active once the workflow is on main. A separate
+infrastructure PR can deploy the prewarm workflow before the library
+migration merges. The optional repository secret `NVD_API_KEY` is consumed
+only on trusted main schedule/manual runs; if provided, direct NVD API 2.0
+is tried first and the mirror is the fallback. Without it both attempts
+retain the mirror. No candidate job receives the key. Neither incomplete
+feed downloads nor failed refreshes are published as trusted caches.
 
 Portable Linux checks now record the source fingerprint, observed hosted
 runner image, package inventory hash, compiler and tool executable hashes
@@ -355,7 +361,10 @@ and its execution equivalence verified. No image is published from PRs.
 
 ## Toolchain execution-equivalence pilot
 
-The image now includes Just and SQLite development headers. On a candidate
+The image includes Just, SQLite development headers and the Clang 19
+sanitizer runtime. Image verification additionally compiles, links and
+runs C89 and C++98 smoke programs with ASAN and UBSAN using both GCC and
+Clang inside a network-disabled non-root container. On a candidate
 toolchain change the required image workflow compares four representative
 native build profiles on the hosted runner and actual image, using separate
 clean Git archives, no compiler cache and a network-disabled non-root

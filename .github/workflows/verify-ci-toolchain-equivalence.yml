@@ -56,7 +56,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: extractions/setup-just@v3
-      - run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libsqlite3-dev
+      - run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libclang-rt-19-dev libsqlite3-dev
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io

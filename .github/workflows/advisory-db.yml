@@ -5,6 +5,9 @@ on:
       prewarm:
         type: boolean
         default: false
+    secrets:
+      nvd_api_key:
+        required: false
     outputs:
       cache-key:
         description: Exact cache key of the verified advisory database
@@ -39,6 +42,8 @@ jobs:
       - name: Refresh missing or stale database and verify all mandatory feeds
         id: advisory-refresh
         env:
+          # Only the trusted default-branch prewarm can receive the optional key.
+          NVD_API_KEY: ${{ inputs.prewarm && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.nvd_api_key || '' }}
           MAX_AGE: ${{ inputs.prewarm && '43200' || '86400' }}
           RESTORED_KEY: ${{ steps.advisory-cache.outputs.cache-matched-key }}
           NEW_KEY: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -51,7 +56,7 @@ jobs:
           else
             cve-bin-tool --version
             # 3.4 initializes its database before returning InsufficientArgs (24).
-            bash scripts/ci/refresh_advisory_db.sh "$db"
+            bash scripts/ci/refresh_advisory_db.sh "$db" "$MAX_AGE"
             echo "cache-key=$NEW_KEY" >> "$GITHUB_OUTPUT"
             echo "refreshed=true" >> "$GITHUB_OUTPUT"
           fi

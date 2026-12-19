@@ -40,3 +40,32 @@ runs:
           ccache --version
           dpkg-query -W
         '
+    - name: Compile, link and execute sanitizer runtime smoke tests
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+          -i --user "$(id -u):$(id -g)" -e HOME=/tmp lib89-ci:verify sh -se <<'SMOKE'
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        cd "$work"
+        cat > smoke.c <<'C'
+        int main(void)
+        {
+            volatile int values[2] = { 1, 2 };
+            volatile int index = 1;
+            return values[index] - 2;
+        }
+        C
+        cp smoke.c smoke.cpp
+        for compiler in gcc-14 clang-19; do
+            "$compiler" -std=c89 -pedantic-errors -Wall -Wextra -Werror \
+                -fsanitize=address,undefined -fno-sanitize-recover=all smoke.c -o smoke
+            ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./smoke
+        done
+        for compiler in g++-14 clang++-19; do
+            "$compiler" -std=c++98 -pedantic-errors -Wall -Wextra -Werror \
+                -fsanitize=address,undefined -fno-sanitize-recover=all smoke.cpp -o smoke
+            ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./smoke
+        done
+        SMOKE
