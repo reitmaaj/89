@@ -370,9 +370,9 @@ native build profiles on the hosted runner and actual image, using separate
 clean Git archives, no compiler cache and a network-disabled non-root
 container. Both must pass the original build harness, and their normalized
 compilation command inventories must agree. Logs remain available for both.
-Image scanning and all other required gates remain in force. The scan and
+Image scanning and all other required gates remain in force. The scan, sanitizer smoke tests and
 pilot are independent after a successful candidate build: a failed scan
-still fails required verification, but the isolated pilot runs to collect
+still fails required verification, but the isolated smoke tests and pilot run to collect
 comparison evidence. Publishing remains strictly dependent on a successful
 scan and its uploaded report. A pilot result cannot authorize promotion.
 

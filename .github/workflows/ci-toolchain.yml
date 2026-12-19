@@ -14,6 +14,8 @@ jobs:
       - uses: ./.github/actions/build-ci-toolchain
         id: build
       - uses: ./.github/actions/scan-ci-toolchain
+      - uses: ./.github/actions/smoke-ci-toolchain
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       # Collect independent equivalence evidence even if the vulnerability gate fails.
       # The scan failure still fails this job and prevents promotion.
       - uses: extractions/setup-just@v3

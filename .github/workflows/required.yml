@@ -68,7 +68,7 @@ jobs:
           fi
           test -f ci/toolchain/Dockerfile
           # Rebuild/scan when recipe integration changes, and for full runs.
-          if [[ -z "$BASE" ]] || ! git diff --quiet "$BASE" HEAD -- ci/toolchain .github/actions/build-ci-toolchain .github/actions/scan-ci-toolchain .github/workflows/ci-toolchain.yml .github/workflows/publish-ci-toolchain.yml .github/workflows/verify-ci-toolchain-equivalence.yml scripts/ci/run_toolchain_equivalence.sh scripts/ci/compare_compile_inventory.py scripts/ci/equivalence_manifest.py .github/workflows/required.yml; then
+          if [[ -z "$BASE" ]] || ! git diff --quiet "$BASE" HEAD -- ci/toolchain .github/actions/build-ci-toolchain .github/actions/scan-ci-toolchain .github/actions/smoke-ci-toolchain .github/workflows/ci-toolchain.yml .github/workflows/publish-ci-toolchain.yml .github/workflows/verify-ci-toolchain-equivalence.yml scripts/ci/run_toolchain_equivalence.sh scripts/ci/compare_compile_inventory.py scripts/ci/equivalence_manifest.py .github/workflows/required.yml; then
             echo "toolchain=true" >> "$GITHUB_OUTPUT"
           else
             echo "toolchain=false" >> "$GITHUB_OUTPUT"

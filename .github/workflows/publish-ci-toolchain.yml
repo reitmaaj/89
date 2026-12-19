@@ -17,6 +17,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/build-ci-toolchain
       - uses: ./.github/actions/scan-ci-toolchain
+      - uses: ./.github/actions/smoke-ci-toolchain
       - name: Authenticate to repository package registry
         uses: docker/login-action@v3
         with:
