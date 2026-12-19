@@ -236,6 +236,33 @@ static void test_objects(void)
     json89_value_release(value);
 }
 
+static void test_container_overflow(void)
+{
+    json89_value *child = NULL;
+    json89_value *output;
+    json89_value_member member;
+
+    if (json89_value_number_new(NULL, 1.0, &child) != JSON89_OK)
+    {
+        check(0, "overflow fixture allocation");
+        return;
+    }
+    member.key = "x";
+    member.key_len = 1;
+    member.value = child;
+    output = child;
+    check(json89_value_array_new(NULL, &child, (size_t)-1, &output) ==
+              JSON89_EINVAL,
+          "array count overflow rejected before traversal");
+    check(output == child, "array count overflow leaves output unchanged");
+    output = child;
+    check(json89_value_object_new(NULL, &member, (size_t)-1, &output) ==
+              JSON89_EINVAL,
+          "object count overflow rejected before traversal");
+    check(output == child, "object count overflow leaves output unchanged");
+    json89_value_release(child);
+}
+
 /* ---- Shared subtrees ----------------------------------------------------- */
 
 static void test_shared(void)
@@ -287,6 +314,7 @@ int main(void)
     test_rejections();
     test_arrays();
     test_objects();
+    test_container_overflow();
     test_shared();
     test_retain_release_null();
     if (failures != 0)

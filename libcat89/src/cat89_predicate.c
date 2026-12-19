@@ -106,7 +106,7 @@ const cat89_obj *cat89_predicate_truth(const cat89_predicate_doctrine *d)
 static cat89_status predicate_dom(const cat89_predicate_doctrine *d,
                                   const cat89_mor *p, const cat89_obj **out)
 {
-    const cat89_obj *cod;
+    const cat89_obj *cod = NULL;
     cat89_status st;
 
     if (d == NULL)
@@ -129,7 +129,7 @@ static cat89_status result(const cat89_predicate_doctrine *d,
                            const cat89_obj *domain, cat89_status st,
                            cat89_mor *p, cat89_mor **out)
 {
-    const cat89_obj *actual;
+    const cat89_obj *actual = NULL;
 
     if (st == CAT89_OK)
     {
@@ -170,7 +170,7 @@ cat89_status cat89_predicate_top(const cat89_predicate_doctrine *d,
 cat89_status cat89_predicate_not(const cat89_predicate_doctrine *d,
                                  cat89_mor *p, cat89_mor **out)
 {
-    const cat89_obj *domain;
+    const cat89_obj *domain = NULL;
     cat89_mor *r = NULL;
     cat89_status st;
 
@@ -211,8 +211,8 @@ cat89_status cat89_predicate_bottom(const cat89_predicate_doctrine *d,
 static cat89_status binary(const cat89_predicate_doctrine *d, cat89_mor *p,
                            cat89_mor *q, cat89_mor **out, int joining)
 {
-    const cat89_obj *a;
-    const cat89_obj *b;
+    const cat89_obj *a = NULL;
+    const cat89_obj *b = NULL;
     cat89_mor *r = NULL;
     cat89_status st;
 
@@ -313,7 +313,7 @@ cat89_status cat89_predicate_reindex(const cat89_predicate_doctrine *d,
                                      cat89_mor *f, cat89_mor *p,
                                      cat89_mor **out)
 {
-    const cat89_obj *domain;
+    const cat89_obj *domain = NULL;
     cat89_status st;
 
     if (out == NULL)
@@ -332,9 +332,9 @@ cat89_status cat89_predicate_reindex(const cat89_predicate_doctrine *d,
 cat89_status cat89_predicate_exists(const cat89_predicate_doctrine *d,
                                     cat89_mor *f, cat89_mor *p, cat89_mor **out)
 {
-    const cat89_obj *a;
-    const cat89_obj *b;
-    const cat89_obj *domain;
+    const cat89_obj *a = NULL;
+    const cat89_obj *b = NULL;
+    const cat89_obj *domain = NULL;
     cat89_mor *r = NULL;
     cat89_status st;
 
@@ -398,8 +398,8 @@ static cat89_status check_pair(const cat89_predicate_doctrine *d,
                                const cat89_eq *eq, cat89_mor *a, cat89_mor *b,
                                cat89_mor *c, cat89_mor *e, int *out)
 {
-    int left;
-    int right;
+    int left = 0;
+    int right = 0;
     cat89_status st;
 
     st = cat89_predicate_leq(d, eq, a, b, &left);

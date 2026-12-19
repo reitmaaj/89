@@ -106,6 +106,10 @@ static dlq89_status append_row(eval_state *s)
             return DLQ89_ENOMEM;
         }
         total = new_cap * s->query->var_count;
+        if (total > (size_t)-1 / sizeof(*cells))
+        {
+            return DLQ89_ENOMEM;
+        }
         cells = (dlq89_priv_cell *)dlq89_priv_realloc(s->result->cells,
                                                       total * sizeof(*cells));
         if (cells == NULL)
@@ -159,6 +163,7 @@ static void build_scan(eval_state *s, const dlq89_priv_atom *a)
         }
         else
         {
+            s->scan_values[i].kind = DLQ89_VALUE_STRING;
             s->scan_values[i].data = NULL;
             s->scan_values[i].size = 0;
             s->scan_bound[i] = 0;
@@ -336,6 +341,15 @@ dlq89_status dlq89_priv_materialize(dlq89_result *r)
     s.result = r;
     s.query = r->query;
     arity = max_arity(r->query);
+    if (r->query->var_count > (size_t)-1 / sizeof(*s.env) ||
+        arity > (size_t)-1 / sizeof(*s.log) ||
+        arity > (size_t)-1 / sizeof(*s.tuple))
+    {
+        r->materialized = 1;
+        r->terminal = DLQ89_ENOMEM;
+        r->cursor->terminal = DLQ89_ENOMEM;
+        return DLQ89_ENOMEM;
+    }
     s.env =
         (dlq89_value *)dlq89_priv_malloc(r->query->var_count * sizeof(*s.env));
     s.bound = (unsigned char *)dlq89_priv_malloc(r->query->var_count);

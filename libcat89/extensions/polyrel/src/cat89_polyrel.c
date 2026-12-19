@@ -5,7 +5,6 @@
 #include <cat89/polyrel.h>
 #include <stddef.h>
 
-
 static cat89_status feasibility(const cat89_opt_problem *p)
 {
     cat89_opt_sense sense;

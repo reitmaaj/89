@@ -189,69 +189,97 @@ int main(void)
     st = dlq89_execute(doc, &db, &cursor, &diagnostic);
     if (st != DLQ89_OK)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 2;
     }
     result = NULL;
     st = dlq89_cursor_next_result(cursor, &result);
     if (st != DLQ89_OK || dlq89_result_kindof(result) != DLQ89_TABLE)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 3;
     }
     if (dlq89_result_column_count(result) != 3)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 4;
     }
     name = dlq89_result_column_name(result, 2, &n);
     if (name == NULL || n != 1 || name[0] != 'Z')
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 5;
     }
     st = dlq89_cursor_next_result(cursor, &result);
     if (st != DLQ89_EINVAL)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 6;
     }
     st = dlq89_result_next_row(result, &row);
     if (st != DLQ89_OK)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 7;
     }
     if (!same(&row[0], "a") || !same(&row[1], "b") || !same(&row[2], "c"))
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 8;
     }
     st = dlq89_result_next_row(result, &row);
     if (st != DLQ89_END)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 9;
     }
     st = dlq89_cursor_next_result(cursor, &result);
     if (st != DLQ89_OK || dlq89_result_kindof(result) != DLQ89_BOOLEAN)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 10;
     }
     if (dlq89_result_boolean(result) == 0)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 11;
     }
     st = dlq89_cursor_next_result(cursor, &result);
     if (st != DLQ89_OK || dlq89_result_column_count(result) != 1)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 12;
     }
     st = dlq89_result_next_row(result, &row);
     if (st != DLQ89_OK || !same(&row[0], "a"))
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 13;
     }
     st = dlq89_result_next_row(result, &row);
     if (st != DLQ89_END)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 14;
     }
     st = dlq89_cursor_next_result(cursor, &result);
     if (st != DLQ89_END)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 15;
     }
     dlq89_cursor_destroy(cursor);

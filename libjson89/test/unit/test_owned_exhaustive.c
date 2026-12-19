@@ -112,7 +112,7 @@ static json89_value *build_model(const struct universe *u, size_t index)
     const struct model *m;
     json89_value *value;
     json89_value *kids[2] = {NULL, NULL};
-    json89_value_member members[2];
+    json89_value_member members[2] = {{NULL, 0, NULL}, {NULL, 0, NULL}};
     size_t i;
 
     m = &u->models[index];
@@ -212,6 +212,10 @@ static int model_agree(const struct universe *u, size_t index,
     const struct model *m;
     size_t i;
 
+    if (value == NULL)
+    {
+        return 0;
+    }
     m = &u->models[index];
     if (m->tag == MODEL_NULL)
     {

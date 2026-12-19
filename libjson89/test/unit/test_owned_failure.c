@@ -140,6 +140,10 @@ static void run_campaign(owned_op op, fail_alloc *f, const char *label)
         out = (json89_value *)&sentinel;
         if (op(f, &out) != JSON89_ENOMEM)
         {
+            if (out != (json89_value *)&sentinel)
+            {
+                json89_value_release(out);
+            }
             fprintf(stderr, "FAIL: %s: fail_at=%lu expected ENOMEM\n", label,
                     n);
             failures = failures + 1;
@@ -261,6 +265,11 @@ static void test_array_campaign(void)
             JSON89_OK)
         {
             fail("array input setup");
+            while (i != 0)
+            {
+                --i;
+                json89_value_release(in.items[i]);
+            }
             return;
         }
     }
@@ -281,10 +290,14 @@ static void test_object_campaign(void)
     struct object_inputs in;
 
     fa_init(&f);
+    in.values[0] = NULL;
+    in.values[1] = NULL;
     if (json89_value_number_new(&f.al, 1.0, &in.values[0]) != JSON89_OK ||
         json89_value_number_new(&f.al, 2.0, &in.values[1]) != JSON89_OK)
     {
         fail("object input setup");
+        json89_value_release(in.values[0]);
+        json89_value_release(in.values[1]);
         return;
     }
     in.members[0].key = "a";

@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 extern int dlx89_test_failures;
 
 #define T_ASSERT(expr)                                                         \

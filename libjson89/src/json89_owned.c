@@ -205,6 +205,28 @@ static json89_status owned_node_new(const json89_value_alloc *al,
     return JSON89_OK;
 }
 
+static size_t owned_array_size(size_t count)
+{
+    if (count > (size_t)-1 / sizeof(json89_value *))
+    {
+        return 0;
+    }
+    return owned_block_size(sizeof(json89_value),
+                            count * sizeof(json89_value *));
+}
+
+static size_t owned_object_size(size_t count, size_t key_bytes)
+{
+    size_t extra;
+
+    if (count > ((size_t)-1 - key_bytes) / sizeof(struct json89_owned_member))
+    {
+        return 0;
+    }
+    extra = count * sizeof(struct json89_owned_member) + key_bytes;
+    return owned_block_size(sizeof(json89_value), extra);
+}
+
 static json89_status owned_array_blank(const json89_value_alloc *al,
                                        size_t count, json89_value **out)
 {
@@ -212,11 +234,7 @@ static json89_status owned_array_blank(const json89_value_alloc *al,
     json89_status status;
     size_t size;
 
-    if (count > (size_t)-1 / sizeof(json89_value *))
-    {
-        return JSON89_EINVAL;
-    }
-    size = owned_block_size(sizeof(*node), count * sizeof(json89_value *));
+    size = owned_array_size(count);
     if (size == 0)
     {
         return JSON89_EINVAL;
@@ -239,15 +257,9 @@ static json89_status owned_object_blank(const json89_value_alloc *al,
 {
     json89_value *node;
     json89_status status;
-    size_t extra;
     size_t size;
 
-    if (count > ((size_t)-1 - key_bytes) / sizeof(struct json89_owned_member))
-    {
-        return JSON89_EINVAL;
-    }
-    extra = count * sizeof(struct json89_owned_member) + key_bytes;
-    size = owned_block_size(sizeof(*node), extra);
+    size = owned_object_size(count, key_bytes);
     if (size == 0)
     {
         return JSON89_EINVAL;
@@ -379,6 +391,10 @@ static json89_status owned_object_check(const json89_value_member *members,
     size_t total;
     json89_status status;
 
+    if (owned_object_size(count, 0) == 0)
+    {
+        return JSON89_EINVAL;
+    }
     if (count != 0)
     {
         if (members == NULL)
@@ -609,6 +625,10 @@ json89_status json89_value_array_new(const json89_value_alloc *al,
     json89_status status;
     size_t i;
 
+    if (owned_array_size(count) == 0)
+    {
+        return JSON89_EINVAL;
+    }
     if (count != 0)
     {
         if (items == NULL)

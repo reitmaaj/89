@@ -98,36 +98,48 @@ int main(void)
     db.ctx = NULL;
     db.ops = &ops;
     doc = NULL;
+    cursor = NULL;
     if (dlq89_parse(source, sizeof(source) - 1, &doc, &diagnostic) != DLQ89_OK)
     {
         return 1;
     }
-    cursor = NULL;
     if (dlq89_execute(doc, &db, &cursor, &diagnostic) != DLQ89_OK)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 2;
     }
     result = NULL;
     if (dlq89_cursor_next_result(cursor, &result) != DLQ89_OK)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 3;
     }
     row = (const dlq89_value *)1;
     st = dlq89_result_next_row(result, &row);
     if (st != DLQ89_EDATABASE)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 4;
     }
     if (row != (const dlq89_value *)1)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 5;
     }
     if (diagnostic.database_status != 77)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 6;
     }
     if (dlq89_cursor_next_result(cursor, &result) != DLQ89_EDATABASE)
     {
+        dlq89_cursor_destroy(cursor);
+        dlq89_document_destroy(doc);
         return 7;
     }
     dlq89_cursor_destroy(cursor);

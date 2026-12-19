@@ -39,7 +39,7 @@ static unsigned long count_objects(cat89_enum *enumeration)
 }
 
 static cat89_mor **collect_morphs(cat89_enum *enumeration,
-                                  unsigned long count)
+                                 unsigned long count)
 {
     cat89_mor_iter *it = NULL;
     cat89_mor *mor = NULL;

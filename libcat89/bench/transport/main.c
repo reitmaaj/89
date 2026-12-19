@@ -41,8 +41,8 @@ static const struct preset *preset(const char *name)
             return &presets[i];
         }
     }
-    transport_require(0, "unknown preset");
-    return NULL;
+    fprintf(stderr, "transport: unknown preset\n");
+    exit(EXIT_FAILURE);
 }
 
 static double elapsed(clock_t start, clock_t finish)

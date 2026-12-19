@@ -147,11 +147,7 @@ static void run_one(unsigned long seed)
         }
         else if (op == 2)
         {
-            if (at == STRING89_NPOS || at == 0)
-            {
-                at = STRING89_NPOS;
-            }
-            else
+            if (at != STRING89_NPOS && at != 0)
             {
                 r = string89_buf_replace(&b, &f.alloc, 0, at, view_of(tmp, n));
                 string89_test_check_status(r, STRING89_EBOUND,

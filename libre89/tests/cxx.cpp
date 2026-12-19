@@ -1,6 +1,7 @@
 #include "re89.h"
 #include "re89_lexer.h"
 #include "direct.h"
+#include <stddef.h>
 int main()
 {
     re89_pattern p = {"a", 1};
