@@ -265,3 +265,31 @@ explicit per-slot initialization before the constructor and verify that
 the populated count equals the allocated count. The previously failing
 strict GCC C89 -fanalyzer translation unit then compiled successfully;
 the full analyzer suite still requires a clean rerun.
+
+## Incremental CI: first implementation
+
+The required gate and selection policy remain unchanged. The selector still
+uses the merge candidate and PR base, with dependency closure. The dispatcher
+now reports deterministic Git tracked-input fingerprints (including shared
+files and the CI dependency closure). These are not validation receipts:
+toolchain packages and hosted runner images are not fully pinned. No mandatory
+check is skipped on the basis of these fingerprints.
+
+The ordinary Linux GCC/Clang debug, release and sanitizer PR jobs may restore
+ccache objects. The compiler wrapper retains its strict flags and logs the
+actual compiler; only single-source compile-only invocations use ccache.
+Linking and all tests still run. Cache entries are separated by architecture,
+library, compiler, standard and mode, and stored only after successful jobs.
+Missing cache entries fall back to compilation. Cache hit/miss statistics
+appear in the job summary. Full non-PR verification (including nightly,
+merge queue and release runs), analysis and coverage do not use this cache.
+
+For ordinary PR library jobs, the package helper checks dpkg for all requested
+packages before invoking apt. When all are installed, it reports their versions
+and uses the hosted runner's copies; otherwise it runs apt update and installs
+the requested packages. Non-PR events retain fresh installation.
+
+Before enabling successful-result reuse, pin complete execution environments
+and establish trusted validation provenance. A source fingerprint or Actions
+cache hit cannot itself establish a successful validation. Security scanners
+and the existing independently verified advisory database remain unchanged.

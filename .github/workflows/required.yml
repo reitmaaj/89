@@ -41,6 +41,17 @@ jobs:
           else
             python3 scripts/ci/select_libraries.py --library "$LIBRARY" >> "$GITHUB_OUTPUT"
           fi
+      - name: Report tracked-input fingerprints
+        run: |
+          # On a PR merge commit, compare against the prior PR head's tree.
+          # This remains informational even when the base changed concurrently.
+          if git rev-parse --verify HEAD^2^ >/dev/null 2>&1; then
+            python3 scripts/ci/fingerprint.py --compare HEAD^2^ >> "$GITHUB_STEP_SUMMARY"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            python3 scripts/ci/fingerprint.py --compare HEAD^ >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 scripts/ci/fingerprint.py >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Validate selection and CI harness
         run: python3 -m unittest discover -s scripts/ci -p 'test_ci_*.py'
       - name: Require an explicit container scan when container recipes are introduced

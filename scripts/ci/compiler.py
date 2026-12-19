@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 
 cxx = Path(sys.argv[0]).name.endswith("++")
@@ -58,4 +59,17 @@ if log and sources:
             f.write(json.dumps({"directory": os.getcwd(),
                                 "file": str(Path(source).resolve()),
                                 "arguments": [compiler, *flags, "-c", source]}) + "\n")
-sys.exit(subprocess.call([compiler, *args]))
+# Cache only ordinary compile-only invocations. Keep analyzer, LTO, coverage,
+# CodeQL tracing, linking and syntax-only invocations outside the cache.
+# The compilation database above records the real compiler, never ccache.
+command = [compiler, *args]
+if (os.environ.get("CI_USE_CCACHE") == "1"
+        and mode in ("debug", "release", "sanitize")
+        and "-c" in args and "-fsyntax-only" not in args
+        and len(sources) == 1
+        and not any(a.startswith(("-fanalyzer", "-flto", "--coverage",
+                                  "-fprofile", "-Xclang")) for a in args)):
+    cache = shutil.which("ccache")
+    if cache:
+        command.insert(0, cache)
+sys.exit(subprocess.call(command))
