@@ -257,7 +257,7 @@ static unsigned long build_product(struct base_pair *l, struct base_pair *r,
     T_STATUS(make_product_eq(product, l->eq, r->eq, &peq), CAT89_OK);
 
     total = l->nmorphs * r->nmorphs;
-    pm = (cat89_mor **)malloc(total * sizeof(cat89_mor *));
+    pm = (cat89_mor **)calloc(total, sizeof(*pm));
     T_ASSERT(pm != NULL);
     k = 0;
     for (i = 0; i < l->nmorphs; i = i + 1)
@@ -272,6 +272,7 @@ static unsigned long build_product(struct base_pair *l, struct base_pair *r,
             k = k + 1;
         }
     }
+    T_ASSERT(k == total);
     *out_product = product;
     *out_peq = peq;
     *out_pm = pm;

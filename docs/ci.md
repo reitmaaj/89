@@ -254,3 +254,10 @@ SQLite development headers were unavailable for libdldb89. The CI
 harness tests passed. Exact hosted clang-tidy, Cppcheck, CTU, IWYU,
 MSVC, formatting, advisory preparation and the remaining semantic/style
 findings require another CI run; the PR must remain draft.
+
+The focused GCC analyzer rerun also diagnosed the exhaustive product
+fixture's heap initialization. Zero-initialize its allocation, retain
+explicit per-slot initialization before the constructor and verify that
+the populated count equals the allocated count. The previously failing
+strict GCC C89 -fanalyzer translation unit then compiled successfully;
+the full analyzer suite still requires a clean rerun.
