@@ -1,5 +1,5 @@
-name: Build and verify portable CI toolchain image
-description: Build an immutable candidate from a resolved base and scan it
+name: Build portable CI toolchain image
+description: Build an immutable candidate from a resolved base and verify its installed tools
 runs:
   using: composite
   steps:
@@ -40,20 +40,3 @@ runs:
           ccache --version
           dpkg-query -W
         '
-    - name: Scan actual candidate image
-      uses: aquasecurity/trivy-action@v0.35.0
-      with:
-        image-ref: lib89-ci:verify
-        scan-type: image
-        scanners: vuln
-        severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-        ignore-unfixed: false
-        exit-code: '1'
-        format: json
-        output: ci-toolchain-trivy.json
-    - uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: ci-toolchain-trivy
-        path: ci-toolchain-trivy.json
-        if-no-files-found: warn

@@ -361,7 +361,11 @@ native build profiles on the hosted runner and actual image, using separate
 clean Git archives, no compiler cache and a network-disabled non-root
 container. Both must pass the original build harness, and their normalized
 compilation command inventories must agree. Logs remain available for both.
-Image scanning and all other required gates remain in force.
+Image scanning and all other required gates remain in force. The scan and
+pilot are independent after a successful candidate build: a failed scan
+still fails required verification, but the isolated pilot runs to collect
+comparison evidence. Publishing remains strictly dependent on a successful
+scan and its uploaded report. A pilot result cannot authorize promotion.
 
 After merge to protected main, manually publish the scanned image; the
 publisher attests its exact OCI digest. The separate `Full portable toolchain

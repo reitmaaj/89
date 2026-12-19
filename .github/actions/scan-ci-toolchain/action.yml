@@ -1,0 +1,22 @@
+name: Scan CI toolchain candidate
+description: Report and enforce all vulnerability findings in the locally built image
+runs:
+  using: composite
+  steps:
+    - name: Scan actual candidate image
+      uses: aquasecurity/trivy-action@v0.35.0
+      with:
+        image-ref: lib89-ci:verify
+        scan-type: image
+        scanners: vuln
+        severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+        ignore-unfixed: false
+        exit-code: '1'
+        format: json
+        output: ci-toolchain-trivy.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ci-toolchain-trivy
+        path: ci-toolchain-trivy.json
+        if-no-files-found: error
