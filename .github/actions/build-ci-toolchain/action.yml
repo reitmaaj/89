@@ -20,11 +20,10 @@ runs:
         context: ci/toolchain
         file: ci/toolchain/Dockerfile
         build-args: BASE_IMAGE=${{ steps.base.outputs.reference }}
-        no-cache: ${{ github.event_name != 'pull_request' }}
+        # Package security updates must not be hidden by a cached apt layer.
+        no-cache: true
         load: true
         tags: lib89-ci:verify
-        cache-from: type=gha,scope=lib89-ci-toolchain-v1
-        cache-to: type=gha,scope=lib89-ci-toolchain-v1,mode=max
     - name: Verify the installed tools
       shell: bash
       run: |

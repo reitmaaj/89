@@ -352,7 +352,11 @@ Ubuntu base digest, and its actual image is scanned using the same Trivy
 severity and unfixed-vulnerability policy as the existing container scanner.
 The required gate requires this build/scan on changes to the recipe or its
 integration and on full verification runs. Unintegrated container recipes
-still fail selection. BuildKit layer caching is separate from validation.
+still fail selection. The candidate image installs and upgrades packages
+from the configured Ubuntu repositories before scanning; each required
+image build refreshes the package layers rather than restoring an old
+apt layer. The portable library compiler caches remain unchanged.
+The scanner continues to report all severities, including unfixed findings.
 The default-branch-only manual publish workflow can publish a scanned image
 to the repository's GHCR package with a revision tag; use its resulting
 immutable digest for subsequent equivalence testing. Existing hosted
