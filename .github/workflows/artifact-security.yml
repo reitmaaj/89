@@ -10,10 +10,8 @@ permissions:
 jobs:
   advisory:
     uses: ./.github/workflows/advisory-db.yml
-  binaries:
-    needs: advisory
-    if: always() && !cancelled()
-    name: CVE Binary Tool and candidate SBOMs
+  build:
+    name: Build and stage candidate SBOMs
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -42,11 +40,39 @@ jobs:
           if failed:
               raise SystemExit("Failed builds/SBOMs: " + ", ".join(failed))
           PY
-      - name: Require completed advisory preparation
-        if: always() && !cancelled()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-sboms
+          path: security-results/**/*.cdx.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: candidate-binaries
+          path: security-results/
+          retention-days: 1
+          if-no-files-found: error
+  binaries:
+    needs: [advisory, build]
+    if: always() && !cancelled()
+    name: CVE Binary Tool candidate scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Require completed candidate and advisory preparation
         env:
           ADVISORY_RESULT: ${{ needs.advisory.result }}
-        run: test "$ADVISORY_RESULT" = success
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: test "$ADVISORY_RESULT" = success && test "$BUILD_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/ci/install_packages.sh python3-venv file binutils cpio rpm2cpio cabextract
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-binaries
+          path: security-results/
       - name: Install pinned CVE Binary Tool
         run: |
           python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
@@ -65,12 +91,6 @@ jobs:
           test -d security-results
           python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db"
           cve-bin-tool --offline --update never security-results -f json -o "$RUNNER_TEMP/cve-report.json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: candidate-sboms
-          path: security-results/**/*.cdx.json
-          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

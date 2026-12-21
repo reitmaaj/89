@@ -32,6 +32,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          # Fail closed on versions preceding exact signer-workflow matching.
+          python3 -c 'import re,subprocess; v=re.search(r"gh version (\d+)\.(\d+)\.(\d+)",subprocess.check_output(["gh","--version"],text=True)); assert v and tuple(map(int,v.groups())) >= (2,102,0), "GitHub CLI 2.102.0+ required"'
           image="ghcr.io/${GITHUB_REPOSITORY,,}-ci@$DIGEST"
           gh attestation verify "oci://$image" --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish-ci-toolchain.yml" \

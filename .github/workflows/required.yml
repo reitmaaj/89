@@ -120,6 +120,8 @@ jobs:
   osv-sbom:
     name: OSV candidate SBOM scan
     needs: artifacts
+    # The SBOM scan must still report findings when advisory acquisition fails.
+    if: always() && !cancelled() && needs.artifacts.result != 'skipped'
     permissions:
       contents: read
       actions: read

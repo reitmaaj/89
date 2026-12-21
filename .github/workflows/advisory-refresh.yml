@@ -3,6 +3,12 @@ on:
   schedule:
     - cron: '17 0,6,12,18 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/advisory-*.yml'
+      - 'scripts/ci/*advisory*'
+      - 'scripts/ci/patch_cve_bin_tool.py'
   pull_request:
     paths:
       - '.github/workflows/advisory-*.yml'

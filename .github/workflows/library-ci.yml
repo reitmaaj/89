@@ -9,20 +9,21 @@ permissions:
   contents: read
 jobs:
   portable:
-    name: ${{ matrix.compiler }} / ${{ matrix.standard }} / ${{ matrix.mode }}
+    name: ${{ matrix.compiler }} / ${{ matrix.standard }} / all portable modes
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         compiler: [gcc, clang]
         standard: [c89, c23]
-        mode: [debug, release, sanitize]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: extractions/setup-just@v3
       - name: Install compilers and public dependencies
-        run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19
+        run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libclang-rt-19-dev libsqlite3-dev
       - name: Prepare optional compiler cache
         if: github.event_name == 'pull_request'
         id: ccache
@@ -31,7 +32,7 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
             echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"
-            echo "CCACHE_MAXSIZE=32M" >> "$GITHUB_ENV"
+            echo "CCACHE_MAXSIZE=96M" >> "$GITHUB_ENV"
             echo "CCACHE_SLOPPINESS=" >> "$GITHUB_ENV"
             echo "CI_USE_CCACHE=1" >> "$GITHUB_ENV"
           else
@@ -42,7 +43,7 @@ jobs:
         id: fingerprint
         env:
           LIBRARY: ${{ inputs.library }}
-          PROFILE: ${{ matrix.compiler }}/${{ matrix.standard }}/${{ matrix.mode }}
+          PROFILE: ${{ matrix.compiler }}/${{ matrix.standard }}/portable-modes
         run: |
           set -e
           key=$(python3 scripts/ci/fingerprint.py --library "$LIBRARY" --profile "$PROFILE")
@@ -54,9 +55,9 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/ccache
-          key: ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-${{ steps.fingerprint.outputs.key }}
+          key: ccache-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ steps.fingerprint.outputs.key }}
           restore-keys: |
-            ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-
+            ccache-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-
       - name: Reset compiler cache statistics
         if: steps.ccache.outputs.enabled == 'true'
         run: |
@@ -64,30 +65,12 @@ jobs:
             echo "::warning::Compiler cache initialization failed; disabling cache"
             echo "CI_USE_CCACHE=0" >> "$GITHUB_ENV"
           fi
-      - name: Record observed validation inputs
-        id: observation
-        continue-on-error: true
+      - name: Execute debug, release and sanitizer verification in separate clean worktrees
         env:
           LIBRARY: ${{ inputs.library }}
-          PROFILE: ${{ matrix.compiler }}/${{ matrix.standard }}/${{ matrix.mode }}
-        run: python3 scripts/ci/validation_receipt.py capture "$LIBRARY" "$PROFILE" "$RUNNER_TEMP/validation-observation.json"
-      - name: Native tests, strict headers and C++98/C++23 link and execution
-        id: native
-        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" "${{ matrix.compiler }}" "${{ matrix.standard }}" "${{ matrix.mode }}"
-      - name: Record observed validation outcome
-        if: always() && steps.observation.outcome == 'success'
-        continue-on-error: true
-        env:
-          OUTCOME: ${{ steps.native.outcome }}
-        run: python3 scripts/ci/validation_receipt.py finish "$RUNNER_TEMP/validation-observation.json" "$OUTCOME"
-      - uses: actions/upload-artifact@v4
-        if: always() && steps.observation.outcome == 'success'
-        continue-on-error: true
-        with:
-          name: "${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-validation-observation"
-          path: ${{ runner.temp }}/validation-observation.json
-          retention-days: 7
-          if-no-files-found: warn
+          COMPILER: ${{ matrix.compiler }}
+          STANDARD: ${{ matrix.standard }}
+        run: bash scripts/ci/run_portable_profiles.sh "$LIBRARY" "$COMPILER" "$STANDARD" "$RUNNER_TEMP/portable-results"
       - name: Report compiler cache statistics
         if: always() && steps.ccache.outputs.enabled == 'true'
         run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY" || true
@@ -97,13 +80,14 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/ccache
-          key: ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-${{ steps.fingerprint.outputs.key }}
+          key: ccache-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ steps.fingerprint.outputs.key }}
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always() && !cancelled()
         with:
-          name: "${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}-diagnostics"
-          path: .ci-results/${{ inputs.library }}/
-          if-no-files-found: warn
+          name: "${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-portable-results"
+          path: ${{ runner.temp }}/portable-results/
+          retention-days: 7
+          if-no-files-found: error
   gcc-analysis:
     name: GCC / ${{ matrix.standard }} / ${{ matrix.mode }}
     runs-on: ubuntu-24.04

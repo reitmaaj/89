@@ -331,7 +331,7 @@ publishes a cache or permits candidate scanning with a stale database.
 The schedule becomes active once the workflow is on main. A separate
 infrastructure PR can deploy the prewarm workflow before the library
 migration merges. The optional repository secret `NVD_API_KEY` is consumed
-only on trusted main schedule/manual runs; if provided, direct NVD API 2.0
+only on trusted main schedule/manual/infrastructure-push runs; if provided, direct NVD API 2.0
 is tried first and the mirror is the fallback. Without it both attempts
 retain the mirror. No candidate job receives the key. Neither incomplete
 feed downloads nor failed refreshes are published as trusted caches.
@@ -394,3 +394,19 @@ protection, audit signer workflow changes and pin the approved image digest
 and signer policy. The container strategy covers the portable Linux matrix;
 other analysis, Windows, provider and security checks retain their original
 execution, and result reuse remains disabled.
+
+## Portable job sharding and artifact pipeline
+
+The 12 native portable profiles per library execute in four shards, one per
+compiler/standard pair. Each shard creates three independent clean worktrees
+at the exact checkout revision and runs debug, release and ASAN/UBSAN modes.
+Each mode retains its transcript, status, compilation database and observed
+validation receipt; any failed or missing mode fails the shard. No validation
+profile is omitted. The compiler cache is optional and its objects are not
+validation receipts. Periodic, merge and release runs still compile fresh.
+
+Candidate archive compilation and SBOM staging run in parallel with advisory
+preparation. The binary scan requires both successful prerequisites and uses
+the actual staged archives from the current workflow. The OSV SBOM scan runs
+independently of advisory refresh failure to preserve findings; the required
+gate still rejects all failures. No security scan accepts stale advisory data.
