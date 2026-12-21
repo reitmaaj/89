@@ -43,7 +43,7 @@ jobs:
         id: advisory-refresh
         env:
           # Only the trusted default-branch prewarm can receive the optional key.
-          NVD_API_KEY: ${{ inputs.prewarm && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.nvd_api_key || '' }}
+          NVD_API_KEY: ${{ inputs.prewarm && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push') && secrets.nvd_api_key || '' }}
           MAX_AGE: ${{ inputs.prewarm && '43200' || '86400' }}
           RESTORED_KEY: ${{ steps.advisory-cache.outputs.cache-matched-key }}
           NEW_KEY: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
