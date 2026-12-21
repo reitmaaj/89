@@ -8,14 +8,14 @@ on:
     paths:
       - '.github/workflows/advisory-*.yml'
       - 'scripts/ci/*advisory*'
-      - 'scripts/ci/patch_cve_bin_tool.py'
+      - 'scripts/ci/install_advisory_scanner.sh'
       - 'scripts/ci/install_packages.sh'
       - 'scripts/ci/test_ci_install_packages.py'
   pull_request:
     paths:
       - '.github/workflows/advisory-*.yml'
       - 'scripts/ci/*advisory*'
-      - 'scripts/ci/patch_cve_bin_tool.py'
+      - 'scripts/ci/install_advisory_scanner.sh'
       - 'scripts/ci/install_packages.sh'
       - 'scripts/ci/test_ci_install_packages.py'
 permissions:
@@ -24,40 +24,11 @@ concurrency:
   group: advisory-refresh-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 jobs:
-  nvd-prefetch:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 14
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: bash scripts/ci/install_packages.sh python3-venv
-      - name: Install pinned scanner
-        run: |
-          python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
-          "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
-      - uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/cve-bin-tool/nvdcve-*.json.gz
-          key: cve-bin-tool-3.4-nvd-raw-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: cve-bin-tool-3.4-nvd-raw-v1-${{ runner.os }}-
-      - name: Fetch and hash-check raw NVD mirror files
-        run: timeout --signal=TERM --kill-after=5s 10m "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/prefetch_advisory_nvd.py
-      - name: Checkpoint downloaded raw files (not a validated database)
-        if: always() && !cancelled()
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/cve-bin-tool/nvdcve-*.json.gz
-          key: cve-bin-tool-3.4-nvd-raw-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
   refresh:
-    needs: nvd-prefetch
-    if: always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     uses: ./.github/workflows/advisory-db.yml
     with:
       prewarm: true
-    secrets:
-      nvd_api_key: ${{ secrets.NVD_API_KEY }}
   test:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
@@ -67,5 +38,5 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python3 -m unittest discover -s scripts/ci -p 'test_ci_advisory_refresh.py'
+          python3 -m unittest discover -s scripts/ci -p 'test_ci_advisory*.py'
           python3 -m unittest discover -s scripts/ci -p 'test_ci_install_packages.py'
