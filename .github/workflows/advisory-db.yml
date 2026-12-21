@@ -18,7 +18,7 @@ jobs:
   prepare:
     name: Prepare verified vulnerability database
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 16
     outputs:
       cache-key: ${{ steps.advisory-refresh.outputs.cache-key }}
     steps:
@@ -39,11 +39,19 @@ jobs:
           path: ~/.cache/cve-bin-tool/
           key: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-
+      - name: Restore raw NVD mirror checkpoint on a cache miss
+        if: steps.advisory-cache.outputs.cache-matched-key == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/cve-bin-tool/nvdcve-*.json.gz
+          key: cve-bin-tool-3.4-nvd-raw-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cve-bin-tool-3.4-nvd-raw-v1-${{ runner.os }}-
       - name: Refresh missing or stale database and verify all mandatory feeds
         id: advisory-refresh
         env:
           # Only the trusted default-branch prewarm can receive the optional key.
           NVD_API_KEY: ${{ inputs.prewarm && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push') && secrets.nvd_api_key || '' }}
+          ADVISORY_REFRESH_SECONDS: ${{ inputs.prewarm && '780' || '600' }}
           MAX_AGE: ${{ inputs.prewarm && '43200' || '86400' }}
           RESTORED_KEY: ${{ steps.advisory-cache.outputs.cache-matched-key }}
           NEW_KEY: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}

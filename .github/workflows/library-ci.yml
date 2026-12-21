@@ -31,7 +31,7 @@ jobs:
         if: github.event_name == 'pull_request'
         id: ccache
         run: |
-          if command -v ccache >/dev/null || sudo apt-get install -y ccache || (bash scripts/ci/install_packages.sh ccache); then
+          if command -v ccache >/dev/null || bash scripts/ci/install_packages.sh ccache; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
             echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"

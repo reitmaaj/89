@@ -425,3 +425,7 @@ execute normally. Failed trust or scan verification fails the required gate
 and runs fresh library checks. Non-PR events always run fresh verification.
 The variable is not configured until the published image, complete main
 comparison and protected-workflow review exist; no PR can self-attest.
+
+### Advisory cold-start recovery
+
+The main-only advisory prewarm separately checkpoints raw NVD mirror downloads using the pinned scanner's checksum verification. Raw cache entries never authorize a scan, and the complete advisory refresh revalidates the mirror checksums, rebuilds every other feed and validates the fresh SQLite database. A partial database is removed before retry; failed or interrupted refreshes never publish a verified cache. Candidate refresh is bounded to 10 minutes, main refresh to 13 minutes, excluding installation and cache transport. Cold-start failures remain required-check failures, not successful fast CI. The trusted prewarm may use the NVD key only as a fallback; the primary mirror requires no key. Ubuntu package installation uses the Ubuntu archive source configuration rather than unrelated hosted-runner repositories, with bounded retries and strict failure. Full runs still refresh packages.

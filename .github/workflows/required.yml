@@ -250,7 +250,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install ShellCheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
+        run: bash scripts/ci/install_packages.sh shellcheck
       - name: Lint migrated scripts in both language modes
         run: |
           for script in scripts/ci/build.sh scripts/ci/analyze.sh scripts/ci/portable-build.sh; do

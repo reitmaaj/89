@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: extractions/setup-just@v3
-      - run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14 python3-venv file binutils cpio rpm2cpio cabextract
+      - run: bash scripts/ci/install_packages.sh gcc-14 g++-14 python3-venv file binutils cpio rpm2cpio cabextract
       - name: Build and stage the selected library artifacts
         env:
           LIBRARIES: ${{ inputs.libraries }}
