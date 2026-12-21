@@ -11,66 +11,161 @@ on:
     outputs:
       cache-key:
         description: Exact cache key of the verified advisory database
-        value: ${{ jobs.prepare.outputs.cache-key }}
+        value: ${{ jobs.result.outputs.cache-key }}
 permissions:
   contents: read
 jobs:
-  prepare:
-    name: Prepare verified vulnerability database
+  lookup:
+    name: Restore fresh verified advisory database
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 5
     outputs:
-      cache-key: ${{ steps.advisory-refresh.outputs.cache-key }}
+      fresh: ${{ steps.verify.outputs.fresh }}
+      key: ${{ steps.verify.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: ~/.cache/cve-bin-tool/
+          key: cve-bin-tool-205a3a9-verified-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cve-bin-tool-205a3a9-verified-v1-${{ runner.os }}-
+      - id: verify
+        env:
+          KEY: ${{ steps.cache.outputs.cache-matched-key }}
+          MAX_AGE: ${{ inputs.prewarm && '43200' || '86400' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEY" ]] && python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db" --max-age "$MAX_AGE" --require-receipt; then
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+            echo "key=$KEY" >> "$GITHUB_OUTPUT"
+          else
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+          fi
+  feeds:
+    name: Acquire advisory feed / ${{ matrix.source }}
+    needs: lookup
+    if: needs.lookup.outputs.fresh != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [NVD, OSV, GAD, REDHAT, CURL, PURL2CPE, EPSS]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/advisory-stage/
+          key: advisory-stage-205a3a9-v1-${{ runner.os }}-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: advisory-stage-205a3a9-v1-${{ runner.os }}-${{ matrix.source }}-
+      - name: Verify the independent checkpoint
+        id: checkpoint
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          if python3 scripts/ci/advisory_stage.py check "$RUNNER_TEMP/advisory-stage" --source "$SOURCE"; then
+            echo 'fresh=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'fresh=false' >> "$GITHUB_OUTPUT"
+          fi
+      - run: bash scripts/ci/install_packages.sh python3-venv
+        if: steps.checkpoint.outputs.fresh != 'true'
+      - run: bash scripts/ci/install_advisory_scanner.sh "$RUNNER_TEMP/scanner"
+        if: steps.checkpoint.outputs.fresh != 'true'
+      - name: Fetch and verify a fresh feed in isolation
+        if: steps.checkpoint.outputs.fresh != 'true'
+        env:
+          SOURCE: ${{ matrix.source }}
+          XDG_CACHE_HOME: ${{ runner.temp }}/advisory-source-cache
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=5s 18m "$RUNNER_TEMP/scanner/bin/python" scripts/ci/advisory_stage.py acquire "$RUNNER_TEMP/advisory-stage-new" --source "$SOURCE"
+          python3 scripts/ci/advisory_stage.py check "$RUNNER_TEMP/advisory-stage-new" --source "$SOURCE"
+          if [[ -e "$RUNNER_TEMP/advisory-stage" ]]; then
+            mv "$RUNNER_TEMP/advisory-stage" "$RUNNER_TEMP/advisory-stage-retired"
+          fi
+          mv "$RUNNER_TEMP/advisory-stage-new" "$RUNNER_TEMP/advisory-stage"
+      - uses: actions/cache/save@v4
+        if: steps.checkpoint.outputs.fresh != 'true'
+        with:
+          path: ${{ runner.temp }}/advisory-stage/
+          key: advisory-stage-205a3a9-v1-${{ runner.os }}-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: advisory-stage-${{ matrix.source }}
+          path: ${{ runner.temp }}/advisory-stage/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  assemble:
+    name: Assemble and verify all advisory feeds
+    needs: [lookup, feeds]
+    if: needs.lookup.outputs.fresh != 'true' && needs.feeds.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      key: ${{ steps.publish.outputs.key }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: bash scripts/ci/install_packages.sh python3-venv
-      - name: Install pinned CVE Binary Tool
-        run: |
-          python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
-          "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
-          "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
-          echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
-      - name: Restore newest independently verified advisory database
-        uses: actions/cache/restore@v4
-        id: advisory-cache
+      - run: bash scripts/ci/install_advisory_scanner.sh "$RUNNER_TEMP/scanner"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: advisory-stage-*
+          path: ${{ runner.temp }}/advisory-stages
+      - name: Assemble native database, update KEV and verify
+        run: timeout --signal=TERM --kill-after=5s 14m "$RUNNER_TEMP/scanner/bin/python" scripts/ci/advisory_stage.py assemble "$RUNNER_TEMP/advisory-stages"
+      - uses: actions/cache/save@v4
         with:
           path: ~/.cache/cve-bin-tool/
-          key: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-
-      - name: Restore raw NVD mirror checkpoint on a cache miss
-        if: steps.advisory-cache.outputs.cache-matched-key == ''
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/cve-bin-tool/nvdcve-*.json.gz
-          key: cve-bin-tool-3.4-nvd-raw-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: cve-bin-tool-3.4-nvd-raw-v1-${{ runner.os }}-
-      - name: Refresh missing or stale database and verify all mandatory feeds
-        id: advisory-refresh
+          key: cve-bin-tool-205a3a9-verified-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish exact verified database key
+        id: publish
+        run: echo "key=cve-bin-tool-205a3a9-verified-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+  result:
+    name: Require verified advisory database
+    needs: [lookup, feeds, assemble]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      cache-key: ${{ steps.key.outputs.cache-key }}
+    steps:
+      - id: key
         env:
-          # Only the trusted default-branch prewarm can receive the optional key.
-          NVD_API_KEY: ${{ inputs.prewarm && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push') && secrets.nvd_api_key || '' }}
-          ADVISORY_REFRESH_SECONDS: ${{ inputs.prewarm && '780' || '600' }}
-          MAX_AGE: ${{ inputs.prewarm && '43200' || '86400' }}
-          RESTORED_KEY: ${{ steps.advisory-cache.outputs.cache-matched-key }}
-          NEW_KEY: cve-bin-tool-3.4-verified-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          LOOKUP: ${{ needs.lookup.result }}
+          FRESH: ${{ needs.lookup.outputs.fresh }}
+          OLD_KEY: ${{ needs.lookup.outputs.key }}
+          FEEDS: ${{ needs.feeds.result }}
+          ASSEMBLY: ${{ needs.assemble.result }}
+          NEW_KEY: ${{ needs.assemble.outputs.key }}
         run: |
           set -euo pipefail
-          db="$HOME/.cache/cve-bin-tool/cve.db"
-          if [[ -n "$RESTORED_KEY" ]] && python3 scripts/ci/verify_advisory_db.py "$db" --max-age "$MAX_AGE"; then
-            echo "cache-key=$RESTORED_KEY" >> "$GITHUB_OUTPUT"
-            echo "refreshed=false" >> "$GITHUB_OUTPUT"
+          test "$LOOKUP" = success
+          if [[ "$FRESH" == true ]]; then
+            test -n "$OLD_KEY"
+            echo "cache-key=$OLD_KEY" >> "$GITHUB_OUTPUT"
           else
-            cve-bin-tool --version
-            # 3.4 initializes its database before returning InsufficientArgs (24).
-            bash scripts/ci/refresh_advisory_db.sh "$db" "$MAX_AGE"
+            test "$FEEDS" = success && test "$ASSEMBLY" = success && test -n "$NEW_KEY"
             echo "cache-key=$NEW_KEY" >> "$GITHUB_OUTPUT"
-            echo "refreshed=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Save verified database independently of candidate success
-        if: steps.advisory-refresh.outputs.refreshed == 'true'
-        uses: actions/cache/save@v4
+      - uses: actions/checkout@v4
+        if: needs.lookup.outputs.fresh != 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        if: needs.lookup.outputs.fresh != 'true'
         with:
           path: ~/.cache/cve-bin-tool/
-          key: ${{ steps.advisory-refresh.outputs.cache-key }}
+          key: ${{ steps.key.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Confirm newly published cache is retrievable
+        if: needs.lookup.outputs.fresh != 'true'
+        run: python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db" --max-age 43200 --require-receipt

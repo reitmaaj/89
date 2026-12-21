@@ -204,13 +204,7 @@ ABI redesign, public-name renames, or Green C enforcement.
   implementation headers merely to satisfy IWYU.
 - Record full compiler/analyzer/IWYU transcripts and original return codes
   separately from gate results. No analyzer result is converted to success.
-- CVE Binary Tool 3.4 validates its database before returning the documented
-  no-scan-input status 24 (upstream tag v3.4, cli.py). Require this precise
-  result, a readable SQLite database no more than 24h old, a successful
-  quick integrity check, required nonempty advisory feeds and affected
-  version ranges. Cache the verified data before candidate scanning even
-  if findings later fail the scan. Verify freshness again before using
-  the scanner's no-update mode. The full remote refresh remains untested.
+- CVE Binary Tool is pinned to upstream commit 205a3a9fa1b458a340289a563d260c65b223d85e (3.4.1 development revision, NVD JSON 2.0). Independently verified checkpoints feed the upstream native database builder. A readable SQLite database no more than 24h old, a matching SHA-256 receipt, successful quick integrity check, required nonempty advisory feeds and affected version ranges are required before offline scanning.
 
 Local GCC 14 evidence: Cat89 and MCMC89 C89/C23 normal native suites;
 Unicode89 C89/C23 GCC analyzer builds with 457598 unit checks, 20034
@@ -322,19 +316,7 @@ change. The security workflows retain their existing mandatory checks.
 
 ## Advisory prewarming and validation observations
 
-The reusable advisory preparation workflow is also called by a standalone
-default-branch schedule every six hours. Prewarming refreshes databases older
-than 12 hours; the required security scan retains the existing maximum
-24-hour age and complete NVD/OSV/GAD/REDHAT integrity checks. A failed
-download is retried once with a bounded timeout. A failed refresh never
-publishes a cache or permits candidate scanning with a stale database.
-The schedule becomes active once the workflow is on main. A separate
-infrastructure PR can deploy the prewarm workflow before the library
-migration merges. The optional repository secret `NVD_API_KEY` is consumed
-only on trusted main schedule/manual/infrastructure-push runs; if provided, direct NVD API 2.0
-is tried first and the mirror is the fallback. Without it both attempts
-retain the mirror. No candidate job receives the key. Neither incomplete
-feed downloads nor failed refreshes are published as trusted caches.
+The reusable advisory preparation workflow is also called by a standalone default-branch schedule every six hours. Prewarming refreshes databases older than 12 hours; the required security scan retains the maximum 24-hour age and complete NVD/OSV/GAD/REDHAT integrity checks. NVD uses JSON 2.0, with mandatory annual-feed coverage, hashes and current-year freshness checks. Seven independent feed jobs may reuse complete, digest-validated checkpoints younger than 12 hours. The pinned upstream database builder assembles all feeds and retrieves the KEV catalog. Optional PURL2CPE and EPSS data retain upstream failure behavior; mandatory feeds fail closed. No incomplete feed downloads or failed assembly publish a verified database. Candidate scans retain the exact-cache restore and freshness requirements. No NVD API key is needed for the mirror.
 
 Portable Linux checks now record the source fingerprint, observed hosted
 runner image, package inventory hash, compiler and tool executable hashes
@@ -428,4 +410,4 @@ comparison and protected-workflow review exist; no PR can self-attest.
 
 ### Advisory cold-start recovery
 
-The main-only advisory prewarm separately checkpoints raw NVD mirror downloads using the pinned scanner's checksum verification. Raw cache entries never authorize a scan, and the complete advisory refresh revalidates the mirror checksums, rebuilds every other feed and validates the fresh SQLite database. A partial database is removed before retry; failed or interrupted refreshes never publish a verified cache. Candidate refresh is bounded to 10 minutes, main refresh to 13 minutes, excluding installation and cache transport. Cold-start failures remain required-check failures, not successful fast CI. The trusted prewarm may use the NVD key only as a fallback; the primary mirror requires no key. Ubuntu package installation uses the Ubuntu archive source configuration rather than unrelated hosted-runner repositories, with bounded retries and strict failure. Full runs still refresh packages.
+Cold refresh stages have individual bounded execution and do not recursively delete partial source trees. Warm runs restore and verify the exact database without reacquisition. All missing or invalid mandatory checkpoints fail the gate; no timeouts authorize a scan. Ubuntu package installation uses Ubuntu archive sources with bounded retries; full runs still refresh packages.

@@ -75,9 +75,7 @@ jobs:
           path: security-results/
       - name: Install pinned CVE Binary Tool
         run: |
-          python3 -m venv "$RUNNER_TEMP/cve-bin-tool"
-          "$RUNNER_TEMP/cve-bin-tool/bin/pip" install 'cve-bin-tool==3.4'
-          "$RUNNER_TEMP/cve-bin-tool/bin/python" scripts/ci/patch_cve_bin_tool.py
+          bash scripts/ci/install_advisory_scanner.sh "$RUNNER_TEMP/cve-bin-tool"
           echo "$RUNNER_TEMP/cve-bin-tool/bin" >> "$GITHUB_PATH"
       - name: Restore the exact verified database
         uses: actions/cache/restore@v4
@@ -89,7 +87,7 @@ jobs:
         run: |
           set -euo pipefail
           test -d security-results
-          python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db"
+          python3 scripts/ci/verify_advisory_db.py "$HOME/.cache/cve-bin-tool/cve.db" --require-receipt
           cve-bin-tool --offline --update never security-results -f json -o "$RUNNER_TEMP/cve-report.json"
       - uses: actions/upload-artifact@v4
         if: always()
