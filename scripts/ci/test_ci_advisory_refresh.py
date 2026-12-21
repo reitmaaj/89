@@ -14,7 +14,10 @@ class AdvisoryRefreshTest(unittest.TestCase):
         self.work = tempfile.TemporaryDirectory()
         self.addCleanup(self.work.cleanup)
         self.directory = Path(self.work.name)
-        self.db = self.directory / "cve.db"
+        self.db = self.directory / "fixture.db"
+        self.cache = self.directory / "cve-bin-tool"
+        self.cache.mkdir()
+        self.candidate = self.cache / "cve.db"
         with sqlite3.connect(self.db) as con:
             con.execute("CREATE TABLE cve_severity(data_source TEXT)")
             con.executemany("INSERT INTO cve_severity VALUES (?)",
@@ -25,16 +28,16 @@ class AdvisoryRefreshTest(unittest.TestCase):
     def refresh(self, status_script, key=None, max_age=86400):
         for name, script in (("timeout", status_script), ("sleep", "exit 0")):
             p = self.directory / name
-            p.write_text("#!/bin/sh\n" + script + "\n")
+            p.write_text("#!/bin/sh\n" + ("cp -p \"$FIXTURE\" \"$CANDIDATE\"\n" if name == "timeout" else "") + script + "\n")
             p.chmod(0o755)
         env = dict(os.environ, PATH=str(self.directory) + os.pathsep + os.environ["PATH"],
-                   ATTEMPT=str(self.directory / "attempt"))
+                   ATTEMPT=str(self.directory / "attempt"), FIXTURE=str(self.db), CANDIDATE=str(self.candidate))
         env.pop("NVD_API_KEY", None)
         env.pop("nvd_api_key", None)
         if key is not None:
             env["NVD_API_KEY"] = key
         root = Path(__file__).resolve().parents[2]
-        return subprocess.run(["bash", "scripts/ci/refresh_advisory_db.sh", str(self.db), str(max_age)],
+        return subprocess.run(["bash", "scripts/ci/refresh_advisory_db.sh", str(self.candidate), str(max_age)],
                               cwd=root, env=env, capture_output=True, text=True)
 
     def test_completed_refresh(self):
@@ -57,14 +60,14 @@ class AdvisoryRefreshTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.db, max_age=25 * 3600)
 
-    def test_key_uses_api_then_mirror_without_key(self):
+    def test_key_uses_mirror_then_api(self):
         result = self.refresh(
-            'case "$*" in *api2) [ "$NVD_API_KEY" = test-key ] || exit 9; touch "$ATTEMPT"; exit 1 ;; '
-            '*json-mirror) [ -f "$ATTEMPT" ] && [ -z "${NVD_API_KEY:-}" ] || exit 9; exit 24 ;; esac',
+            'case "$*" in *json-mirror) [ -z "${NVD_API_KEY:-}" ] || exit 9; touch "$ATTEMPT"; exit 1 ;; '
+            '*api2) [ -f "$ATTEMPT" ] && [ "$NVD_API_KEY" = test-key ] || exit 9; exit 24 ;; esac',
             key="test-key")
         self.assertEqual(result.returncode, 0)
-        self.assertIn("attempt 1 using api2", result.stdout)
-        self.assertIn("attempt 2 using json-mirror", result.stdout)
+        self.assertIn("attempt 1 using json-mirror", result.stdout)
+        self.assertIn("attempt 2 using api2", result.stdout)
         self.assertNotIn("test-key", result.stdout + result.stderr)
 
     def test_no_key_uses_mirror(self):
@@ -81,3 +84,14 @@ class AdvisoryRefreshTest(unittest.TestCase):
         with sqlite3.connect(self.db) as con:
             con.execute("DELETE FROM cve_severity WHERE data_source = 'NVD'")
         self.assertNotEqual(self.refresh("exit 24").returncode, 0)
+
+    def test_partial_database_removed_but_raw_nvd_preserved(self):
+        raw = self.cache / "nvdcve-1.1-2026.json.gz"
+        raw.write_bytes(b"checkpoint")
+        (self.cache / "osv").mkdir()
+        (self.cache / "osv" / "partial.json").write_text("{}")
+        result = self.refresh("exit 1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.candidate.exists())
+        self.assertFalse((self.cache / "osv").exists())
+        self.assertEqual(raw.read_bytes(), b"checkpoint")
