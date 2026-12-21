@@ -5,6 +5,9 @@ on:
       library:
         type: string
         required: true
+      trusted-profiles:
+        type: string
+        default: '{}'
 permissions:
   contents: read
 jobs:
@@ -70,6 +73,7 @@ jobs:
           LIBRARY: ${{ inputs.library }}
           COMPILER: ${{ matrix.compiler }}
           STANDARD: ${{ matrix.standard }}
+          TRUSTED_PORTABLE_PROFILES: ${{ github.event_name == 'pull_request' && inputs.trusted-profiles || '{}' }}
         run: bash scripts/ci/run_portable_profiles.sh "$LIBRARY" "$COMPILER" "$STANDARD" "$RUNNER_TEMP/portable-results"
       - name: Report compiler cache statistics
         if: always() && steps.ccache.outputs.enabled == 'true'

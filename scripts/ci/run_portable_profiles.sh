@@ -20,6 +20,13 @@ for mode in debug release sanitize; do
     dest="$out/$mode"
     mkdir -p "$dest" || exit 1
     echo "::group::$lib $compiler $standard $mode"
+    profile="$compiler/$standard/$mode"
+    if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${TRUSTED_PORTABLE_PROFILES:-\{\}}" != "{}" ]] && python3 "$root/scripts/ci/trusted_portable.py" receipt "$lib" "$profile" "$dest/trusted-reuse.json"; then
+        printf "%s\n" reused > "$dest/status.txt" || exit 1
+        echo "Reused exact attested portable result"
+        echo "::endgroup::"
+        continue
+    fi
     if ! git -C "$root" worktree add --detach "$work" "$revision"; then
         printf '%s\n' infrastructure-failure > "$dest/status.txt"
         failed=1
@@ -51,6 +58,7 @@ for mode in debug release sanitize; do
     echo "::endgroup::"
 done
 for mode in debug release sanitize; do
-    [[ -f "$out/$mode/status.txt" && "$(cat "$out/$mode/status.txt")" == 0 ]] || failed=1
+    status=$(cat "$out/$mode/status.txt" 2>/dev/null) || status=missing
+    if [[ "$status" != 0 && ( "$status" != reused || ! -s "$out/$mode/trusted-reuse.json" ) ]]; then failed=1; fi
 done
 exit "$failed"

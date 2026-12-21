@@ -410,3 +410,18 @@ preparation. The binary scan requires both successful prerequisites and uses
 the actual staged archives from the current workflow. The OSV SBOM scan runs
 independently of advisory refresh failure to preserve findings; the required
 gate still rejects all failures. No security scan accepts stale advisory data.
+
+## Trusted portable result activation
+
+On pull requests targeting main only, an administrator-controlled repository
+variable CI_PORTABLE_REUSE_POLICY may pin the exact published image digest,
+publisher_sha, equivalence_sha, manifest_sha256, main equivalence run_id and
+expires_at (Unix seconds, no more than seven days). The workflow requires
+exact source and signer revisions, successful recent main execution, a full
+attested comparison manifest, and a fresh strict image vulnerability scan.
+Only matching source fingerprints of successful portable profiles qualify.
+All security scans and nonportable checks still run; nonmatching profiles
+execute normally. Failed trust or scan verification fails the required gate
+and runs fresh library checks. Non-PR events always run fresh verification.
+The variable is not configured until the published image, complete main
+comparison and protected-workflow review exist; no PR can self-attest.
