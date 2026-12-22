@@ -3,14 +3,28 @@
  * A wrapper enumeration counts object-iterator openings and fails any second
  * opening, so a count-then-re-enumerate implementation fails deterministically
  * while a one-pass collector succeeds. */
+#include "../../extensions/findlim/src/cat89_findlim_test.h"
 #include "cat89.h"
 #include <cat89/find.h>
 #include <cat89/limit.h>
 #include <finite_categories.h>
+#include <limits.h>
 #include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;
+
+static void test_findlim_count_range(void)
+{
+    size_t limit = (size_t)ULONG_MAX;
+
+    T_ASSERT(cat89_test_findlim_can_append(0));
+    if (limit == ULONG_MAX)
+    {
+        T_ASSERT(cat89_test_findlim_can_append(limit - 1));
+        T_ASSERT(!cat89_test_findlim_can_append(limit));
+    }
+}
 
 struct onepass
 {
@@ -217,6 +231,7 @@ static void test_en04_pullback_collection(void)
 int main(void)
 {
     T_START();
+    test_findlim_count_range();
     test_en01_en02_terminal_initial();
     test_en03_product_collection();
     test_en04_pullback_collection();

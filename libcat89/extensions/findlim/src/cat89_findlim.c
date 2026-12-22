@@ -19,6 +19,9 @@
  * sits inside a nested block, and every nested block holds at most one glue. */
 
 #include "cat89.h"
+#ifdef CAT89_TESTING
+#include "cat89_findlim_test.h"
+#endif
 #include <cat89/cocone.h>
 #include <cat89/colimit.h>
 #include <cat89/cone.h>
@@ -27,6 +30,8 @@
 #include <cat89/functor.h>
 #include <cat89/limit.h>
 #include <cat89/shape.h>
+#include <limits.h>
+#include <stddef.h>
 #include <string.h>
 
 struct fmor
@@ -249,6 +254,30 @@ static const cat89_functor_ops d_ops = {dmap_obj, NULL, dmap_destroy};
 
 /* ------------------------------------------------------------- census */
 
+/* Census and gathered indices retain unsigned long counts on LLP64. */
+static int findlim_can_append(size_t count)
+{
+    return count < ULONG_MAX;
+}
+
+#ifdef CAT89_TESTING
+int cat89_test_findlim_can_append(size_t count)
+{
+    return findlim_can_append(count);
+}
+#endif
+
+static cat89_status findlim_vec_push(cat89_extension_vec *vec,
+                                     const cat89_allocator *allocator,
+                                     const void *elem)
+{
+    if (!findlim_can_append(vec->len))
+    {
+        return CAT89_NOMEM;
+    }
+    return cat89_extension_vec_push(vec, allocator, elem);
+}
+
 static void census_free(struct census *cs)
 {
     unsigned long i;
@@ -289,7 +318,7 @@ static cat89_status census_objs_step(cat89_enum *en, cat89_obj_iter *it,
     {
         return CAT89_OK;
     }
-    st = cat89_extension_vec_push(vec, alloc, &obj);
+    st = findlim_vec_push(vec, alloc, &obj);
     return st;
 }
 
@@ -327,7 +356,7 @@ static cat89_status census_objs(cat89_enum *en, struct census *cs)
     }
     cat89_obj_iter_close(en, it);
     cs->objs = (const cat89_obj **)vec.data;
-    cs->n_obj = vec.len;
+    cs->n_obj = (unsigned long)vec.len;
     return CAT89_OK;
 }
 
@@ -382,7 +411,7 @@ static cat89_status census_mors_step(cat89_category *cat, cat89_enum *en,
     }
     if (st == CAT89_OK)
     {
-        st = cat89_extension_vec_push(vec, alloc, &row);
+        st = findlim_vec_push(vec, alloc, &row);
     }
     if (st != CAT89_OK)
     {
@@ -427,7 +456,7 @@ static cat89_status census_mors(cat89_category *cat, cat89_enum *en,
     }
     cat89_mor_iter_close(en, it);
     cs->mors = (struct fmor *)vec.data;
-    cs->n_mor = vec.len;
+    cs->n_mor = (unsigned long)vec.len;
     return CAT89_OK;
 }
 
@@ -511,7 +540,7 @@ static cat89_status gather_one(const struct census *cs, const cat89_obj *x,
         return CAT89_OK;
     }
     idx = i;
-    st = cat89_extension_vec_push(vec, &cs->allocator, &idx);
+    st = findlim_vec_push(vec, &cs->allocator, &idx);
     return st;
 }
 
@@ -541,7 +570,7 @@ static cat89_status gather_indices(const struct census *cs, const cat89_obj *x,
         }
     }
     *out_arr = (unsigned long *)vec.data;
-    *out_n = vec.len;
+    *out_n = (unsigned long)vec.len;
     return CAT89_OK;
 }
 
@@ -2347,7 +2376,7 @@ static cat89_status eqz_gather_one(const struct census *cs, cat89_eq *eq,
         return CAT89_OK;
     }
     idx = i;
-    st = cat89_extension_vec_push(vec, &cs->allocator, &idx);
+    st = findlim_vec_push(vec, &cs->allocator, &idx);
     return st;
 }
 
@@ -2373,7 +2402,7 @@ static cat89_status eqz_gather(const struct census *cs, cat89_eq *eq,
         }
     }
     *out_arr = (unsigned long *)vec.data;
-    *out_n = vec.len;
+    *out_n = (unsigned long)vec.len;
     return CAT89_OK;
 }
 
@@ -3172,7 +3201,7 @@ static cat89_status coeq_gather_one(const struct census *cs, cat89_eq *eq,
         return CAT89_OK;
     }
     idx = i;
-    st = cat89_extension_vec_push(vec, &cs->allocator, &idx);
+    st = findlim_vec_push(vec, &cs->allocator, &idx);
     return st;
 }
 
@@ -3198,7 +3227,7 @@ static cat89_status coeq_gather(const struct census *cs, cat89_eq *eq,
         }
     }
     *out_arr = (unsigned long *)vec.data;
-    *out_n = vec.len;
+    *out_n = (unsigned long)vec.len;
     return CAT89_OK;
 }
 

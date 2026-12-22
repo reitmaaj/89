@@ -3,6 +3,7 @@
 
 #include "cat89.h"
 #include <cat89/finite.h>
+#include <stddef.h>
 
 /* Internal test hooks; not part of the installed API. */
 int cat89_test_finite_can_append(size_t count);
