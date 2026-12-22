@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Boost headers
         if: matrix.boost == 1
+        working-directory: .
         run: bash scripts/ci/install_packages.sh libboost-dev
       - name: Verify C89 and optional C++17 provider
         run: sh scripts/verify-extension.sh

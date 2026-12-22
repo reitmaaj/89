@@ -411,3 +411,31 @@ comparison and protected-workflow review exist; no PR can self-attest.
 ### Advisory cold-start recovery
 
 Cold refresh stages have individual bounded execution and do not recursively delete partial source trees. Warm runs restore and verify the exact database without reacquisition. All missing or invalid mandatory checkpoints fail the gate; no timeouts authorize a scan. Ubuntu package installation uses Ubuntu archive sources with bounded retries; full runs still refresh packages.
+
+## CI stabilization handover (2026-12-22)
+
+The latest warm full acceptance (Actions run 51017256255) completed in
+17m 54s, versus 26m 12s at baseline, with all 44 portable shards (132
+profiles), the candidate binary vulnerability scan and OSV SBOM scan passing.
+The cold prewarm (50884675123) completed in 12m 05s, and subsequent warm
+prewarms (50936446487, 50990322226) in 42s and 40s. The warm full runtime
+is accepted as sufficiently close to the prior 15-minute performance target.
+Network and hosted-runner scheduling introduce run-to-run variance.
+
+The final stabilization corrects repository-root package installation in
+libcat89 provider jobs. PRs request only missing packages after refreshing signed indexes; full runs
+refresh the explicitly requested packages.
+Download and configuration are separated, with bounded retries and alternate
+official Ubuntu archive sources. No missing package or failed check is accepted.
+
+Actual Git fixture tests cover leaf selection, transitive dependents,
+cross-library moves, shared-input changes and conservative full selection.
+A separate disposable draft PR against the migration branch measures a
+single-library change without modifying library sources on the migration branch.
+Keep that benchmark PR unmerged.
+
+All source-level analyzer, formatting, MSVC and container security findings
+remain mandatory and are deferred to library/content remediation. Trusted
+portable validation reuse stays inactive until its reviewed, successful main
+image and equivalence prerequisites exist. Future latency tuning is optional;
+no quality gate may be weakened to achieve a timing target.
