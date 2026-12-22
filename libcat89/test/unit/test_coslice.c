@@ -88,8 +88,7 @@ static unsigned long collect_morphs(cat89_enum *enumeration, cat89_mor **arr,
     while (!done)
     {
         mor = NULL;
-        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done),
-                 CAT89_OK);
+        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done), CAT89_OK);
         if (!done)
         {
             T_ASSERT(mor != NULL);

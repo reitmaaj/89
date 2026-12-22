@@ -23,8 +23,7 @@ static unsigned long grab_morphisms(cat89_category *cat,
     while (!done)
     {
         mor = NULL;
-        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done),
-                 CAT89_OK);
+        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done), CAT89_OK);
         if (done)
         {
             break;

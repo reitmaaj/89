@@ -85,10 +85,10 @@ cat89_status cat89_symmetric_swap(const cat89_symmetric *s, const cat89_obj *a,
                                   const cat89_obj *b, cat89_mor **out)
 {
     cat89_category *c;
-    const cat89_obj *ab;
-    const cat89_obj *ba;
-    const cat89_obj *dom;
-    const cat89_obj *cod;
+    const cat89_obj *ab = NULL;
+    const cat89_obj *ba = NULL;
+    const cat89_obj *dom = NULL;
+    const cat89_obj *cod = NULL;
     cat89_mor *f = NULL;
     cat89_status st;
 
@@ -143,7 +143,7 @@ cat89_status cat89_symmetric_check_involution(const cat89_symmetric *s,
     cat89_mor *g = NULL;
     cat89_mor *gf = NULL;
     cat89_mor *id = NULL;
-    const cat89_obj *dom;
+    const cat89_obj *dom = NULL;
     cat89_status st;
 
     if (out == NULL)
@@ -222,10 +222,10 @@ cat89_status cat89_symmetric_check_naturality(const cat89_symmetric *s,
 {
     cat89_monoidal *m = cat89_symmetric_monoidal(s);
     cat89_category *c = cat89_monoidal_category(m);
-    const cat89_obj *a;
-    const cat89_obj *b;
-    const cat89_obj *x;
-    const cat89_obj *y;
+    const cat89_obj *a = NULL;
+    const cat89_obj *b = NULL;
+    const cat89_obj *x = NULL;
+    const cat89_obj *y = NULL;
     cat89_mor *arrows[4] = {NULL, NULL, NULL, NULL};
     cat89_status st;
 
@@ -284,7 +284,7 @@ cat89_status cat89_symmetric_check_hexagon(const cat89_symmetric *s,
 {
     cat89_monoidal *m = cat89_symmetric_monoidal(s);
     cat89_category *category = cat89_monoidal_category(m);
-    const cat89_obj *bc;
+    const cat89_obj *bc = NULL;
     cat89_mor *arrows[8] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     cat89_status st;
 

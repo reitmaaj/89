@@ -35,8 +35,7 @@ static void partial_mor_close(void *ctx, cat89_mor_iter *iter)
 }
 
 static cat89_status partial_hom_open(void *ctx, const cat89_obj *dom,
-                                      const cat89_obj *cod,
-                                      cat89_mor_iter **out)
+                                     const cat89_obj *cod, cat89_mor_iter **out)
 {
     /* This adapter is used with the terminal fixture, where the only
      * hom-set contains every morphism. */
@@ -50,8 +49,7 @@ static void check_partial_enumeration(void)
     static const cat89_enum_ops ops = {
         partial_obj_open, NULL, partial_obj_close,
         partial_mor_open, NULL, partial_mor_close,
-        partial_hom_open, NULL
-    };
+        partial_hom_open, NULL};
     cat89_category *cat = NULL;
     cat89_eq *eq = NULL;
     cat89_enum *enumeration = NULL;
@@ -64,16 +62,14 @@ static void check_partial_enumeration(void)
     cat89_mor *result_mor;
     int done = 0;
 
-    T_STATUS(cat89_fixture_build(CAT89_FIX_TERMINAL, &cat, &eq,
-                                 &enumeration), CAT89_OK);
-    T_STATUS(cat89_obj_iter_open(enumeration, &oi), CAT89_OK);
-    T_STATUS(cat89_obj_iter_next(enumeration, oi, &object, &done),
+    T_STATUS(cat89_fixture_build(CAT89_FIX_TERMINAL, &cat, &eq, &enumeration),
              CAT89_OK);
+    T_STATUS(cat89_obj_iter_open(enumeration, &oi), CAT89_OK);
+    T_STATUS(cat89_obj_iter_next(enumeration, oi, &object, &done), CAT89_OK);
     T_ASSERT(!done && object != NULL);
     cat89_obj_iter_close(enumeration, oi);
     T_STATUS(cat89_identity(cat, object, &identity), CAT89_OK);
-    T_STATUS(cat89_enum_new(cat, &ops, enumeration, NULL, &partial),
-             CAT89_OK);
+    T_STATUS(cat89_enum_new(cat, &ops, enumeration, NULL, &partial), CAT89_OK);
 
     T_STATUS(cat89_obj_iter_open(partial, &oi), CAT89_OK);
     result_obj = object;

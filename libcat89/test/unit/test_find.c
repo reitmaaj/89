@@ -22,8 +22,7 @@ static void check_unique_arrows(cat89_category *cat, cat89_enum *enumeration,
     while (!done)
     {
         obj = NULL;
-        T_STATUS(cat89_obj_iter_next(enumeration, it, &obj, &done),
-                 CAT89_OK);
+        T_STATUS(cat89_obj_iter_next(enumeration, it, &obj, &done), CAT89_OK);
         if (done)
         {
             break;
