@@ -85,7 +85,7 @@ static void objects_free(const cat89_obj **arr)
 
 static void note_dupe(cat89_category *cat, cat89_mor *mor, int *out_dupe)
 {
-    ++*out_dupe;
+    *out_dupe = 1;
     cat89_mor_release(cat, mor);
 }
 
@@ -181,7 +181,7 @@ static cat89_status one_mor(cat89_category *cat, cat89_enum *en,
         }
     }
     cat89_mor_iter_close(en, it);
-    if (dupe > 0)
+    if (dupe)
     {
         if (found != NULL)
         {

@@ -82,3 +82,11 @@ Reconciled the P0 baseline against the verified libcat89 C89 artifact from requi
 This increment strengthens three categorical construction unit suites with fail-fast fixture assertions, checked iteration and operation statuses, and explicit consistency checks. GCC 14.2 strict C89/C23 syntax and linked execution passed for all three suites in both modes using a reconstructed source subset. Combined ASan/UBSan execution also passed all six combinations; LeakSanitizer could not execute under the local ptrace restriction. Hosted sanitizer and CI policies remain unchanged.
 
 The increment does not claim resolution of production reports or any decrease in report totals until a subsequent analyzer run establishes it. Clang and comprehensive hosted verification remain pending. No changes to production code, dependencies or CI infrastructure.
+
+## P0.3.2 — Production maintenance (2026-12-22)
+
+Standardized result-initialization and status handling for enumeration operations and simplified universal-object uniqueness tracking. Added a capability-contract scenario and ordinary finite-fixture tests, and strengthened existing universal-object tests. The new contract assertion failed with the original implementation and passes with the correction. No public signature or dependency changed.
+
+Local reconstructed source subset: GCC 14.2 strict C89/C23, five linked suites per mode, all passed. Combined ASan/UBSan: ten executions passed (local leak checking unavailable due to ptrace restriction, as recorded above). GCC -fanalyzer completed without diagnostics for both modified production translation units in both standards. C++98/C++23 header and linkage smoke checks passed against both C language modes.
+
+Hosted CI, Clang and CodeChecker CTU results still require verification. These corrections establish specific contract improvements but do not yet justify closing any individual baseline analyzer finding or claiming a lower report count. No CI configuration change.

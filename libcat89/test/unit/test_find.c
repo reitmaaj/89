@@ -17,19 +17,18 @@ static void check_unique_arrows(cat89_category *cat, cat89_enum *enumeration,
     cat89_status st;
 
     it = NULL;
-    if (cat89_obj_iter_open(enumeration, &it) != CAT89_OK)
-    {
-        return;
-    }
+    T_STATUS(cat89_obj_iter_open(enumeration, &it), CAT89_OK);
     done = 0;
     while (!done)
     {
         obj = NULL;
-        cat89_obj_iter_next(enumeration, it, &obj, &done);
+        T_STATUS(cat89_obj_iter_next(enumeration, it, &obj, &done),
+                 CAT89_OK);
         if (done)
         {
             break;
         }
+        T_ASSERT(obj != NULL);
         mor = NULL;
         if (from_universal)
         {
@@ -73,6 +72,7 @@ static void run(enum cat89_fixture_kind kind, int has_term, int has_init)
     else
     {
         T_STATUS(st, CAT89_NOT_FOUND);
+        T_ASSERT(term == NULL);
     }
 
     init = NULL;
@@ -86,6 +86,7 @@ static void run(enum cat89_fixture_kind kind, int has_term, int has_init)
     else
     {
         T_STATUS(st, CAT89_NOT_FOUND);
+        T_ASSERT(init == NULL);
     }
 
     cat89_enum_release(enumeration);

@@ -240,7 +240,8 @@ extern "C"
                                 const cat89_allocator *allocator,
                                 cat89_enum **out_enum);
 
-    /* Object enumeration (borrowed objects). */
+    /* Object enumeration (borrowed objects). Each next operation requires
+     * both output pointers and initializes them before backend dispatch. */
     cat89_status cat89_obj_iter_open(const cat89_enum *enumeration,
                                      cat89_obj_iter **out_iter);
 

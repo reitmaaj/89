@@ -14,6 +14,95 @@
 
 int cat89_test_failures = 0;
 
+static cat89_status partial_obj_open(void *ctx, cat89_obj_iter **out)
+{
+    return cat89_obj_iter_open(ctx, out);
+}
+
+static void partial_obj_close(void *ctx, cat89_obj_iter *iter)
+{
+    cat89_obj_iter_close(ctx, iter);
+}
+
+static cat89_status partial_mor_open(void *ctx, cat89_mor_iter **out)
+{
+    return cat89_mor_iter_open(ctx, out);
+}
+
+static void partial_mor_close(void *ctx, cat89_mor_iter *iter)
+{
+    cat89_mor_iter_close(ctx, iter);
+}
+
+static cat89_status partial_hom_open(void *ctx, const cat89_obj *dom,
+                                      const cat89_obj *cod,
+                                      cat89_mor_iter **out)
+{
+    /* This adapter is used with the terminal fixture, where the only
+     * hom-set contains every morphism. */
+    (void)dom;
+    (void)cod;
+    return cat89_mor_iter_open(ctx, out);
+}
+
+static void check_partial_enumeration(void)
+{
+    static const cat89_enum_ops ops = {
+        partial_obj_open, NULL, partial_obj_close,
+        partial_mor_open, NULL, partial_mor_close,
+        partial_hom_open, NULL
+    };
+    cat89_category *cat = NULL;
+    cat89_eq *eq = NULL;
+    cat89_enum *enumeration = NULL;
+    cat89_enum *partial = NULL;
+    cat89_obj_iter *oi = NULL;
+    cat89_mor_iter *mi = NULL;
+    const cat89_obj *object = NULL;
+    const cat89_obj *result_obj;
+    cat89_mor *identity = NULL;
+    cat89_mor *result_mor;
+    int done = 0;
+
+    T_STATUS(cat89_fixture_build(CAT89_FIX_TERMINAL, &cat, &eq,
+                                 &enumeration), CAT89_OK);
+    T_STATUS(cat89_obj_iter_open(enumeration, &oi), CAT89_OK);
+    T_STATUS(cat89_obj_iter_next(enumeration, oi, &object, &done),
+             CAT89_OK);
+    T_ASSERT(!done && object != NULL);
+    cat89_obj_iter_close(enumeration, oi);
+    T_STATUS(cat89_identity(cat, object, &identity), CAT89_OK);
+    T_STATUS(cat89_enum_new(cat, &ops, enumeration, NULL, &partial),
+             CAT89_OK);
+
+    T_STATUS(cat89_obj_iter_open(partial, &oi), CAT89_OK);
+    result_obj = object;
+    T_STATUS(cat89_obj_iter_next(partial, oi, &result_obj, &done),
+             CAT89_NOT_SUPPORTED);
+    T_ASSERT(result_obj == NULL && done == 0);
+    cat89_obj_iter_close(partial, oi);
+
+    T_STATUS(cat89_mor_iter_open(partial, &mi), CAT89_OK);
+    result_mor = identity;
+    T_STATUS(cat89_mor_iter_next(partial, mi, &result_mor, &done),
+             CAT89_NOT_SUPPORTED);
+    T_ASSERT(result_mor == NULL && done == 0);
+    cat89_mor_iter_close(partial, mi);
+
+    T_STATUS(cat89_hom_iter_open(partial, object, object, &mi), CAT89_OK);
+    result_mor = identity;
+    T_STATUS(cat89_hom_iter_next(partial, mi, &result_mor, &done),
+             CAT89_NOT_SUPPORTED);
+    T_ASSERT(result_mor == NULL && done == 0);
+    cat89_hom_iter_close(partial, mi);
+
+    cat89_enum_release(partial);
+    cat89_mor_release(cat, identity);
+    cat89_eq_release(eq);
+    cat89_enum_release(enumeration);
+    cat89_category_release(cat);
+}
+
 static unsigned long count_objects(cat89_enum *enumeration)
 {
     cat89_obj_iter *it = NULL;
@@ -99,6 +188,7 @@ static void check_fixture(enum cat89_fixture_kind kind,
 int main(void)
 {
     T_START();
+    check_partial_enumeration();
     check_fixture(CAT89_FIX_TERMINAL, 1, 1);
     check_fixture(CAT89_FIX_DISCRETE2, 2, 2);
     check_fixture(CAT89_FIX_ARROW, 2, 3);

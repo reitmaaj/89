@@ -106,6 +106,11 @@ cat89_status cat89_obj_iter_next(const cat89_enum *enumeration,
         return CAT89_INVALID;
     }
     *out_done = 0;
+    if (out_obj == NULL)
+    {
+        return CAT89_INVALID;
+    }
+    *out_obj = NULL;
     if (enumeration == NULL)
     {
         return CAT89_INVALID;
@@ -169,6 +174,11 @@ cat89_status cat89_mor_iter_next(const cat89_enum *enumeration,
         return CAT89_INVALID;
     }
     *out_done = 0;
+    if (out_mor == NULL)
+    {
+        return CAT89_INVALID;
+    }
+    *out_mor = NULL;
     if (enumeration == NULL)
     {
         return CAT89_INVALID;
@@ -242,28 +252,7 @@ cat89_status cat89_hom_iter_next(const cat89_enum *enumeration,
                                  cat89_mor_iter *iter, cat89_mor **out_mor,
                                  int *out_done)
 {
-    cat89_status st;
-
-    if (out_done == NULL)
-    {
-        return CAT89_INVALID;
-    }
-    *out_done = 0;
-    if (enumeration == NULL)
-    {
-        return CAT89_INVALID;
-    }
-    if (enumeration->ops.mor_iter_next == NULL)
-    {
-        return CAT89_NOT_SUPPORTED;
-    }
-    if (iter == NULL)
-    {
-        return CAT89_INVALID;
-    }
-    st = enumeration->ops.mor_iter_next(enumeration->ctx, iter, out_mor,
-                                        out_done);
-    return st;
+    return cat89_mor_iter_next(enumeration, iter, out_mor, out_done);
 }
 
 void cat89_hom_iter_close(const cat89_enum *enumeration, cat89_mor_iter *iter)
