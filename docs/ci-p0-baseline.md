@@ -74,3 +74,11 @@ Artifact name, GitHub artifact ID, SHA-256:
 | libstring89-static-analysis-c89 | 17327804602 | `769f404927bc7909556cc32ad0c05c78197e722065c959a0fe95cbf877ea8473` |
 | libunicode89-static-analysis-c23 | 17328288455 | `36e0aef36388e57fa181eaae3d8b109260882a90961c3032fe59cadcb48edad0` |
 | libunicode89-static-analysis-c89 | 17328034822 | `fcd9fa9ac6d964e1741cc415f0b840a3ddb109bddc04ab4153805488b0bf0649` |
+
+## P0.3 — First maintenance increment (2026-12-22)
+
+Reconciled the P0 baseline against the verified libcat89 C89 artifact from required CI run 51017256255 (artifact 17528913485). It again contains 69 occurrences and 57 distinct findings. The branch advanced from the baseline audit commit without modifications under library directories.
+
+This increment strengthens three categorical construction unit suites with fail-fast fixture assertions, checked iteration and operation statuses, and explicit consistency checks. GCC 14.2 strict C89/C23 syntax and linked execution passed for all three suites in both modes using a reconstructed source subset. Combined ASan/UBSan execution also passed all six combinations; LeakSanitizer could not execute under the local ptrace restriction. Hosted sanitizer and CI policies remain unchanged.
+
+The increment does not claim resolution of production reports or any decrease in report totals until a subsequent analyzer run establishes it. Clang and comprehensive hosted verification remain pending. No changes to production code, dependencies or CI infrastructure.

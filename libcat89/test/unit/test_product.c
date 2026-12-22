@@ -128,51 +128,50 @@ static unsigned long collect_morphs(cat89_category *cat,
     cat89_mor **arr;
     int done;
     unsigned long n;
+    unsigned long capacity;
 
     it = NULL;
     mor = NULL;
-    if (cat89_mor_iter_open(enumeration, &it) != CAT89_OK)
-    {
-        return 0;
-    }
+    T_STATUS(cat89_mor_iter_open(enumeration, &it), CAT89_OK);
     done = 0;
     n = 0;
     while (!done)
     {
         mor = NULL;
-        cat89_mor_iter_next(enumeration, it, &mor, &done);
+        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done),
+                 CAT89_OK);
         if (!done)
         {
+            T_ASSERT(mor != NULL);
             cat89_mor_release(cat, mor);
             n = n + 1;
         }
     }
     cat89_mor_iter_close(enumeration, it);
 
-    arr = (cat89_mor **)malloc(n * sizeof(cat89_mor *));
-    if (arr == NULL)
-    {
-        return 0;
-    }
+    capacity = n;
+    T_ASSERT(capacity > 0);
+    arr = (cat89_mor **)calloc(capacity, sizeof(*arr));
+    T_ASSERT(arr != NULL);
     it = NULL;
-    if (cat89_mor_iter_open(enumeration, &it) != CAT89_OK)
-    {
-        free(arr);
-        return 0;
-    }
+    T_STATUS(cat89_mor_iter_open(enumeration, &it), CAT89_OK);
     done = 0;
     n = 0;
     while (!done)
     {
         mor = NULL;
-        cat89_mor_iter_next(enumeration, it, &mor, &done);
+        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done),
+                 CAT89_OK);
         if (!done)
         {
+            T_ASSERT(mor != NULL);
+            T_ASSERT(n < capacity);
             arr[n] = mor;
             n = n + 1;
         }
     }
     cat89_mor_iter_close(enumeration, it);
+    T_ASSERT(n == capacity);
     (void)cat;
     *out = arr;
     return n;
@@ -195,8 +194,8 @@ static int composable(cat89_category *cat, const cat89_mor *g,
     const cat89_obj *codf;
     const cat89_obj *domg;
 
-    cat89_cod(cat, f, &codf);
-    cat89_dom(cat, g, &domg);
+    T_STATUS(cat89_cod(cat, f, &codf), CAT89_OK);
+    T_STATUS(cat89_dom(cat, g, &domg), CAT89_OK);
     return cat89_obj_same(cat, codf, domg) != 0;
 }
 
@@ -353,8 +352,8 @@ static int is_identity(cat89_category *cat, const cat89_mor *m)
     const cat89_obj *d;
     const cat89_obj *c;
 
-    cat89_dom(cat, m, &d);
-    cat89_cod(cat, m, &c);
+    T_STATUS(cat89_dom(cat, m, &d), CAT89_OK);
+    T_STATUS(cat89_cod(cat, m, &c), CAT89_OK);
     return cat89_obj_same(cat, d, c) != 0;
 }
 
@@ -391,6 +390,7 @@ static void real_composition(void)
 
     base_build(CAT89_FIX_COMP2, &l);
     base_build(CAT89_FIX_COMP2, &r);
+    T_ASSERT(l.nmorphs == r.nmorphs);
     T_STATUS(cat89_product_category_new(l.cat, r.cat, NULL, &product),
              CAT89_OK);
     T_STATUS(make_product_eq(product, l.eq, r.eq, &peq), CAT89_OK);

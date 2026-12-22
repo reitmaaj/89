@@ -82,23 +82,20 @@ static unsigned long collect_morphs(cat89_enum *enumeration, cat89_mor **arr,
 
     it = NULL;
     mor = NULL;
-    if (cat89_mor_iter_open(enumeration, &it) != CAT89_OK)
-    {
-        return 0;
-    }
+    T_STATUS(cat89_mor_iter_open(enumeration, &it), CAT89_OK);
     done = 0;
     n = 0;
     while (!done)
     {
         mor = NULL;
-        cat89_mor_iter_next(enumeration, it, &mor, &done);
+        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done),
+                 CAT89_OK);
         if (!done)
         {
-            if (n < capacity)
-            {
-                arr[n] = mor;
-                n = n + 1;
-            }
+            T_ASSERT(mor != NULL);
+            T_ASSERT(n < capacity);
+            arr[n] = mor;
+            n = n + 1;
         }
     }
     cat89_mor_iter_close(enumeration, it);
@@ -111,8 +108,8 @@ static int composable(cat89_category *cat, const cat89_mor *g,
     const cat89_obj *codf;
     const cat89_obj *domg;
 
-    cat89_cod(cat, f, &codf);
-    cat89_dom(cat, g, &domg);
+    T_STATUS(cat89_cod(cat, f, &codf), CAT89_OK);
+    T_STATUS(cat89_dom(cat, g, &domg), CAT89_OK);
     return cat89_obj_same(cat, codf, domg) != 0;
 }
 
@@ -157,7 +154,7 @@ int main(void)
         cat89_fixture_build(CAT89_FIX_C2_GROUPOID, &cat, &eq, &enumeration),
         CAT89_OK);
     n = collect_morphs(enumeration, morphs, MAXMOR);
-    T_EQ_UL(n, 2);
+    T_ASSERT(n == 2);
 
     source = NULL;
     T_STATUS(cat89_dom(cat, morphs[0], &source), CAT89_OK);
@@ -181,7 +178,7 @@ int main(void)
                  CAT89_OK);
         no = no + 1;
     }
-    T_EQ_UL(no, 2);
+    T_ASSERT(no == 2);
 
     T_STATUS(make_coslice_eq(coslice, eq, &ceq), CAT89_OK);
 
@@ -218,6 +215,8 @@ int main(void)
                                            &cand);
                 if (st == CAT89_OK)
                 {
+                    T_ASSERT(cand != NULL);
+                    T_ASSERT(nc < MAXPM);
                     pm[nc] = cand;
                     nc = nc + 1;
                 }

@@ -18,23 +18,20 @@ static unsigned long grab_morphisms(cat89_category *cat,
     int done = 0;
     unsigned long n = 0;
 
-    if (cat89_mor_iter_open(enumeration, &it) != CAT89_OK)
-    {
-        return 0;
-    }
+    T_STATUS(cat89_mor_iter_open(enumeration, &it), CAT89_OK);
     done = 0;
     while (!done)
     {
         mor = NULL;
-        cat89_mor_iter_next(enumeration, it, &mor, &done);
+        T_STATUS(cat89_mor_iter_next(enumeration, it, &mor, &done),
+                 CAT89_OK);
         if (done)
         {
             break;
         }
-        if (n < cap)
-        {
-            out[n] = mor;
-        }
+        T_ASSERT(mor != NULL);
+        T_ASSERT(n < cap);
+        out[n] = mor;
         n = n + 1;
     }
     cat89_mor_iter_close(enumeration, it);
@@ -68,7 +65,7 @@ static void test_opposite_comp2(void)
     T_STATUS(cat89_fixture_build(CAT89_FIX_COMP2, &base, &eq, &enumeration),
              CAT89_OK);
     n = grab_morphisms(base, enumeration, mors, 6);
-    T_EQ_UL(n, 6);
+    T_ASSERT(n == 6);
     f = mors[3];
     g = mors[4];
     h = mors[5];
@@ -82,8 +79,8 @@ static void test_opposite_comp2(void)
 
     /* objects are reversed: dom_op(f_op)=cod_base(f), cod_op(f_op)=dom_base(f).
      */
-    cat89_dom(base, f, &a);
-    cat89_cod(base, f, &b);
+    T_STATUS(cat89_dom(base, f, &a), CAT89_OK);
+    T_STATUS(cat89_cod(base, f, &b), CAT89_OK);
     T_STATUS(cat89_dom(op, f_op, &d), CAT89_OK);
     T_STATUS(cat89_cod(op, f_op, &cc), CAT89_OK);
     T_ASSERT(cat89_obj_same(op, d, b));
@@ -99,7 +96,7 @@ static void test_opposite_comp2(void)
     T_EQ_UL(equal, 1);
 
     /* dom/cod of the composite in op: dom = cod_base(h), cod = dom_base(h). */
-    cat89_cod(base, h, &codf);
+    T_STATUS(cat89_cod(base, h, &codf), CAT89_OK);
     T_STATUS(cat89_dom(op, composed, &d), CAT89_OK);
     T_STATUS(cat89_cod(op, composed, &cc), CAT89_OK);
     T_ASSERT(cat89_obj_same(op, d, codf));
