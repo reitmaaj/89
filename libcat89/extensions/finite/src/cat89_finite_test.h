@@ -5,6 +5,7 @@
 #include <cat89/finite.h>
 
 /* Internal test hooks; not part of the installed API. */
+int cat89_test_finite_can_append(size_t count);
 cat89_status cat89_test_finite_build_unchecked(cat89_finite_builder *builder,
                                                cat89_category **out_category,
                                                cat89_eq **out_eq,

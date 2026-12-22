@@ -1,11 +1,25 @@
 /* cat89_test_finite.c - finite backend: builder, store, category, eq, enum. */
+#include "../../extensions/finite/src/cat89_finite_test.h"
 #include "cat89.h"
 #include <cat89/finite.h>
 #include <fault_alloc.h>
+#include <limits.h>
 #include <stddef.h>
 #include <test.h>
 
 int cat89_test_failures = 0;
+
+static void test_finite_count_range(void)
+{
+    size_t limit = (size_t)ULONG_MAX;
+
+    T_ASSERT(cat89_test_finite_can_append(0));
+    if (limit == ULONG_MAX)
+    {
+        T_ASSERT(cat89_test_finite_can_append(limit - 1));
+        T_ASSERT(!cat89_test_finite_can_append(limit));
+    }
+}
 
 /* Monoid on one object: morphisms 0=e (identity), 1=a, a o a = a. */
 static cat89_status build_monoid(cat89_category **out_cat, cat89_eq **out_eq,
@@ -806,6 +820,7 @@ static void test_fb05_build_allocfail(void)
 int main(void)
 {
     T_START();
+    test_finite_count_range();
     test_monoid_compose_and_eq();
     test_d2_enumeration_and_domain();
     test_validate_rejects_missing_identity();

@@ -40,6 +40,23 @@ struct cat89_finite_builder
 
 /* ------------------------------------------------------------- builder */
 
+/* Store counts and identifiers use unsigned long, including on LLP64. */
+static int finite_can_append(size_t count)
+{
+    return count < FIN_SENTINEL;
+}
+
+static cat89_status finite_vec_push(cat89_extension_vec *vec,
+                                    const cat89_allocator *allocator,
+                                    const void *elem)
+{
+    if (!finite_can_append(vec->len))
+    {
+        return CAT89_NOMEM;
+    }
+    return cat89_extension_vec_push(vec, allocator, elem);
+}
+
 cat89_status cat89_finite_builder_new(const cat89_allocator *allocator,
                                       cat89_finite_builder **out_builder)
 {
@@ -84,7 +101,7 @@ builder_mor(const cat89_finite_builder *builder, unsigned long i)
 }
 
 static unsigned long builder_ident(const cat89_finite_builder *builder,
-                                   unsigned long obj)
+                                   size_t obj)
 {
     const unsigned long *ids = (const unsigned long *)builder->ident.data;
     return ids[obj];
@@ -106,13 +123,12 @@ cat89_status cat89_finite_add_object(cat89_finite_builder *builder,
         return CAT89_INVALID;
     }
     sentinel = FIN_SENTINEL;
-    st = cat89_extension_vec_push(&builder->ident, &builder->allocator,
-                                  &sentinel);
+    st = finite_vec_push(&builder->ident, &builder->allocator, &sentinel);
     if (st != CAT89_OK)
     {
         return st;
     }
-    *out_id = builder->ident.len - 1;
+    *out_id = (cat89_finite_obj_id)(builder->ident.len - 1);
     return CAT89_OK;
 }
 
@@ -143,12 +159,12 @@ cat89_status cat89_finite_add_morphism(cat89_finite_builder *builder,
     }
     row.dom = dom;
     row.cod = cod;
-    st = cat89_extension_vec_push(&builder->mors, &builder->allocator, &row);
+    st = finite_vec_push(&builder->mors, &builder->allocator, &row);
     if (st != CAT89_OK)
     {
         return st;
     }
-    *out_id = builder->mors.len - 1;
+    *out_id = (cat89_finite_mor_id)(builder->mors.len - 1);
     return CAT89_OK;
 }
 
@@ -202,7 +218,7 @@ cat89_status cat89_finite_set_composition(cat89_finite_builder *builder,
     row.g = g;
     row.f = f;
     row.result = result;
-    st = cat89_extension_vec_push(&builder->comps, &builder->allocator, &row);
+    st = finite_vec_push(&builder->comps, &builder->allocator, &row);
     return st;
 }
 
@@ -1234,9 +1250,10 @@ static cat89_status store_build(const cat89_finite_builder *builder,
     }
     store->refs = 1;
     store->allocator = builder->allocator;
-    store->n_obj = builder->ident.len;
-    store->n_mor = builder->mors.len;
-    store->n_comp = builder->comps.len;
+    /* finite_vec_push maintains the representable-count invariant. */
+    store->n_obj = (unsigned long)builder->ident.len;
+    store->n_mor = (unsigned long)builder->mors.len;
+    store->n_comp = (unsigned long)builder->comps.len;
     store->obj_mem = NULL;
     store->dom = NULL;
     store->cod = NULL;
@@ -1360,6 +1377,11 @@ cat89_status cat89_finite_build(cat89_finite_builder *builder,
 }
 
 #ifdef CAT89_TESTING
+
+int cat89_test_finite_can_append(size_t count)
+{
+    return finite_can_append(count);
+}
 
 cat89_status cat89_test_finite_build_unchecked(cat89_finite_builder *builder,
                                                cat89_category **out_category,
