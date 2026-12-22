@@ -1,0 +1,7 @@
+depends("app", "httpd").
+depends("app", "db").
+depends("httpd", "libssl").
+depends("db", "libssl").
+depends("libssl", "libc").
+requires(x, y) :- depends(x, y).
+requires(x, z) :- depends(x, y), requires(y, z).

@@ -1,0 +1,2 @@
+Exhaustive reference solver for constraint problems. Work limit counts
+complete assignments. An exhausted bound returns UNKNOWN, never UNSAT.

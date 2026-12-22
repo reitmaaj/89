@@ -1,0 +1,6 @@
+Exact finite-set left and right factorization as finite-domain constraints.
+Depends on FinSet and the solver-independent constraint interface, not on
+any particular solver. Returned assignments become ordinary FinSet
+morphisms and the original categorical equation is checked independently.
+The initial right-factor encoding scans the codomain of the unknown factor
+for each input; indexed fibre reuse is a subsequent optimization.

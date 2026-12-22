@@ -1,0 +1,3 @@
+Immutable typed graph presentations and path representatives of the quotient
+category. Bidirectional bounded congruence search reports EQUAL, DISTINCT
+only on exhaustive proof, or UNKNOWN. No mandatory decidable equality.

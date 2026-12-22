@@ -1,0 +1,5 @@
+edge("a", "b").
+edge("b", "c").
+edge("c", "d").
+from_a("a").
+from_a(y) :- from_a(x), edge(x, y).

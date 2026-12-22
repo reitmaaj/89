@@ -1,0 +1,7 @@
+datalog89_eval_add_fact
+datalog89_eval_add_rule
+datalog89_eval_create
+datalog89_eval_destroy
+datalog89_eval_run
+datalog89_status_message
+datalog89_status_name

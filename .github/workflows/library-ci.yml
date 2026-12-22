@@ -1,0 +1,313 @@
+name: Reusable library checks
+on:
+  workflow_call:
+    inputs:
+      library:
+        type: string
+        required: true
+      trusted-profiles:
+        type: string
+        default: '{}'
+permissions:
+  contents: read
+jobs:
+  portable:
+    name: ${{ matrix.compiler }} / ${{ matrix.standard }} / all portable modes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        standard: [c89, c23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - name: Install compilers and public dependencies
+        run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libclang-rt-19-dev libsqlite3-dev
+      - name: Prepare optional compiler cache
+        if: github.event_name == 'pull_request'
+        id: ccache
+        run: |
+          if command -v ccache >/dev/null || bash scripts/ci/install_packages.sh ccache; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+            echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"
+            echo "CCACHE_MAXSIZE=96M" >> "$GITHUB_ENV"
+            echo "CCACHE_SLOPPINESS=" >> "$GITHUB_ENV"
+            echo "CI_USE_CCACHE=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Optional compiler cache unavailable; using fresh compilation"
+          fi
+      - name: Fingerprint compiler-cache inputs
+        if: steps.ccache.outputs.enabled == 'true'
+        id: fingerprint
+        env:
+          LIBRARY: ${{ inputs.library }}
+          PROFILE: ${{ matrix.compiler }}/${{ matrix.standard }}/portable-modes
+        run: |
+          set -e
+          key=$(python3 scripts/ci/fingerprint.py --library "$LIBRARY" --profile "$PROFILE")
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore compiler objects
+        id: restore-ccache
+        if: steps.ccache.outputs.enabled == 'true'
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ steps.fingerprint.outputs.key }}
+          restore-keys: |
+            ccache-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-
+      - name: Reset compiler cache statistics
+        if: steps.ccache.outputs.enabled == 'true'
+        run: |
+          if ! ccache --zero-stats; then
+            echo "::warning::Compiler cache initialization failed; disabling cache"
+            echo "CI_USE_CCACHE=0" >> "$GITHUB_ENV"
+          fi
+      - name: Execute debug, release and sanitizer verification in separate clean worktrees
+        env:
+          LIBRARY: ${{ inputs.library }}
+          COMPILER: ${{ matrix.compiler }}
+          STANDARD: ${{ matrix.standard }}
+          TRUSTED_PORTABLE_PROFILES: ${{ github.event_name == 'pull_request' && inputs.trusted-profiles || '{}' }}
+        run: bash scripts/ci/run_portable_profiles.sh "$LIBRARY" "$COMPILER" "$STANDARD" "$RUNNER_TEMP/portable-results"
+      - name: Report compiler cache statistics
+        if: always() && steps.ccache.outputs.enabled == 'true'
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - name: Save compiler objects after successful verification
+        if: success() && env.CI_USE_CCACHE == '1' && steps.restore-ccache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ steps.fingerprint.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: "${{ inputs.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-portable-results"
+          path: ${{ runner.temp }}/portable-results/
+          retention-days: 7
+          if-no-files-found: error
+  gcc-analysis:
+    name: GCC / ${{ matrix.standard }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [c89, c23]
+        mode: [fanalyzer, lto]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: bash scripts/ci/install_packages.sh gcc-14 g++-14 binutils
+      - run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" gcc "${{ matrix.standard }}" "${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-gcc-${{ matrix.standard }}-${{ matrix.mode }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  analysis:
+    name: Clang static checks / ${{ matrix.standard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 270
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [c89, c23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: bash scripts/ci/install_packages.sh clang-19 clang-tidy-19 clang-tools-19 cppcheck python3-venv
+      - name: Build once and collect real compilation commands
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/build" bash scripts/ci/build.sh "${{ inputs.library }}" clang "${{ matrix.standard }}" test
+      - name: clang-tidy
+        if: always() && !cancelled()
+        timeout-minutes: 90
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis-tidy" bash scripts/ci/analyze.sh "${{ inputs.library }}" tidy
+      - name: Cppcheck
+        if: always() && !cancelled()
+        timeout-minutes: 90
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis-cppcheck" bash scripts/ci/analyze.sh "${{ inputs.library }}" cppcheck
+      - name: Install CodeChecker CTU driver
+        id: ctu-setup
+        if: always() && !cancelled()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/codechecker"
+          "$RUNNER_TEMP/codechecker/bin/pip" install codechecker
+          echo "$RUNNER_TEMP/codechecker/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/llvm"
+          for tool in clang clang++ clang-tidy clang-extdef-mapping; do
+            ln -s "$(command -v "$tool-19")" "$RUNNER_TEMP/llvm/$tool"
+          done
+          echo "$RUNNER_TEMP/llvm" >> "$GITHUB_PATH"
+      - name: CodeChecker CTU
+        if: always() && !cancelled()
+        timeout-minutes: 90
+        run: python3 scripts/ci/capture.py ".ci-results/${{ inputs.library }}/analysis-ctu" bash scripts/ci/analyze.sh "${{ inputs.library }}" ctu
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "${{ inputs.library }}-static-analysis-${{ matrix.standard }}"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  msvc:
+    name: Windows / MSVC ${{ matrix.standard }} and C++ latest portability
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [default, c17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - run: python scripts/ci/capture.py ".ci-results/${{ inputs.library }}/msvc" python scripts/ci/msvc.py "${{ inputs.library }}" "${{ matrix.standard }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-msvc-${{ matrix.standard }}-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  supplementary:
+    name: Native convention and deeper tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - name: Install tools for native supplementary recipes
+        if: contains(fromJSON('["libcat89","libdatalog89","libunicode89","libstring89","libjson89","libdlx89","librepl89"]'), inputs.library)
+        run: bash scripts/ci/install_packages.sh clang-19 clang-tools-19 valgrind gcc-multilib g++-multilib
+      - working-directory: ${{ inputs.library }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.library }}" in
+            libcat89|libdatalog89|libunicode89) just api-convention error-convention ;;
+            libstring89) just api-convention error-convention valgrind test32 ;;
+            libjson89) just api-convention error-convention valgrind test32 ;;
+            libdlx89) just api-convention error-convention valgrind coverage coverage-selftest ;;
+            librepl89) just lint-split api-convention error-convention ;;
+            libre89) echo 'Native regex, generated-code, private and derivative suites run in the main matrix.' ;;
+            libdlq89|libpmr89|libmcmc89) echo 'No additional native convention/Valgrind recipe in imported project.' ;;
+            *) exit 2 ;;
+          esac
+  extended:
+    name: Linux / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [32-bit, coverage, valgrind]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - name: Install GCC and analysis tools
+        run: bash scripts/ci/install_packages.sh gcc-14 g++-14 valgrind gcovr
+      - name: Install multilib
+        if: matrix.mode == '32-bit'
+        run: |
+          bash scripts/ci/install_packages.sh gcc-14-multilib g++-14-multilib
+      - name: Build and verify
+        env:
+          LIBRARY: ${{ inputs.library }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          case "$MODE" in
+            32-bit) bash scripts/ci/build.sh "$LIBRARY" gcc c89 release 32 ;;
+            coverage)
+              bash scripts/ci/build.sh "$LIBRARY" gcc c89 coverage
+              gcovr --root "$LIBRARY" --gcov-executable gcov-14 --json-summary ".ci-results/$LIBRARY/coverage-summary.json" "$LIBRARY/build"
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["line_total"] > 0, "missing coverage"' ".ci-results/$LIBRARY/coverage-summary.json"
+              ;;
+            valgrind) bash scripts/ci/build.sh "$LIBRARY" gcc c89 valgrind ;;
+            *) exit 2 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.mode == 'coverage'
+        with:
+          name: ${{ inputs.library }}-coverage
+          path: .ci-results/${{ inputs.library }}/coverage-summary.json
+          if-no-files-found: error
+  formatting:
+    name: Formatting (configured projects)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/ci/install_packages.sh clang-format-19
+      - env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          if [[ ! -f "$LIBRARY/.clang-format" ]]; then
+            echo "No checked-in format policy; formatting check not applicable."
+          else
+            git ls-files -z -- "$LIBRARY/*.c" "$LIBRARY/*.h" "$LIBRARY/*.cpp" "$LIBRARY/*.hpp" |
+              xargs -0 -r clang-format-19 --dry-run --Werror
+          fi
+      - name: Produce formatter patch for review
+        if: failure()
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          test -f "$LIBRARY/.clang-format"
+          git ls-files -z -- "$LIBRARY/*.c" "$LIBRARY/*.h" "$LIBRARY/*.cpp" "$LIBRARY/*.hpp" |
+            xargs -0 -r clang-format-19 -i
+          git diff --binary -- "$LIBRARY" > "$RUNNER_TEMP/format.patch"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: "${{ inputs.library }}-format-patch"
+          path: ${{ runner.temp }}/format.patch
+          if-no-files-found: warn
+  iwyu:
+    name: Include dependency analysis (C89 configuration)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - run: bash scripts/ci/install_packages.sh clang-19 iwyu
+      - env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/build" bash scripts/ci/build.sh "$LIBRARY" clang c89 test
+          include-what-you-use --version
+          driver=$(command -v iwyu_tool || command -v iwyu_tool.py)
+          python3 scripts/ci/capture.py ".ci-results/$LIBRARY/iwyu" "$driver" -p ".ci-results/$LIBRARY" -j 2 -- -Xiwyu --mapping_file="$GITHUB_WORKSPACE/scripts/ci/iwyu.imp" -Xiwyu --error=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "${{ inputs.library }}-iwyu-diagnostics"
+          path: .ci-results/${{ inputs.library }}/
+          if-no-files-found: warn
+  gate:
+    name: Library verification complete
+    if: always()
+    runs-on: ubuntu-24.04
+    needs: [portable, gcc-analysis, analysis, msvc, supplementary, extended, formatting, iwyu]
+    env:
+      RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ["RESULTS"])
+          expected = {"portable", "gcc-analysis", "analysis", "msvc", "supplementary", "extended", "formatting", "iwyu"}
+          if set(results) != expected or any(job["result"] != "success" for job in results.values()):
+              raise SystemExit("Library checks incomplete: " + json.dumps(results))
+          PY

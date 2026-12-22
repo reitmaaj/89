@@ -1,0 +1,2 @@
+Exhaustive universal-object discovery for standard finite diagram shapes.
+Public API: cat89/find.h. Depends on shape and the mathematical foundation.

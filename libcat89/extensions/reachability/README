@@ -1,0 +1,2 @@
+Indexed finite-set reachability and incremental least fixed-point maintenance.
+Public API: cat89/finset_reachability.h. Depends on finset.

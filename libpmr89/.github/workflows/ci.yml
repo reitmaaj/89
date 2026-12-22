@@ -1,0 +1,70 @@
+name: C89
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - run: just test examples
+        env:
+          CC: ${{ matrix.cc }}
+      - run: just sanitize
+        env:
+          CC: ${{ matrix.cc }}
+  # The string dependency is private. Do not copy it into this public repo.
+  # Fork pull requests receive no secrets and run the core job only.
+  text:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      UNICODE89: .deps/libunicode89
+      STRING89: .deps/libstring89
+    steps:
+      - name: Check dependency credential
+        id: credential
+        env:
+          TOKEN: ${{ secrets.LIBSTRING89_READ_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Text integration skipped: LIBSTRING89_READ_TOKEN not configured"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.credential.outputs.enabled == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: steps.credential.outputs.enabled == 'true'
+        with:
+          repository: reitmaaj/libunicode89
+          ref: 8567a49a8784a07e96f73b97402f6582df0e8dfc
+          path: .deps/libunicode89
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: steps.credential.outputs.enabled == 'true'
+        with:
+          repository: reitmaaj/libstring89
+          ref: 9be4d604bcc63e31000eabd61e2b466313cb937e
+          path: .deps/libstring89
+          token: ${{ secrets.LIBSTRING89_READ_TOKEN }}
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+        if: steps.credential.outputs.enabled == 'true'
+      - run: just text-test text-fault text-examples
+        if: steps.credential.outputs.enabled == 'true'
+      - run: printf '1\n1\n1\n0\n' | ./build/text_adventure examples/adventure.pmr
+        if: steps.credential.outputs.enabled == 'true'
+      - run: just text-sanitize
+        if: steps.credential.outputs.enabled == 'true'

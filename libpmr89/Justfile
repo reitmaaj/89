@@ -1,0 +1,75 @@
+set shell := ["sh", "-eu", "-c"]
+
+CC := env_var_or_default("CC", "gcc")
+CXX := env_var_or_default("CXX", "g++")
+CFLAGS := env_var_or_default("CFLAGS", "")
+UNICODE89 := env_var_or_default("UNICODE89", "../libunicode89")
+STRING89 := env_var_or_default("STRING89", "../libstring89")
+REPL89 := env_var_or_default("REPL89", "../librepl89")
+STRICT := "-std=c89 -pedantic-errors -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wundef -Wshadow -Wformat=2"
+
+TEXT_SRC := "src/pmr89_text_symbols.c src/pmr89_text_parse.c src/pmr89_text_print.c"
+TEXT_LIB := "build/libpmr89_text.a build/libpmr89.a"
+
+default: build
+
+build:
+    mkdir -p build
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude -c src/pmr89.c -o build/pmr89.o
+    ar rcs build/libpmr89.a build/pmr89.o
+
+test: build
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude test/test_pmr89.c build/libpmr89.a -o build/test_pmr89
+    ./build/test_pmr89
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude test/header.c build/libpmr89.a -o build/header-c
+    ./build/header-c
+    {{CXX}} -std=c++23 -pedantic-errors -Wall -Wextra -Werror {{CFLAGS}} -Iinclude test/header.cpp build/libpmr89.a -o build/header-cpp
+    ./build/header-cpp
+
+examples: build
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude examples/adventure.c build/libpmr89.a -o build/adventure
+
+sanitize:
+    CFLAGS="-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all" just test
+
+# Text support is optional. libstring89 builds its libunicode89 dependency.
+text-deps:
+    unicode=$(cd "{{UNICODE89}}" && pwd); cd "{{STRING89}}" && CC="{{CC}}" UNICODE89="$unicode" just build
+
+text-build: build text-deps
+    mkdir -p build/text
+    for f in {{TEXT_SRC}}; do name=$(basename "$f" .c); {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude -I"{{STRING89}}/include" -I"{{UNICODE89}}/include" -c "$f" -o "build/text/$name.o"; done
+    rm -f build/libpmr89_text.a
+    ar rcs build/libpmr89_text.a build/text/*.o
+
+text-test: text-build
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude -I"{{STRING89}}/include" -I"{{UNICODE89}}/include" test/test_text.c {{TEXT_LIB}} "{{STRING89}}/build/libstring89.a" "{{UNICODE89}}/build/libunicode89.a" -o build/test_text
+    ./build/test_text
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude -I"{{STRING89}}/include" -I"{{UNICODE89}}/include" test/text_header.c {{TEXT_LIB}} "{{STRING89}}/build/libstring89.a" "{{UNICODE89}}/build/libunicode89.a" -o build/text-header-c
+    ./build/text-header-c
+    {{CXX}} -std=c++23 -pedantic-errors -Wall -Wextra -Werror {{CFLAGS}} -Iinclude -I"{{STRING89}}/include" -I"{{UNICODE89}}/include" test/text_header.cpp {{TEXT_LIB}} "{{STRING89}}/build/libstring89.a" "{{UNICODE89}}/build/libunicode89.a" -o build/text-header-cpp
+    ./build/text-header-cpp
+
+# GNU/ELF allocation fault injection, separate from the portable suite.
+text-fault: text-build
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude -I"{{STRING89}}/include" -I"{{UNICODE89}}/include" test/test_text_fault.c {{TEXT_LIB}} "{{STRING89}}/build/libstring89.a" "{{UNICODE89}}/build/libunicode89.a" -Wl,--wrap=malloc -Wl,--wrap=realloc -o build/test_text_fault
+    ./build/test_text_fault
+
+text-examples: text-build
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude -I"{{STRING89}}/include" -I"{{UNICODE89}}/include" examples/text_adventure.c {{TEXT_LIB}} "{{STRING89}}/build/libstring89.a" "{{UNICODE89}}/build/libunicode89.a" -o build/text_adventure
+
+text-sanitize:
+    CFLAGS="-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all" just text-test text-fault
+
+clean:
+    rm -rf build
+
+# The editor is an optional dependency of the example only. Its Makefile
+# defaults to a sibling Unicode checkout; pass an absolute include path so
+# custom dependency locations work as well.
+pmri: text-build
+    unicode=$(cd "{{UNICODE89}}" && pwd); make -C "{{REPL89}}" CC="{{CC}}" CFLAGS="{{STRICT}} -Wno-long-long -Iinclude -Isrc -I$unicode/include {{CFLAGS}}" librepl89
+    {{CC}} {{STRICT}} {{CFLAGS}} -Iinclude -I"{{STRING89}}/include" -I"{{UNICODE89}}/include" -I"{{REPL89}}/include" examples/pmri.c {{TEXT_LIB}} "{{REPL89}}/build/librepl89.a" "{{STRING89}}/build/libstring89.a" "{{UNICODE89}}/build/libunicode89.a" -o build/pmri
+
+pmri-test: pmri
+    sh test/test_pmri.sh ./build/pmri

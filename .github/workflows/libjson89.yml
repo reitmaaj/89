@@ -1,0 +1,10 @@
+name: libjson89
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/library-ci.yml
+    with:
+      library: libjson89

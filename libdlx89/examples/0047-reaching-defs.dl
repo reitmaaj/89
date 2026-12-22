@@ -1,0 +1,11 @@
+def("d1", "x").
+def("d2", "y").
+use("u1", "x").
+use("u2", "y").
+flow("d1", "d2").
+flow("d2", "u1").
+flow("d2", "u2").
+reaches(d, e) :- flow(d, e).
+reaches(d, e) :- flow(d, m), reaches(m, e).
+def_reaches(d, u) :- reaches(d, u), use(u, n).
+live(d, n) :- def(d, n), reaches(d, u), use(u, n).

@@ -1,0 +1,3 @@
+Construct limits and colimits of explicitly enumerated finite diagrams in FinSet.
+Limits use compatible product tuples; colimits use disjoint-union quotients.
+Both return the existing universal-property witnesses, with mediators.

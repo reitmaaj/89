@@ -1,0 +1,2 @@
+Explicit finite categories and exhaustive finite-table validation.
+Public API: cat89/finite.h. Depends only on the category core.

@@ -1,0 +1,324 @@
+name: Required verification
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+    tags: ['**']
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+    inputs:
+      library:
+        description: Library (or all); dependents are included
+        default: all
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: required-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  select:
+    name: Select affected libraries
+    runs-on: ubuntu-24.04
+    outputs:
+      libraries: ${{ steps.select.outputs.libraries }}
+      cat: ${{ steps.select.outputs.cat }}
+      toolchain: ${{ steps.container.outputs.toolchain }}
+      trust-eligible: ${{ steps.trust.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          LIBRARY: ${{ inputs.library || 'all' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE" ]]; then
+            python3 scripts/ci/select_libraries.py --base "$BASE" >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/ci/select_libraries.py --library "$LIBRARY" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Require unchanged shared inputs for portable reuse
+        id: trust
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 scripts/ci/trusted_portable.py eligible "$BASE" >> "$GITHUB_OUTPUT"
+      - name: Report tracked-input fingerprints
+        run: |
+          # On a PR merge commit, compare against the prior PR head's tree.
+          # This remains informational even when the base changed concurrently.
+          if git rev-parse --verify HEAD^2^ >/dev/null 2>&1; then
+            python3 scripts/ci/fingerprint.py --compare HEAD^2^ >> "$GITHUB_STEP_SUMMARY"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            python3 scripts/ci/fingerprint.py --compare HEAD^ >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 scripts/ci/fingerprint.py >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Validate selection and CI harness
+        run: python3 -m unittest discover -s scripts/ci -p 'test_ci_*.py'
+      - name: Require explicit container security integration
+        id: container
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          recipes=$(git ls-files | grep -E '(^|/)(Dockerfile|Containerfile)(\.[^/]+)?$' | grep -v '^ci/toolchain/Dockerfile$' || true)
+          if [[ -n "$recipes" ]]; then
+            echo "Unintegrated container recipes: $recipes"
+            exit 1
+          fi
+          test -f ci/toolchain/Dockerfile
+          # Rebuild/scan when recipe integration changes, and for full runs.
+          if [[ -z "$BASE" ]] || ! git diff --quiet "$BASE" HEAD -- ci/toolchain .github/actions/build-ci-toolchain .github/actions/scan-ci-toolchain .github/actions/smoke-ci-toolchain .github/workflows/ci-toolchain.yml .github/workflows/publish-ci-toolchain.yml .github/workflows/verify-ci-toolchain-equivalence.yml scripts/ci/run_toolchain_equivalence.sh scripts/ci/compare_compile_inventory.py scripts/ci/equivalence_manifest.py .github/workflows/required.yml; then
+            echo "toolchain=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "toolchain=false" >> "$GITHUB_OUTPUT"
+          fi
+  toolchain:
+    needs: select
+    if: needs.select.outputs.toolchain == 'true'
+    uses: ./.github/workflows/ci-toolchain.yml
+  trusted-reuse:
+    name: Verify trusted portable validation evidence
+    needs: select
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && vars.CI_PORTABLE_REUSE_POLICY != '' && needs.select.outputs.toolchain == 'false' && needs.select.outputs.trust-eligible == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+      attestations: read
+    outputs:
+      profiles: ${{ steps.matches.outputs.profiles }}
+    env:
+      CI_PORTABLE_REUSE_POLICY: ${{ vars.CI_PORTABLE_REUSE_POLICY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .trusted-ci
+          persist-credentials: false
+      - name: Validate approved policy and signer configuration
+        id: policy
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test "$(python3 .trusted-ci/scripts/ci/trusted_portable.py eligible "$BASE")" = eligible=true
+          python3 -c 'import re,subprocess; v=re.search(r"gh version (\d+)\.(\d+)\.(\d+)",subprocess.check_output(["gh","--version"],text=True)); assert v and tuple(map(int,v.groups())) >= (2,102,0), "GitHub CLI 2.102.0+ required"'
+          python3 .trusted-ci/scripts/ci/trusted_portable.py policy >> "$GITHUB_OUTPUT"
+      - name: Retrieve and verify exact main equivalence manifest
+        env:
+          RUN_ID: ${{ steps.policy.outputs.run_id }}
+          SOURCE: ${{ steps.policy.outputs.equivalence_sha }}
+          MANIFEST_HASH: ${{ steps.policy.outputs.manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,headBranch,headSha,event,createdAt > "$RUNNER_TEMP/equivalence-run.json"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name equivalence-manifest --dir "$RUNNER_TEMP/equivalence"
+          manifest="$RUNNER_TEMP/equivalence/equivalence-manifest.json"
+          test "$(sha256sum "$manifest" | cut -d' ' -f1)" = "$MANIFEST_HASH"
+          gh attestation verify "$manifest" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/verify-ci-toolchain-equivalence.yml" \
+            --source-ref refs/heads/main --source-digest "$SOURCE" --signer-digest "$SOURCE" --deny-self-hosted-runners
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify and pull the exact approved image
+        env:
+          IMAGE: ${{ steps.policy.outputs.image }}
+          SOURCE: ${{ steps.policy.outputs.publisher_sha }}
+        run: |
+          set -euo pipefail
+          gh attestation verify "oci://$IMAGE" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish-ci-toolchain.yml" \
+            --source-ref refs/heads/main --source-digest "$SOURCE" --signer-digest "$SOURCE" --deny-self-hosted-runners
+          docker pull "$IMAGE"
+          docker tag "$IMAGE" lib89-ci:verify
+      - uses: ./.trusted-ci/.github/actions/scan-ci-toolchain
+      - name: Match successful profiles against the candidate tree
+        id: matches
+        run: |
+          set -euo pipefail
+          profiles=$(python3 .trusted-ci/scripts/ci/trusted_portable.py match "$RUNNER_TEMP/equivalence-run.json" "$RUNNER_TEMP/equivalence/equivalence-manifest.json")
+          echo "profiles=$profiles" >> "$GITHUB_OUTPUT"
+  libraries:
+    needs: [select, trusted-reuse]
+    if: always() && !cancelled() && needs.select.result == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.select.outputs.libraries) }}
+    uses: ./.github/workflows/library-ci.yml
+    with:
+      library: ${{ matrix.library }}
+      trusted-profiles: ${{ needs.trusted-reuse.result == 'success' && needs.trusted-reuse.outputs.profiles || '{}' }}
+  codeql:
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.select.outputs.libraries) }}
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    uses: ./.github/workflows/codeql-ci.yml
+    with:
+      library: ${{ matrix.library }}
+  artifacts:
+    needs: select
+    uses: ./.github/workflows/artifact-security.yml
+    with:
+      libraries: ${{ needs.select.outputs.libraries }}
+  osv:
+    name: OSV source and dependency scan
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.0
+    with:
+      scan-args: |-
+        --recursive
+        ./
+      fail-on-vuln: true
+      upload-sarif: true
+  osv-sbom:
+    name: OSV candidate SBOM scan
+    needs: artifacts
+    # The SBOM scan must still report findings when advisory acquisition fails.
+    if: always() && !cancelled() && needs.artifacts.result != 'skipped'
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.0
+    with:
+      download-artifact: candidate-sboms
+      matrix-property: sbom-
+      results-file-name: sbom-results.sarif
+      scan-args: |-
+        --recursive
+        ./
+      fail-on-vuln: true
+      upload-sarif: true
+  cat-extensions:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-extensions.yml
+  cat-game:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-game.yml
+    with:
+      common_in_extensions: true
+  cat-graph:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-graph.yml
+  cat-optimization:
+    needs: select
+    if: needs.select.outputs.cat == 'true'
+    uses: ./.github/workflows/libcat89-optimization.yml
+    with:
+      common_in_extensions: true
+  portable-build:
+    name: Portable build pilot
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        make: [gnu, pdp]
+        shell: [dash, bash]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ShellCheck
+        run: bash scripts/ci/install_packages.sh shellcheck
+      - name: Lint migrated scripts in both language modes
+        run: |
+          for script in scripts/ci/build.sh scripts/ci/analyze.sh scripts/ci/portable-build.sh; do
+            shellcheck --shell=sh --severity=style "$script" || exit 1
+            shellcheck --shell=bash --severity=style "$script" || exit 1
+          done
+      - name: Fetch pinned independent POSIX Make
+        if: matrix.make == 'pdp'
+        uses: actions/checkout@v4
+        with:
+          repository: rmyorston/pdpmake
+          ref: 02f03e299ac141817675e2b0d876741ceef136a4
+          path: .portable-tools/pdpmake
+          persist-credentials: false
+      - name: Exercise the selected native implementations
+        env:
+          MAKE_KIND: ${{ matrix.make }}
+          SHELL_KIND: ${{ matrix.shell }}
+        run: |
+          if [ "$MAKE_KIND" = pdp ]; then
+            (cd .portable-tools/pdpmake && make) || exit 1
+            make_tool="$PWD/.portable-tools/pdpmake/make"
+          else
+            make_tool=$(command -v make)
+          fi
+          recipe_shell=$(command -v "$SHELL_KIND")
+          "$recipe_shell" scripts/ci/portable-build.sh "$make_tool" "$recipe_shell" "$MAKE_KIND"
+      - name: Exercise the shared build harness under the selected shell
+        if: matrix.make == 'gnu'
+        env:
+          SHELL_KIND: ${{ matrix.shell }}
+          GCC: gcc
+          GXX: g++
+        run: |
+          "$SHELL_KIND" scripts/ci/build.sh libmcmc89 gcc c89 test
+  gate:
+    name: Required CI gate
+    if: always()
+    runs-on: ubuntu-24.04
+    needs: [select, libraries, codeql, artifacts, osv, osv-sbom, cat-extensions, cat-game, cat-graph, cat-optimization, portable-build, toolchain, trusted-reuse]
+    env:
+      RESULTS: ${{ toJSON(needs) }}
+      CAT_REQUIRED: ${{ needs.select.outputs.cat }}
+      TOOLCHAIN_REQUIRED: ${{ needs.select.outputs.toolchain }}
+      REUSE_REQUIRED: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && vars.CI_PORTABLE_REUSE_POLICY != '' && needs.select.outputs.toolchain == 'false' && needs.select.outputs.trust-eligible == 'true' }}
+    steps:
+      - name: Reject failed, cancelled or unexpectedly skipped checks
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ["RESULTS"])
+          common = {"select", "libraries", "codeql", "artifacts", "osv", "osv-sbom", "portable-build"}
+          optional = {"cat-extensions", "cat-game", "cat-graph", "cat-optimization"}
+          expected = common | optional | {"toolchain", "trusted-reuse"}
+          if (set(results) != expected
+                  or os.environ["CAT_REQUIRED"] not in ("true", "false")
+                  or os.environ["TOOLCHAIN_REQUIRED"] not in ("true", "false")
+                  or os.environ["REUSE_REQUIRED"] not in ("true", "false")):
+              raise SystemExit("Incomplete selection or check inventory")
+          errors = []
+          for name, result in results.items():
+              skip = ((name in optional and os.environ["CAT_REQUIRED"] == "false")
+                      or (name == "toolchain" and os.environ["TOOLCHAIN_REQUIRED"] == "false")
+                      or (name == "trusted-reuse" and os.environ["REUSE_REQUIRED"] == "false"))
+              want = "skipped" if skip else "success"
+              if result["result"] != want:
+                  errors.append(f"{name}: {result['result']} (expected {want})")
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print("All expected checks succeeded.")
+          PY

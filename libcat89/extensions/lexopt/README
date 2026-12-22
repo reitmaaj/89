@@ -1,0 +1,1 @@
+Explicit prioritized linear objectives lowered to sequential scalar optimization. No Pareto enumeration, preference learning, Z3 or HiGHS dependency.

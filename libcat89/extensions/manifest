@@ -1,0 +1,43 @@
+# name              profile     dependencies (public interfaces)
+finite              standard
+free                standard
+thin                standard
+shape               standard    finite
+findlim             standard    shape
+finset              standard    shape
+span                standard    finset
+reachability        standard    finset
+fixpoint            standard
+constraint          standard
+solver_native       standard    constraint
+solver_z3           optional    constraint
+finset_query        standard    finset constraint
+finset_construct    standard    finset
+presentation        standard
+acset               standard    presentation
+acset_query         standard    acset constraint
+rewriting           standard    acset
+finrel              standard    finset
+fincospan           standard    finset
+gat                 standard
+wiring              standard
+
+optimization        standard
+openopt             standard    optimization
+solver_highs        optional    optimization
+networkopt          standard    optimization
+polyrel             standard    openopt
+rewrite_opt         standard    rewriting optimization
+lexopt              standard    optimization
+finset_transition   standard    finset
+finset_expr         standard
+
+game                standard
+game_search         standard    game
+game_search_native  standard    game_search
+game_search_openspiel optional   game_search
+ordinal_query       standard
+game_program        standard    game finset_expr
+
+graph               standard    finset acset
+graph_boost         optional    graph

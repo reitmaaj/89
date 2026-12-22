@@ -1,0 +1,7 @@
+manager("eve", "alice").
+manager("eve", "bob").
+manager("alice", "carol").
+manager("bob", "dave").
+reports(x, y) :- manager(x, y).
+reports(x, z) :- manager(x, y), reports(y, z).
+peer(x, y) :- manager(boss, x), manager(boss, y).

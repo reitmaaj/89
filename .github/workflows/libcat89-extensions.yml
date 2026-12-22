@@ -1,0 +1,36 @@
+name: libcat89 / Extension verification
+on:
+  workflow_call:
+  workflow_dispatch:
+defaults:
+  run:
+    working-directory: libcat89
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            z3: 0
+            sanitize: 0
+          - cc: clang
+            z3: 0
+            sanitize: 1
+          - cc: gcc
+            z3: 1
+            sanitize: 0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Z3 development package
+        if: matrix.z3 == 1
+        run: bash scripts/ci/install_packages.sh libz3-dev
+      - name: Compile and run tests
+        env:
+          CC: ${{ matrix.cc }}
+          WITH_Z3: ${{ matrix.z3 }}
+          SANITIZE: ${{ matrix.sanitize }}
+        run: sh scripts/verify-extension.sh

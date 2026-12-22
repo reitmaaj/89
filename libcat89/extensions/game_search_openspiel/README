@@ -1,0 +1,30 @@
+Optional OpenSpiel C++20 adapter, pinned reference revision
+4956843d7375e29a4c986425c66f897d7ac15340.
+Uses immutable successor states; clones share state ownership. No global
+registration or error-handler changes. OpenSpiel's own fatal errors may
+terminate the process; inputs are checked but this is not process isolation.
+Alpha-beta and MCTS; no chance, simultaneous or imperfect information in V1.
+MCTS accepts checked custom priors (uniform by default), UCT/PUCT and a
+configurable exploration constant, with a 64 MiB soft tree-memory target. No hard time,
+memory or node budget; only depth or simulations respectively.
+Configure OPENSPIEL_CXXFLAGS and OPENSPIEL_LIBS for your local installation.
+Run just test-openspiel. No automatic dependency downloads.
+
+Alternatively, build against the upstream source targets, without linking all
+built-in games. Prepare the checkout using the upstream install.sh with
+OPEN_SPIEL_INSTALL_SYSTEM_DEPS=0 and optional dependencies disabled first.
+
+    cmake -S extensions/game_search_openspiel -B build/openspiel \
+      -DOPENSPIEL_SOURCE=/absolute/path/to/open_spiel
+    cmake --build build/openspiel --target cat89_test_game -j2
+    ctest --test-dir build/openspiel -R '^cat89_game_openspiel' --output-on-failure
+
+The game descriptor/context and root state remain borrowed during synchronous
+search. State callbacks must be deterministic and side-effect-free apart
+from allocation. The initial/child callback returns an independently owned
+immutable snapshot. The C++ adapter shares immutable snapshots across clones.
+
+The CMake build produces libcat89_game_openspiel.so on Linux; callers such
+as Petrell can link the C ABI without needing upstream C++ headers. Reported
+MCTS simulations are completed simulations, which can fall below the limit
+when OpenSpiel proves the root or no further exploration is required.

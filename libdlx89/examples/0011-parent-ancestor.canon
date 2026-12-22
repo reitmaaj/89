@@ -1,0 +1,5 @@
+parent("alice", "bob").
+parent("bob", "carol").
+parent("carol", "dave").
+ancestor(x, y) :- parent(x, y).
+ancestor(x, z) :- parent(x, y), ancestor(y, z).

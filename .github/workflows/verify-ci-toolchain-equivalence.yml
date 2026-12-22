@@ -1,0 +1,113 @@
+name: Full portable toolchain equivalence
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: Published CI toolchain sha256 digest (not a tag)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  provenance:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify the exact published image and its signer
+        id: image
+        env:
+          DIGEST: ${{ inputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          # Fail closed on versions preceding exact signer-workflow matching.
+          python3 -c 'import re,subprocess; v=re.search(r"gh version (\d+)\.(\d+)\.(\d+)",subprocess.check_output(["gh","--version"],text=True)); assert v and tuple(map(int,v.groups())) >= (2,102,0), "GitHub CLI 2.102.0+ required"'
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-ci@$DIGEST"
+          gh attestation verify "oci://$image" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish-ci-toolchain.yml" \
+            --source-ref refs/heads/main --deny-self-hosted-runners
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+  compare:
+    needs: provenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [libcat89, libdatalog89, libdlq89, libdlx89, libjson89, libmcmc89, libpmr89, libre89, librepl89, libstring89, libunicode89]
+        compiler: [gcc, clang]
+        standard: [c89, c23]
+        mode: [debug, release, sanitize]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@v3
+      - run: bash scripts/ci/install_packages.sh gcc-14 g++-14 clang-19 libclang-rt-19-dev libsqlite3-dev
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull exactly the verified image
+        env:
+          IMAGE: ${{ needs.provenance.outputs.image }}
+        run: docker pull "$IMAGE"
+      - name: Run both complete native verification configurations
+        env:
+          IMAGE: ${{ needs.provenance.outputs.image }}
+          LIBRARY: ${{ matrix.library }}
+          COMPILER: ${{ matrix.compiler }}
+          STANDARD: ${{ matrix.standard }}
+          MODE: ${{ matrix.mode }}
+        run: bash scripts/ci/run_toolchain_equivalence.sh "$IMAGE" "$LIBRARY" "$COMPILER" "$STANDARD" "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equivalence-${{ matrix.library }}-${{ matrix.compiler }}-${{ matrix.standard }}-${{ matrix.mode }}
+          path: ci-equivalence-results/
+          if-no-files-found: error
+  attest:
+    needs: [provenance, compare]
+    if: github.ref == 'refs/heads/main' && success()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: equivalence-*
+          path: comparisons
+      - name: Require complete and successful portable matrix
+        env:
+          IMAGE: ${{ needs.provenance.outputs.image }}
+        run: python3 scripts/ci/equivalence_manifest.py comparisons "$IMAGE" equivalence-manifest.json
+      - name: Attest exact equivalence manifest
+        uses: actions/attest@v4
+        with:
+          subject-path: equivalence-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivalence-manifest
+          path: equivalence-manifest.json
+          if-no-files-found: error

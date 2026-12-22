@@ -1,0 +1,5 @@
+text("line1\nline2").
+text("tab\there").
+text("quote \" and backslash \\").
+text("scalar 😀").
+text("").

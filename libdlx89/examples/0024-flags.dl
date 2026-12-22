@@ -1,0 +1,6 @@
+flag_a().
+flag_b().
+flag_c().
+all_set() :- flag_a(), flag_b(), flag_c().
+any_set() :- flag_a().
+any_set() :- flag_b().

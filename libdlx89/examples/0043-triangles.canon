@@ -1,0 +1,6 @@
+edge("a", "b").
+edge("b", "c").
+edge("a", "c").
+edge("c", "d").
+edge("a", "d").
+triangle(x, y, z) :- edge(x, y), edge(y, z), edge(x, z).

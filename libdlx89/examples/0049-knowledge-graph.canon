@@ -1,0 +1,10 @@
+knows("anna", "boris").
+knows("boris", "carol").
+located("anna", "oslo").
+located("boris", "oslo").
+works_on("anna", "dlx").
+works_on("boris", "dlx").
+colleague(x, y) :- works_on(x, p), works_on(y, p).
+nearby(x, y) :- located(x, p), located(y, p).
+triple(x, y, z) :- knows(x, y), knows(y, z), knows(x, z), located(x, "oslo").
+συναδελφος(x, y) :- works_on(x, p), works_on(y, p).

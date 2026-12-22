@@ -1,0 +1,62 @@
+name: libcat89 / Game search verification
+on:
+  workflow_call:
+    inputs:
+      common_in_extensions:
+        type: boolean
+        default: false
+  workflow_dispatch:
+defaults:
+  run:
+    working-directory: libcat89
+permissions:
+  contents: read
+jobs:
+  portable:
+    # The required workflow separately requires the identical extension matrix.
+    if: ${{ !inputs.common_in_extensions }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/verify-extension.sh
+        env:
+          CC: ${{ matrix.cc }}
+          SANITIZE: ${{ matrix.cc == 'clang' && '1' || '0' }}
+  openspiel:
+    runs-on: ubuntu-latest
+    env:
+      OPEN_SPIEL_INSTALL_SYSTEM_DEPS: 0
+      OPEN_SPIEL_BUILD_WITH_PYTHON: OFF
+      OPEN_SPIEL_BUILD_WITH_HANABI: OFF
+      OPEN_SPIEL_BUILD_WITH_ACPC: OFF
+      OPEN_SPIEL_BUILD_WITH_XINXIN: OFF
+      OPEN_SPIEL_BUILD_WITH_ROSHAMBO: OFF
+      OPEN_SPIEL_BUILD_WITH_LIBNOP: OFF
+      OPEN_SPIEL_BUILD_WITH_LIBTORCH: OFF
+      OPEN_SPIEL_BUILD_WITH_ORTOOLS: OFF
+      OPEN_SPIEL_BUILD_WITH_JULIA: OFF
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/provider-ccache
+        with:
+          profile: openspiel-4956843
+      - name: Fetch pinned OpenSpiel and source dependencies
+        run: |
+          git init "$RUNNER_TEMP/openspiel"
+          git -C "$RUNNER_TEMP/openspiel" remote add origin https://github.com/google-deepmind/open_spiel.git
+          git -C "$RUNNER_TEMP/openspiel" fetch --depth 1 origin 4956843d7375e29a4c986425c66f897d7ac15340
+          git -C "$RUNNER_TEMP/openspiel" checkout --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/openspiel"
+          ./install.sh
+      - name: Build and verify adapter
+        run: |
+          cmake -S extensions/game_search_openspiel -B build/openspiel -DOPENSPIEL_SOURCE="$RUNNER_TEMP/openspiel"
+          cmake --build build/openspiel --target cat89_test_game --parallel 2
+          ctest --test-dir build/openspiel -R '^cat89_game_openspiel' --output-on-failure
+      - name: Report provider cache statistics
+        if: always() && env.CMAKE_C_COMPILER_LAUNCHER == 'ccache'
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY" || true

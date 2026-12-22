@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+# Run from the repository root. Emit a deterministic list of source paths.
+LC_ALL=C
+export LC_ALL
+profile=${1:-standard}
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+case "$profile" in
+    core)
+        [ "$#" -eq 0 ] || exit 1
+        for name in alloc core enum eq extension status util; do
+            printf '%s\n' "src/cat89_$name.c"
+        done
+        exit 0
+        ;;
+    foundation)
+        [ "$#" -eq 0 ] || exit 1
+        names=""
+        ;;
+    standard|full)
+        [ "$#" -eq 0 ] || exit 1
+        names=$(awk -v profile="$profile" -f scripts/resolve-extensions.awk extensions/manifest) || exit 1
+        ;;
+    selected)
+        names=$(awk -v profile="$profile" -v requested="$*" -f scripts/resolve-extensions.awk extensions/manifest) || exit 1
+        ;;
+    *)
+        printf '%s\n' "unknown source profile: $profile" >&2
+        exit 1
+        ;;
+esac
+for file in src/*.c; do
+    [ -f "$file" ] || exit 1
+    printf '%s\n' "$file"
+done
+for name in $names; do
+    found=0
+    for file in extensions/"$name"/src/*.c extensions/"$name"/src/*.cpp; do
+        [ -f "$file" ] || continue
+        found=1
+        printf '%s\n' "$file"
+    done
+    if [ "$found" -eq 0 ]; then
+        printf '%s\n' "extension $name has no source files" >&2
+        exit 1
+    fi
+done

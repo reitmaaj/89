@@ -1,0 +1,41 @@
+name: Build portable CI toolchain image
+description: Build an immutable candidate from a resolved base and verify its installed tools
+runs:
+  using: composite
+  steps:
+    - name: Resolve Ubuntu base to an immutable digest
+      id: base
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker pull ubuntu:24.04
+        image=$(docker image inspect ubuntu:24.04 --format '{{index .RepoDigests 0}}')
+        case "$image" in *@sha256:*) ;; *) exit 1 ;; esac
+        echo "reference=$image" >> "$GITHUB_OUTPUT"
+        echo "Base: $image" >> "$GITHUB_STEP_SUMMARY"
+    - uses: docker/setup-buildx-action@v3
+    - name: Build candidate toolchain
+      uses: docker/build-push-action@v6
+      with:
+        context: ci/toolchain
+        file: ci/toolchain/Dockerfile
+        build-args: BASE_IMAGE=${{ steps.base.outputs.reference }}
+        # Package security updates must not be hidden by a cached apt layer.
+        no-cache: true
+        load: true
+        tags: lib89-ci:verify
+    - name: Verify the installed tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker run --rm lib89-ci:verify sh -ec '
+          gcc-14 --version
+          g++-14 --version
+          clang-19 --version
+          clang++-19 --version
+          python3 --version
+          make --version
+          just --version
+          ccache --version
+          dpkg-query -W
+        '

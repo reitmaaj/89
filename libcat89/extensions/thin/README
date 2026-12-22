@@ -1,0 +1,2 @@
+Thin categories over provider preorders. Public interface: cat89/thin.h.
+No dependencies beyond the core and its extension construction interface.

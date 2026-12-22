@@ -1,0 +1,2 @@
+Free categories over provider graphs. Public interface: cat89/free.h.
+No dependencies beyond the core and its extension construction interface.

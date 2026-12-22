@@ -1,0 +1,7 @@
+supplies("acme", "chip").
+supplies("acme", "board").
+supplies("boardco", "board").
+supplies("boardco", "case").
+part_of("board", "chip").
+part_of("case", "board").
+chain(s, p, q) :- supplies(s, p), part_of(p, q).
