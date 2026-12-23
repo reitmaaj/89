@@ -17,9 +17,9 @@ struct tensor_ctx
 static cat89_status tensor_obj(struct tensor_ctx *t, const cat89_obj *a,
                                const cat89_obj *b, const cat89_obj **out)
 {
-    size_t n;
-    size_t m;
-    size_t product;
+    size_t n = 0;
+    size_t m = 0;
+    size_t product = 0;
     cat89_status st;
 
     st = cat89_finset_cardinality(t->category, a, &n);
@@ -50,7 +50,7 @@ static cat89_status map_obj(void *ctx, const cat89_obj *obj,
 static cat89_status size_at(cat89_category *c, const cat89_mor *mor, int source,
                             size_t *out)
 {
-    const cat89_obj *obj;
+    const cat89_obj *obj = NULL;
     cat89_status st;
 
     st = source ? cat89_dom(c, mor, &obj) : cat89_cod(c, mor, &obj);
@@ -63,7 +63,7 @@ static cat89_status size_at(cat89_category *c, const cat89_mor *mor, int source,
 
 static cat89_status map_alloc(const cat89_allocator *a, size_t n, size_t **out)
 {
-    size_t bytes;
+    size_t bytes = 0;
     cat89_status st;
 
     *out = NULL;
@@ -84,8 +84,8 @@ static cat89_status tensor_index(struct tensor_ctx *t, const cat89_mor *f,
                                  const cat89_mor *g, size_t i, size_t width,
                                  size_t target_width, size_t *out)
 {
-    size_t a;
-    size_t b;
+    size_t a = 0;
+    size_t b = 0;
     cat89_status st;
 
     st = cat89_finset_apply(t->category, f, i / width, &a);
@@ -105,13 +105,13 @@ static cat89_status map_mor(void *ctx, cat89_mor *mor, cat89_mor **out)
     struct tensor_ctx *t = ctx;
     const cat89_mor *f = cat89_product_left_mor(t->product, mor);
     const cat89_mor *g = cat89_product_right_mor(t->product, mor);
-    const cat89_obj *a;
-    const cat89_obj *b;
-    const cat89_obj *dom;
-    const cat89_obj *cod;
-    size_t n;
-    size_t width;
-    size_t target_width;
+    const cat89_obj *a = NULL;
+    const cat89_obj *b = NULL;
+    const cat89_obj *dom = NULL;
+    const cat89_obj *cod = NULL;
+    size_t n = 0;
+    size_t width = 0;
+    size_t target_width = 0;
     size_t i;
     size_t *map = NULL;
     cat89_status st;
@@ -176,11 +176,11 @@ static cat89_status swap(void *ctx, const cat89_obj *a, const cat89_obj *b,
                          cat89_mor **out)
 {
     struct tensor_ctx *t = ctx;
-    const cat89_obj *ab;
-    const cat89_obj *ba;
-    size_t n;
-    size_t m;
-    size_t count;
+    const cat89_obj *ab = NULL;
+    const cat89_obj *ba = NULL;
+    size_t n = 0;
+    size_t m = 0;
+    size_t count = 0;
     size_t i;
     size_t *map = NULL;
     cat89_status st;
@@ -230,7 +230,7 @@ cat89_status cat89_finset_cartesian_new(cat89_category *category,
     cat89_category *product = NULL;
     cat89_functor *tensor = NULL;
     cat89_monoidal *monoidal = NULL;
-    const cat89_obj *unit;
+    const cat89_obj *unit = NULL;
     struct tensor_ctx *t;
     cat89_status st;
 
