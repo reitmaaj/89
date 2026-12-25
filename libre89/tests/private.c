@@ -140,6 +140,13 @@ int main(void)
     check_dfa("()", 2);
     check_dfa("a", 3);
     check_dfa("a*", 2);
+    check_dfa("a{5}", 7);
+    check_dfa("a{2,5}", 7);
+    check_dfa("a{2,}", 4);
+    check_dfa("a{,5}", 7);
+    check_dfa("[]{0}", 2);
+    check_dfa("[]{1,5}", 1);
+    check_dfa("(){1000000}", 2);
     check_dfa("(a|b)*abb", 5);
     eviction();
     all_scalars();

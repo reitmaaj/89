@@ -116,6 +116,23 @@ def expected(r):
     return "".join(out)
 
 
+def repeated(r, count):
+    result = ONE
+    for _ in range(count):
+        result = cat(result, r)
+    return result
+
+
+def interval(r, lower, upper):
+    # Independent union of exact powers, rather than optional factors.
+    if upper is None:
+        return cat(repeated(r, lower), star(r))
+    result = ZERO
+    for count in range(lower, upper + 1):
+        result = alt(result, repeated(r, count))
+    return result
+
+
 def main():
     cases = {spelling(r): r for r in expressions()}
     # Independently test syntactic sugar against its algebraic expansion.
@@ -123,6 +140,20 @@ def main():
                   "(a+)+": cat(A, star(A)), "(a?)*": star(A),
                   "[ab]": alt(A, B), "[a-b]*": star(alt(A, B)),
                   "a|": alt(A, ONE), "|b": alt(ONE, B)})
+    for r in (ZERO, ONE, A, B, alt(A, B), cat(A, B),
+              alt(ONE, A), star(B), cat(A, star(B))):
+        atom = "(" + spelling(r) + ")"
+        for lower in range(6):
+            cases[atom + "{%d}" % lower] = interval(r, lower, lower)
+            cases[atom + "{%d,}" % lower] = interval(r, lower, None)
+            cases[atom + "{,%d}" % lower] = interval(r, 0, lower)
+            for upper in range(lower, 6):
+                cases[atom + "{%d,%d}" % (lower, upper)] = interval(r, lower, upper)
+    cases.update({"(a{2,3}){2}": repeated(interval(A, 2, 3), 2),
+                  "(a{,2}b){1,2}": interval(cat(interval(A, 0, 2), B), 1, 2),
+                  "a{2}b|b{3}": alt(cat(repeated(A, 2), B), repeated(B, 3)),
+                  "(a{2,3})*": star(interval(A, 2, 3)),
+                  "a{0002,0003}": interval(A, 2, 3)})
     result = subprocess.run([sys.argv[1]], input="\n".join(cases) + "\n",
                             text=True, capture_output=True, check=True)
     lines = result.stdout.splitlines()
